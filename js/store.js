@@ -641,17 +641,29 @@ export const allocatedTotal = (payment) =>
     Math.round((payment.allocations || []).reduce((s, a) => s + num(a.amount), 0) * 100) / 100;
 
 /** Ruční označení faktury jako zaplacené (vytvoří „ruční“ úhradu). */
-export async function markInvoicePaid(invoiceId) {
+/** Navržené datum ruční úhrady: splatnost, pokud už proběhla, jinak dnešek. */
+export function suggestedPaidDate(invoice) {
+    const today = new Date().toISOString().slice(0, 10);
+    const due = sv(invoice && invoice.dueDate);
+    return due && due < today ? due : today;
+}
+
+/**
+ * Ruční úhrada. Datum úhrady rozhoduje o tom, do kterého roku se příjem
+ * započítá (daně) – proto ho lze zadat; výchozí je suggestedPaidDate().
+ */
+export async function markInvoicePaid(invoiceId, paidDate, options = {}) {
     const invoice = state.invoices.find((i) => i.id === invoiceId);
     if (!invoice) return;
     const remaining = remainingOf(invoice);
     if (remaining <= 0.005) return;
     const now = new Date().toISOString();
+    const valueDate = /^\d{4}-\d{2}-\d{2}$/.test(sv(paidDate)) ? paidDate : suggestedPaidDate(invoice);
     await savePayment({
         id: uid('pay'),
         companyId: invoice.companyId,
         account: '', docNumber: 'ruční',
-        valueDate: now.slice(0, 10),
+        valueDate,
         amount: remaining,
         vs: sv(invoice.vs), ks: '', ss: '',
         contraAccount: '', contraBank: '',

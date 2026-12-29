@@ -8,7 +8,7 @@ import { renderInvoice, bindInvoice, refreshEditorChrome } from './views/invoice
 import { renderBank, bindBank } from './views/bank.js';
 import { renderTaxes, bindTaxes } from './views/taxes.js';
 import { renderSettings, bindSettings, syncThemeSelection } from './views/settings.js';
-import { confirmDialog, alertDialog, toast } from './ui.js';
+import { confirmDialog, alertDialog, toast, formDialog } from './ui.js';
 import { printInvoice } from './print.js';
 import { installCloseGuard, downloadBackup } from './backup.js';
 import { unlockIfNeeded, installAutoLock } from './lock.js';
@@ -213,12 +213,17 @@ document.addEventListener('click', async (e) => {
         case 'mark-paid': {
             const invoice = store.state.invoices.find((i) => i.id === el.dataset.id);
             if (!invoice) return;
-            if (await confirmDialog({
-                title: 'Označit jako zaplaceno?',
-                body: 'Vytvoří se ruční úhrada ve výši zbývající částky ' + store.remainingOf(invoice).toFixed(2) + ' Kč.',
+            const v = await formDialog({
+                title: 'Označit jako zaplaceno',
+                fields: [{ key: 'date', label: 'Datum úhrady', type: 'date',
+                    hint: 'Ruční úhrada zbývající částky ' + store.remainingOf(invoice).toFixed(2) + ' Kč. ' +
+                        'Podle data se příjem započítá do daní za daný rok.' }],
+                values: { date: store.suggestedPaidDate(invoice) },
                 okLabel: 'Označit',
-            })) {
-                await store.markInvoicePaid(invoice.id);
+                validate: (x) => (x.date ? null : 'Zadejte datum úhrady.'),
+            });
+            if (v) {
+                await store.markInvoicePaid(invoice.id, v.date);
                 toast('Faktura označena jako zaplacená.', 'ok');
             }
             return;

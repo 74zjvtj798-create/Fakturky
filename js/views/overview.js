@@ -6,7 +6,7 @@ import * as store from '../store.js';
 import { esc, sv, fmtCZK, fmtDate, debounce } from '../util.js';
 import { invoiceTotals } from '../invoice.js';
 import { icon } from '../icons.js';
-import { confirmDialog, toast } from '../ui.js';
+import { confirmDialog, toast, formDialog } from '../ui.js';
 
 /** Vybrané faktury pro hromadné akce (id). Drží se jen v paměti. */
 const selected = new Set();
@@ -153,6 +153,7 @@ function bulkBar() {
         '<strong>Vybráno: ' + n + ' ' + word + '</strong>' +
         '<span style="flex:1"></span>' +
         '<button class="btn" data-bulk="clear">Zrušit výběr</button>' +
+        '<button class="btn" data-bulk="paid">' + icon('check-lg') + ' Označit jako zaplacené</button>' +
         '<button class="btn danger" data-bulk="delete">' + icon('trash') + ' Smazat vybrané</button></div>';
 }
 
@@ -217,6 +218,29 @@ export function bindOverview(host) {
         const btn = e.target.closest('[data-bulk]');
         if (!btn) return;
         if (btn.dataset.bulk === 'clear') { selected.clear(); renderOverviewList(host); return; }
+        if (btn.dataset.bulk === 'paid') {
+            const open = store.state.invoices.filter((i) => selected.has(i.id) && store.remainingOf(i) > 0.005);
+            if (!open.length) { toast('Vybrané faktury už jsou zaplacené.', 'info'); return; }
+            const v = await formDialog({
+                title: 'Označit ' + open.length + ' faktur jako zaplacené',
+                fields: [{ key: 'mode', label: 'Datum úhrady', type: 'select', options: [
+                    { value: 'due', label: 'Podle data splatnosti každé faktury (doporučeno)' },
+                    { value: 'issue', label: 'Podle data vystavení každé faktury' },
+                    { value: 'fixed', label: 'Jedno datum pro všechny' },
+                ] }, { key: 'date', label: 'Datum (jen pro „Jedno datum“)', type: 'date' }],
+                values: { mode: 'due', date: new Date().toISOString().slice(0, 10) },
+                okLabel: 'Označit',
+                validate: (x) => (x.mode === 'fixed' && !x.date ? 'Zadejte datum.' : null),
+            });
+            if (!v) return;
+            for (const inv of open) {
+                const date = v.mode === 'fixed' ? v.date : v.mode === 'issue' ? (inv.issueDate || store.suggestedPaidDate(inv)) : store.suggestedPaidDate(inv);
+                await store.markInvoicePaid(inv.id, date);
+            }
+            selected.clear();
+            toast('Označeno jako zaplacené: ' + open.length + '.', 'ok');
+            return;
+        }
         const ids = [...selected];
         const list = store.state.invoices.filter((i) => ids.includes(i.id));
         if (!list.length) return;
