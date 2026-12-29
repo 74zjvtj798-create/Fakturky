@@ -870,18 +870,67 @@ export async function importAbo(text, fileName) {
         stats.imported++;
     }
 
-    // automatické párování: přesná shoda VS + celé částky
-    for (const payment of created) {
-        if (payment.kind !== 'invoice') continue;
-        const match = findAutoMatch(payment);
-        if (!match) { stats.unmatched++; continue; }
-        payment.allocations = [{ invoiceId: match.id, amount: payment.amount, at: now }];
-        await db.put('payments', payment);
-        stats.matched++;
-    }
+    // automatické párování – i starších nespárovaných plateb (faktury mohly přibýt po importu výpisu)
+    const auto = await autoMatchAll({ silent: true });
+    stats.matched = auto.matched;
+    stats.matchedBy = auto.by;
+    stats.unmatched = state.payments.filter((p) => p.companyId === company.id && p.kind === 'invoice' &&
+        allocatedTotal(p) < 0.005).length;
 
     emit();
     return { stats, header };
+}
+
+/**
+ * Projde nespárované příchozí platby aktivní firmy a spáruje, co jde jednoznačně:
+ *  1) VS platby = VS faktury a sedí částka,
+ *  2) číslo/VS faktury je ve zprávě pro příjemce a sedí částka,
+ *  3) bez VS: částka sedí na právě jednu otevřenou fakturu, platba přišla
+ *     po vystavení (max. 180 dní) a stejnou částku nemá žádná jiná nespárovaná platba.
+ */
+export async function autoMatchAll(options = {}) {
+    const companyId = options.companyId || state.activeCompanyId;
+    const now = new Date().toISOString();
+    const by = { vs: 0, message: 0, amount: 0 };
+    const open = () => state.invoices.filter((i) => i.companyId === companyId && i.numberCommitted !== false &&
+        !isProformaSettled(i) && remainingOf(i) > 0.005);
+    const unmatched = () => state.payments.filter((p) => p.companyId === companyId && p.kind === 'invoice' &&
+        allocatedTotal(p) < 0.005 && p.amount > 0);
+    const same = (a, b) => Math.abs(a - b) <= 0.005;
+
+    const assign = async (payment, invoice, how) => {
+        payment.allocations = [{ invoiceId: invoice.id, amount: payment.amount, at: now }];
+        await db.put('payments', payment);
+        by[how]++;
+    };
+
+    for (const payment of unmatched()) {
+        const exact = findAutoMatch(payment);
+        if (exact) { await assign(payment, exact, 'vs'); continue; }
+        const msgDigits = (sv(payment.message).match(/\d{5,10}/g) || []).map(normVs);
+        if (msgDigits.length) {
+            const hits = open().filter((i) => same(remainingOf(i), payment.amount) &&
+                (msgDigits.includes(normVs(i.vs)) || msgDigits.includes(normVs(digitsOnly(i.number)))));
+            if (hits.length === 1) { await assign(payment, hits[0], 'message'); continue; }
+        }
+    }
+    for (const payment of unmatched()) {
+        if (payment.vs && open().some((i) => normVs(i.vs) === normVs(payment.vs))) continue; // VS sedí, ale částka ne → ručně
+        const pd = sv(payment.valueDate);
+        const hits = open().filter((i) => same(remainingOf(i), payment.amount) && sv(i.issueDate) <= pd &&
+            (Date.parse(pd) - Date.parse(i.issueDate)) / 86400000 <= 180);
+        if (hits.length !== 1) continue;
+        const rivals = unmatched().filter((p) => p !== payment && same(p.amount, payment.amount));
+        if (rivals.length) continue;
+        await assign(payment, hits[0], 'amount');
+    }
+    const matched = by.vs + by.message + by.amount;
+    if (!options.silent && matched) emit();
+    return { matched, by };
+}
+
+function isProformaSettled(invoice) {
+    return invoice.kind === 'proforma' && !!invoice.settledBy;
 }
 
 function findAutoMatch(payment) {

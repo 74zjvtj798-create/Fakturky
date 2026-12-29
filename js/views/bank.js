@@ -40,6 +40,7 @@ export function renderBank(host) {
     host.innerHTML =
         '<div class="view-head"><h2>Banka</h2>' +
         '<div class="view-head-actions">' +
+        '<button class="btn" data-action="auto-match" title="Znovu projde nespárované platby">' + icon('arrow-clockwise') + ' Spárovat automaticky</button>' +
         '<button class="btn primary" data-action="import-abo">' + icon('upload') + ' Importovat výpis (ABO)</button>' +
         '</div></div>' +
 
@@ -287,6 +288,15 @@ async function markKind(payment, kind) {
         : 'Označeno jako ' + noun + ' (mimo zdanitelný příjem).', 'ok');
 }
 
+function matchedByText(by) {
+    if (!by) return '';
+    const parts = [];
+    if (by.vs) parts.push(by.vs + '× podle VS');
+    if (by.message) parts.push(by.message + '× podle zprávy');
+    if (by.amount) parts.push(by.amount + '× jen podle částky – zkontrolujte');
+    return parts.length ? ' (' + parts.join(', ') + ')' : '';
+}
+
 export function bindBank(host) {
     if (host.dataset.bankBound) return;
     host.dataset.bankBound = '1';
@@ -323,6 +333,17 @@ export function bindBank(host) {
         if (!el) return;
         const action = el.dataset.action || '';
 
+        if (action === 'auto-match') {
+            const r = await store.autoMatchAll();
+            const left = store.companyPayments().filter((p) => store.paymentState(p) === 'unmatched').length;
+            await alertDialog('Automatické párování',
+                (r.matched ? 'Spárováno plateb: ' + r.matched + matchedByText(r.by) : 'Nic dalšího se nepodařilo spárovat jednoznačně.') +
+                '\nZbývá nespárovaných: ' + left +
+                (left ? '\n\nZbylé spárujete tlačítkem „Párovat“ u platby – nabídne faktury s podobnou částkou.' : ''));
+            renderBank(host);
+            return;
+        }
+
         if (action === 'import-abo') {
             const input = document.createElement('input');
             input.type = 'file';
@@ -337,7 +358,7 @@ export function bindBank(host) {
                     await alertDialog('Import dokončen',
                         'Načteno položek: ' + s.total + '\n' +
                         'Nových plateb: ' + s.imported + '\n' +
-                        'Automaticky spárováno: ' + s.matched + '\n' +
+                        'Automaticky spárováno: ' + s.matched + matchedByText(s.matchedBy) + '\n' +
                         'Nespárováno: ' + s.unmatched + '\n' +
                         'Interní převody: ' + s.internal + '\n' +
                         'Odchozí (přeskočeno): ' + s.outgoing + '\n' +

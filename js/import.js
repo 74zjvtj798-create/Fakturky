@@ -492,7 +492,16 @@ export function openInvoiceImport() {
                         const select = body.querySelector('[data-import-company]');
                         const companyId = select ? select.value : selectedId;
                         store.importInvoices(drafts, { companyId })
-                            .then(async (stats) => { close(true); await showImported(companyId); await reportImport(stats); })
+                            .then(async (stats) => {
+                                close(true);
+                                // faktury mohly přibýt až po importu výpisu → zkusíme spárovat platby
+                                if (stats.invoices) {
+                                    const m = await store.autoMatchAll({ companyId, silent: true });
+                                    if (m.matched) stats.warnings.unshift('Automaticky spárováno plateb z banky: ' + m.matched + '.');
+                                }
+                                await showImported(companyId);
+                                await reportImport(stats);
+                            })
                             .catch((err) => toast(err.message || 'Import se nepodařil.', 'err'));
                         return false;   // náhled zavřeme až po dokončení importu
                     },
