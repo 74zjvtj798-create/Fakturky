@@ -175,8 +175,9 @@ document.addEventListener('click', async (e) => {
             await downloadBackup();
             return;
         case 'new-invoice':
+        case 'new-proforma':
             if (store.state.view === 'invoice') await store.flushEditing();
-            store.state.editing = store.createDraft();
+            store.state.editing = store.createDraft(action === 'new-proforma' ? 'proforma' : undefined);
             store.state.editingSaved = false;
             store.state.view = 'invoice';
             store.state.dirty = false;

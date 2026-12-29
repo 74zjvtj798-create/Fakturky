@@ -7,8 +7,7 @@ import { buildDemo } from './seed.js';
 import { uid, sv, num, debounce, clamp, digitsOnly } from './util.js';
 import {
     DEFAULT_UNITS, formatNumber, vsFromNumber, previewNumber, counterFor,
-    totals, statusOf, invoiceTotals,
-} from './invoice.js';
+    totals, statusOf, invoiceTotals, isProforma, formatProforma } from './invoice.js';
 import { parseAbo, fingerprintOf, classify, accountBankCode, accountDigits, normAccount, normVs } from './abo.js';
 
 export const state = {
@@ -327,7 +326,7 @@ export async function removeUnit(id) {
 
 /* --------------------------- faktury ------------------------------------ */
 
-export function createDraft() {
+export function createDraft(kind) {
     const company = activeCompany();
     const today = new Date();
     const p = (n) => String(n).padStart(2, '0');
@@ -348,6 +347,7 @@ export function createDraft() {
         rows: [emptyRow(company ? company.platceDPH : true)],
         note: '', contractNo: '', projectNo: '', orderNo: '',
         rounding: false,
+        kind: kind === 'proforma' ? 'proforma' : undefined,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
     };
@@ -409,10 +409,12 @@ export async function commitNumber(invoice) {
     const company = state.companies.find((c) => c.id === invoice.companyId);
     if (!company) throw new Error('Faktura nemá firmu.');
     const year = sv(invoice.issueDate).slice(0, 4);
-    const counter = counterFor(company, year) + 1;
-    if (counter > 9999) throw new Error('Číselná řada pro rok ' + year + ' je vyčerpaná (max. 9999).');
-    company.counters = Object.assign({}, company.counters, { [year]: counter });
-    invoice.number = formatNumber(company, year, counter);
+    const zf = isProforma(invoice);
+    const key = zf ? 'Z' + year : year;
+    const counter = counterFor(company, key) + 1;
+    if (counter > (zf ? 999 : 9999)) throw new Error('Číselná řada pro rok ' + year + ' je vyčerpaná.');
+    company.counters = Object.assign({}, company.counters, { [key]: counter });
+    invoice.number = zf ? formatProforma(company, year, counter) : formatNumber(company, year, counter);
     invoice.vs = vsFromNumber(invoice.number);
     invoice.numberCommitted = true;
     await db.put('companies', company);
@@ -434,6 +436,7 @@ const persistEditing = debounce(async () => {
         state.editingSaved = true;
         state.invoices.push(invoice);
         committed = true;
+        await linkAdvance(invoice);
     }
     invoice.updatedAt = new Date().toISOString();
     await db.put('invoices', invoice);
@@ -456,6 +459,7 @@ export async function flushEditing() {
         await commitNumber(invoice);
         state.editingSaved = true;
         state.invoices.push(invoice);
+        await linkAdvance(invoice);
     }
     invoice.updatedAt = new Date().toISOString();
     await db.put('invoices', invoice);
@@ -485,7 +489,39 @@ export function openInvoice(invoiceId) {
     emit();
 }
 
+/** Vyúčtovací faktura si u zálohové faktury poznamená, že je vyúčtovaná. */
+async function linkAdvance(invoice) {
+    if (!invoice.advanceOf) return;
+    const proforma = state.invoices.find((i) => i.id === invoice.advanceOf);
+    if (!proforma || proforma.settledBy === invoice.id) return;
+    proforma.settledBy = invoice.id;
+    await db.put('invoices', proforma);
+}
+
+/** Koncept vyúčtovací faktury k zaplacené zálohové faktuře (záloha se odečte řádkem). */
+export function createSettlement(proforma) {
+    const draft = createDraft();
+    const paid = paidAmount(proforma.id);
+    draft.companyId = proforma.companyId;
+    draft.customerId = proforma.customerId;
+    draft.customerSnapshot = JSON.parse(JSON.stringify(proforma.customerSnapshot || emptyCustomerSnapshot()));
+    draft.rows = JSON.parse(JSON.stringify(proforma.rows || []));
+    draft.rows.push({ name: 'Odečet zaplacené zálohy (' + sv(proforma.number) + ')', unit: 'ks', quantity: '1',
+        price: String(-paid), discount: '0', vat: '0' });
+    draft.advanceOf = proforma.id;
+    draft.note = 'Vyúčtování zálohové faktury ' + sv(proforma.number) + '.';
+    state.editing = draft;
+    state.editingSaved = false;
+    state.view = 'invoice';
+    state.dirty = true;
+    emit();
+    return draft;
+}
+
 export async function deleteInvoice(invoiceId) {
+    const gone = state.invoices.find((i) => i.id === invoiceId);
+    const proforma = gone && gone.advanceOf && state.invoices.find((i) => i.id === gone.advanceOf);
+    if (proforma && proforma.settledBy === invoiceId) { delete proforma.settledBy; await db.put('invoices', proforma); }
     state.invoices = state.invoices.filter((i) => i.id !== invoiceId);
     await db.del('invoices', invoiceId);
     for (const payment of state.payments) {
@@ -512,6 +548,8 @@ export async function duplicateInvoice(invoice) {
     draft.contractNo = draft.projectNo = draft.orderNo = '';
     draft.note = '';
     draft.rounding = !!invoice.rounding;
+    delete draft.settledBy;
+    delete draft.advanceOf;
     state.editing = draft;
     state.editingSaved = false;
     state.view = 'invoice';
@@ -525,7 +563,9 @@ export function editorNumberPreview(invoice) {
     if (invoice.number) return invoice.number;
     const company = state.companies.find((c) => c.id === invoice.companyId);
     if (!company) return '';
-    return previewNumber(company, sv(invoice.issueDate).slice(0, 4));
+    const year = sv(invoice.issueDate).slice(0, 4);
+    if (isProforma(invoice)) return formatProforma(company, year, counterFor(company, 'Z' + year) + 1);
+    return previewNumber(company, year);
 }
 
 /* --------------------------- platby ------------------------------------- */

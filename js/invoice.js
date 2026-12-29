@@ -68,6 +68,13 @@ export function formatNumber(company, year, counter) {
     return sv(company.prefix) + String(year) + sv(company.code) + String(counter).padStart(4, '0');
 }
 
+/** Zálohová faktura: ZF + rok + kód firmy + 9 + pořadí (3 číslice), aby se VS nepotkal s fakturami. */
+export const isProforma = (invoice) => !!invoice && invoice.kind === 'proforma';
+export const docLabel = (invoice) => (isProforma(invoice) ? 'Zálohová faktura' : 'Faktura');
+export function formatProforma(company, year, counter) {
+    return 'ZF' + String(year) + sv(company.code) + '9' + String(counter).padStart(3, '0');
+}
+
 export function counterFor(company, year) {
     return Number((company.counters || {})[year] || 0);
 }

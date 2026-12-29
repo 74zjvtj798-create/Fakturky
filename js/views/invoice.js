@@ -3,7 +3,7 @@
  * ------------------------------------------------------------------------- */
 import * as store from '../store.js';
 import { esc, sv, num, fmtCZK, fmtDate } from '../util.js';
-import { VAT_RATES, totals, rowTotal, invoiceTotals } from '../invoice.js';
+import { VAT_RATES, totals, rowTotal, invoiceTotals, isProforma, docLabel } from '../invoice.js';
 import { printInvoice } from '../print.js';
 import { confirmDialog, toast } from '../ui.js';
 import { manageCustomers, manageItems, manageUnits, allocatePayment } from '../dialogs.js';
@@ -37,10 +37,13 @@ export function renderInvoice(host) {
         '<div class="view-head">' +
         '<div class="view-head-title">' +
         '<button class="btn icon" data-action="go" data-view="overview" title="Zpět na přehled faktur" aria-label="Zpět na přehled faktur">' + icon('arrow-left') + '</button>' +
-        '<h2>' + (store.state.editingSaved && invoice.number ? 'Faktura ' + esc(invoice.number) : 'Nová faktura') + '</h2>' +
+        '<h2>' + (store.state.editingSaved && invoice.number ? docLabel(invoice) + ' ' + esc(invoice.number) : (isProforma(invoice) ? 'Nová zálohová faktura' : invoice.advanceOf ? 'Vyúčtovací faktura' : 'Nová faktura')) + '</h2>' +
         '</div>' +
         '<div class="view-head-actions">' +
         '<span class="badge ' + status + '">' + STATUS_LABEL[status] + '</span>' +
+        (isProforma(invoice) && invoice.settledBy ? '<span class="badge paid">Vyúčtováno</span>' : '') +
+        (isProforma(invoice) && saved && status === 'paid' && !invoice.settledBy
+            ? '<button class="btn primary" data-action="settle-current">' + icon('receipt') + ' Vystavit vyúčtovací fakturu</button>' : '') +
         '<button class="btn" data-action="print-invoice-current">' + icon('printer') + ' Tisk</button>' +
         (paid > 0.005 ? '<button class="btn ghost" data-action="unmark-current">' + icon('arrow-counterclockwise') + ' Zrušit úhradu</button>' : '') +
         '<button class="btn ghost" data-action="duplicate-current">' + icon('copy') + ' Duplikovat</button>' +
@@ -48,6 +51,8 @@ export function renderInvoice(host) {
         (saved ? '' : '<span class="muted small" data-draft-hint>Koncept – uloží se po vyplnění</span>') +
         '</div></div>' +
 
+        (isProforma(invoice) ? '<div class="card muted small">Zálohová faktura není daňovým dokladem. Po zaplacení vystavte vyúčtovací fakturu – záloha se v ní odečte.</div>' : '') +
+        (invoice.advanceOf ? '<div class="card muted small">Vyúčtovací faktura: zaplacená záloha je odečtená posledním řádkem. Když záloha pokryla celou částku, faktura je rovnou uhrazená.</div>' : '') +
         '<div class="card">' +
         '<div class="grid3">' +
         '<label class="field"><span>Odběratel</span>' +
@@ -60,7 +65,7 @@ export function renderInvoice(host) {
         '<button class="btn small" data-action="ares-ico" title="Načíst z ARES a použít jako odběratele">' + icon('broadcast') + ' ARES</button>' +
         '</div></label>' +
 
-        '<label class="field"><span>Číslo faktury</span>' +
+        '<label class="field"><span>Číslo ' + (isProforma(invoice) ? 'zálohové faktury' : 'faktury') + '</span>' +
         '<input id="inv-number" value="' + esc(number) + '" readonly class="readonly' + (invoice.numberCommitted ? '' : ' draft') + '">' +
         (invoice.numberCommitted ? '' : '<small class="muted">Přidělí se při prvním uložení</small>') +
         '</label>' +
@@ -127,7 +132,7 @@ function rowHtml(row, i, platce, units) {
         '<td><select data-row="' + i + '" data-col="unit" style="min-width:90px">' +
         unitList.map((u) => '<option' + (sv(row.unit) === u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') +
         '</select></td>' +
-        '<td><input type="number" step="0.01" min="0" data-row="' + i + '" data-col="price" value="' + esc(row.price) + '" style="min-width:100px"></td>' +
+        '<td><input type="number" step="0.01" data-row="' + i + '" data-col="price" value="' + esc(row.price) + '" style="min-width:100px"></td>' +
         '<td><input type="text" inputmode="text" data-row="' + i + '" data-col="quantity" value="' + esc(row.quantity) + '" style="min-width:90px"></td>' +
         '<td><input type="number" step="1" min="0" max="100" data-row="' + i + '" data-col="discount" value="' + esc(row.discount) + '" style="min-width:80px"></td>' +
         (platce ? '<td><select data-row="' + i + '" data-col="vat" style="min-width:90px">' +
@@ -315,6 +320,11 @@ export function bindInvoice(host) {
             printInvoice(printable, store.companyForInvoice(printable), store.paidAmount(inv.id));
             return;
         }
+        if (action === 'settle-current') {
+            await store.flushEditing();
+            store.createSettlement(inv);
+            return;
+        }
         if (action === 'duplicate-current') {
             await store.duplicateInvoice(inv);
             return;
@@ -375,7 +385,7 @@ export function refreshEditorChrome() {
     if (!host || !invoice || store.state.view !== 'invoice') return;
 
     const h2 = host.querySelector('.view-head h2');
-    if (h2 && store.state.editingSaved && invoice.number) h2.textContent = 'Faktura ' + invoice.number;
+    if (h2 && store.state.editingSaved && invoice.number) h2.textContent = docLabel(invoice) + ' ' + invoice.number;
 
     const hint = host.querySelector('[data-draft-hint]');
     if (hint && store.state.editingSaved) hint.remove();

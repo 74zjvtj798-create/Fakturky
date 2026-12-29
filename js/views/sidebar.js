@@ -48,6 +48,7 @@ export function renderSidebar() {
 
         '<div class="sidebar-actions">' +
         '<button class="btn primary" data-action="new-invoice">+ Nová faktura</button>' +
+        '<button class="btn" data-action="new-proforma">+ Zálohová faktura</button>' +
         '<button class="btn' + (store.state.view === 'overview' ? ' active' : '') + '" data-action="go" data-view="overview">' + icon('bar-chart-line') + ' Přehled faktur</button>' +
         '<button class="btn' + (store.state.view === 'bank' ? ' active' : '') + '" data-action="go" data-view="bank">' + icon('bank') + ' Banka' +
         (unmatchedCount() ? '<span class="badge warn">' + unmatchedCount() + '</span>' : '') + '</button>' +

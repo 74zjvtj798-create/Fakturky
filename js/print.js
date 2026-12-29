@@ -2,7 +2,7 @@
  * Tisk faktury – rozložení podle vzoru (ABRA Flexi).
  * ------------------------------------------------------------------------- */
 import { esc, sv, num, fmtCZK, fmtDate } from './util.js';
-import { totals, rowTotal, buildSpd, ibanFromAccount, STATUS_LABEL, statusOf, isHourUnit } from './invoice.js';
+import { totals, rowTotal, buildSpd, ibanFromAccount, STATUS_LABEL, statusOf, isHourUnit, isProforma } from './invoice.js';
 import { qrSvg } from './qr.js';
 import { APP_NAME, APP_URL, APP_CREDIT } from './appinfo.js';
 
@@ -47,7 +47,7 @@ export function invoiceHtml(invoice, company, paid) {
     return '' +
         '<div class="invoice">' +
         '<div class="inv-head">' +
-        '<div class="inv-title">Faktura – daňový doklad</div>' +
+        '<div class="inv-title">' + (isProforma(invoice) ? 'Zálohová faktura – není daňovým dokladem' : co.platceDPH ? 'Faktura – daňový doklad' : 'Faktura') + '</div>' +
         '<div class="inv-number">' + esc(number) + '</div>' +
         '</div>' +
 
