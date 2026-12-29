@@ -899,7 +899,7 @@ export async function autoMatchAll(options = {}) {
     const same = (a, b) => Math.abs(a - b) <= 0.005;
 
     const assign = async (payment, invoice, how) => {
-        payment.allocations = [{ invoiceId: invoice.id, amount: payment.amount, at: now }];
+        payment.allocations = [{ invoiceId: invoice.id, amount: payment.amount, at: now, how }];
         await db.put('payments', payment);
         by[how]++;
     };
@@ -932,6 +932,8 @@ export async function autoMatchAll(options = {}) {
 function isProformaSettled(invoice) {
     return invoice.kind === 'proforma' && !!invoice.settledBy;
 }
+
+export const normVsPublic = (vs) => normVs(vs);
 
 function findAutoMatch(payment) {
     if (!payment.vs) return null;

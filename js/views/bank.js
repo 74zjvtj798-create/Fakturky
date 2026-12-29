@@ -6,6 +6,7 @@ import { esc, sv, fmtCZK, fmtDate, debounce } from '../util.js';
 import { confirmDialog, toast, alertDialog, openModal } from '../ui.js';
 import { allocatePayment } from '../dialogs.js';
 import { icon } from '../icons.js';
+import { invoiceTotals } from '../invoice.js';
 
 /** Odpovídá platba filtru stavu a fulltextu (částka, VS, účet, zpráva, číslo faktury)? */
 function matches(payment, filters, search) {
@@ -40,6 +41,7 @@ export function renderBank(host) {
     host.innerHTML =
         '<div class="view-head"><h2>Banka</h2>' +
         '<div class="view-head-actions">' +
+        '<button class="btn" data-action="match-review" title="Faktury vedle přiřazených plateb">' + icon('check-lg') + ' Kontrola párování</button>' +
         '<button class="btn" data-action="auto-match" title="Znovu projde nespárované platby">' + icon('arrow-clockwise') + ' Spárovat automaticky</button>' +
         '<button class="btn primary" data-action="import-abo">' + icon('upload') + ' Importovat výpis (ABO)</button>' +
         '</div></div>' +
@@ -288,6 +290,66 @@ async function markKind(payment, kind) {
         : 'Označeno jako ' + noun + ' (mimo zdanitelný příjem).', 'ok');
 }
 
+/* ------------------------- kontrola párování ---------------------------- */
+
+const HOW_LABEL = { vs: 'VS', message: 'zpráva', amount: 'jen částka', manual: 'ručně' };
+
+/** Seznam všech přiřazení platba → faktura, podezřelé nahoře. */
+async function matchReview() {
+    const invById = new Map(store.state.invoices.map((i) => [i.id, i]));
+    const rows = [];
+    for (const p of store.companyPayments()) {
+        if (p.kind !== 'invoice') continue;
+        for (const a of p.allocations || []) {
+            const inv = invById.get(a.invoiceId);
+            if (!inv) continue;
+            const vsOk = !!p.vs && store.normVsPublic(p.vs) === store.normVsPublic(inv.vs);
+            const amountOk = Math.abs(a.amount - invoiceTotals(inv).payable) < 0.005 && Math.abs(a.amount - p.amount) < 0.005;
+            const how = a.how || (vsOk ? 'vs' : 'manual');
+            const suspicious = !vsOk || !amountOk || how === 'amount';
+            rows.push({ p, a, inv, vsOk, amountOk, how, suspicious });
+        }
+    }
+    rows.sort((x, y) => (y.suspicious - x.suspicious) || sv(y.p.valueDate).localeCompare(sv(x.p.valueDate)));
+    const sus = rows.filter((r) => r.suspicious).length;
+    const cell = (ok, html) => '<td' + (ok ? '' : ' style="color:var(--danger,#dc2626);font-weight:600"') + '>' + html + '</td>';
+
+    const html = '<p class="muted small">Každý řádek je jedna platba přiřazená k faktuře. ' +
+        '<strong>Červeně</strong> je to, co nesedí (VS nebo částka) – takové páry zkontrolujte s fakturou. ' +
+        'Spárování podle VS a přesné částky je spolehlivé.</p>' +
+        '<p><strong>Spárováno: ' + rows.length + '</strong>' + (sus ? ' · ke kontrole: <strong>' + sus + '</strong>' : ' · vše sedí na VS i částku') + '</p>' +
+        (rows.length ? '<div class="table-wrap"><table><thead><tr>' +
+        '<th>Faktura</th><th>Odběratel</th><th>VS faktury</th><th class="num">Částka faktury</th>' +
+        '<th>Platba ze dne</th><th>VS platby</th><th class="num">Částka platby</th><th>Zpráva</th><th>Spárováno</th><th></th>' +
+        '</tr></thead><tbody>' +
+        rows.map((r) => '<tr' + (r.suspicious ? ' style="background:color-mix(in srgb, #f59e0b 12%, transparent)"' : '') + '>' +
+            '<td>' + esc(r.inv.number) + '</td>' +
+            '<td>' + esc(sv(r.inv.customerSnapshot && r.inv.customerSnapshot.name)) + '</td>' +
+            '<td>' + esc(r.inv.vs || '—') + '</td>' +
+            '<td class="num">' + fmtCZK(invoiceTotals(r.inv).payable) + ' Kč</td>' +
+            '<td>' + esc(fmtDate(r.p.valueDate)) + '</td>' +
+            cell(r.vsOk, esc(r.p.vs || '—')) +
+            cell(r.amountOk, fmtCZK(r.a.amount) + (Math.abs(r.a.amount - r.p.amount) > 0.005 ? ' z ' + fmtCZK(r.p.amount) : '') + ' Kč') +
+            '<td class="small">' + esc(r.p.message || '') + '</td>' +
+            '<td>' + esc(HOW_LABEL[r.how] || r.how) + '</td>' +
+            '<td><button class="btn small danger ghost" data-unpair="' + esc(r.p.id) + '|' + esc(r.inv.id) + '" title="Zrušit toto spárování">Zrušit</button></td>' +
+            '</tr>').join('') + '</tbody></table></div>' : '<p class="empty">Zatím není nic spárováno.</p>');
+
+    const { promise } = openModal({
+        title: 'Kontrola párování', size: 'wide', bodyHtml: html,
+        buttons: [{ label: 'Zavřít', variant: 'primary', value: true }],
+        onMount: ({ body }) => body.addEventListener('click', async (e) => {
+            const b = e.target.closest('[data-unpair]');
+            if (!b) return;
+            const [pid, iid] = b.dataset.unpair.split('|');
+            await store.deallocate(pid, iid);
+            b.closest('tr').remove();
+            toast('Spárování zrušeno – platba je zase volná.', 'ok');
+        }),
+    });
+    await promise;
+}
+
 function matchedByText(by) {
     if (!by) return '';
     const parts = [];
@@ -332,6 +394,8 @@ export function bindBank(host) {
         const el = e.target.closest('[data-action], [data-bulk]');
         if (!el) return;
         const action = el.dataset.action || '';
+
+        if (action === 'match-review') { await matchReview(); renderBank(host); return; }
 
         if (action === 'auto-match') {
             const r = await store.autoMatchAll();
