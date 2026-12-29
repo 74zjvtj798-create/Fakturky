@@ -287,6 +287,13 @@ export async function removeCustomer(id) {
     emit('sidebar');
 }
 
+export async function removeCustomers(ids) {
+    const gone = new Set(ids);
+    state.customers = state.customers.filter((c) => !gone.has(c.id));
+    for (const id of gone) await db.del('customers', id);
+    emit('sidebar');
+}
+
 export async function saveItem(item) {
     if (!item.id) item.id = uid('it');
     await db.put('items', item);
@@ -302,6 +309,13 @@ export async function ensureItemByName(name, unit, vat) {
     const found = state.items.find((i) => i.name.toLowerCase() === clean.toLowerCase());
     if (found) return;
     await saveItem({ id: null, name: clean, unit: unit || 'ks', vat: num(vat) || 0, price: 0 });
+}
+
+export async function removeItems(ids) {
+    const gone = new Set(ids);
+    state.items = state.items.filter((i) => !gone.has(i.id));
+    for (const id of gone) await db.del('items', id);
+    emit('sidebar');
 }
 
 export async function removeItem(id) {
@@ -585,6 +599,13 @@ export async function savePayment(payment) {
     if (!state.payments.some((p) => p.id === payment.id)) state.payments.push(payment);
     emit();
     return payment;
+}
+
+export async function removePayments(ids) {
+    const gone = new Set(ids);
+    state.payments = state.payments.filter((p) => !gone.has(p.id));
+    for (const id of gone) await db.del('payments', id);
+    emit();
 }
 
 export async function removePayment(id) {

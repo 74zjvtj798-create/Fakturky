@@ -71,6 +71,19 @@ export function renderBank(host) {
 }
 
 /** Překreslí jen seznam plateb (filtry a fulltext pak neztrácí fokus). */
+/** Vybrané platby pro hromadné smazání (id), jen v paměti. */
+const selected = new Set();
+
+function bulkBar() {
+    if (!selected.size) return '';
+    const n = selected.size;
+    return '<div class="card bulk-bar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5">' +
+        '<strong>Vybráno: ' + n + ' ' + (n === 1 ? 'platba' : n < 5 ? 'platby' : 'plateb') + '</strong>' +
+        '<span style="flex:1"></span>' +
+        '<button class="btn" data-bulk="clear">Zrušit výběr</button>' +
+        '<button class="btn danger" data-bulk="delete">' + icon('trash') + ' Smazat vybrané</button></div>';
+}
+
 export function renderBankList(host) {
     const listHost = host.querySelector('#bank-list');
     if (!listHost) return;
@@ -100,7 +113,10 @@ export function renderBankList(host) {
         return;
     }
 
-    listHost.innerHTML = years.map((year) => {
+    const existing = new Set(all.map((p) => p.id));
+    for (const id of [...selected]) if (!existing.has(id)) selected.delete(id);
+
+    listHost.innerHTML = bulkBar() + years.map((year) => {
         const list = byYear.get(year);
         const sum = list.reduce((s, p) => s + p.amount, 0);
         const isOpen = year === openYear;
@@ -121,7 +137,10 @@ function stat(label, value, kind) {
 }
 
 function paymentTable(list) {
+    const allOn = list.length > 0 && list.every((p) => selected.has(p.id));
     return '<div class="table-wrap card"><table><thead><tr>' +
+        '<th style="width:28px"><input type="checkbox" data-select-all="' + esc(list.map((p) => p.id).join(',')) + '"' +
+        (allOn ? ' checked' : '') + ' title="Vybrat všechny v tomto roce" aria-label="Vybrat všechny"></th>' +
         '<th>Datum</th><th class="num">Částka</th><th>VS</th><th>Protiúčet</th><th>Zpráva</th>' +
         '<th class="num">Přiřazeno</th><th>Stav</th><th></th>' +
         '</tr></thead><tbody>' +
@@ -187,7 +206,8 @@ function paymentTable(list) {
             }
             const deleteAction = '<button class="btn small danger ghost" data-action="delete-payment" data-id="' + esc(payment.id) + '" title="Smazat platbu">' + icon('x-lg') + '</button>';
 
-            return '<tr>' +
+            return '<tr' + (selected.has(payment.id) ? ' class="selected"' : '') + '>' +
+                '<td><input type="checkbox" data-select="' + esc(payment.id) + '"' + (selected.has(payment.id) ? ' checked' : '') + ' aria-label="Vybrat platbu"></td>' +
                 '<td>' + esc(fmtDate(payment.valueDate)) + '</td>' +
                 '<td class="num">' + fmtCZK(payment.amount) + ' Kč</td>' +
                 '<td>' + esc(payment.vs || '—') + '</td>' +
@@ -272,6 +292,13 @@ export function bindBank(host) {
     host.dataset.bankBound = '1';
 
     host.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.dataset.select !== undefined || t.dataset.selectAll !== undefined) {
+            const ids = t.dataset.select !== undefined ? [t.dataset.select] : t.dataset.selectAll.split(',').filter(Boolean);
+            for (const id of ids) { if (t.checked) selected.add(id); else selected.delete(id); }
+            renderBankList(host);
+            return;
+        }
         if (e.target.dataset.toggle === 'showInternal') {
             store.state.showInternal = e.target.checked;
             renderBankList(host);
@@ -292,9 +319,9 @@ export function bindBank(host) {
     });
 
     host.addEventListener('click', async (e) => {
-        const el = e.target.closest('[data-action]');
+        const el = e.target.closest('[data-action], [data-bulk]');
         if (!el) return;
-        const action = el.dataset.action;
+        const action = el.dataset.action || '';
 
         if (action === 'import-abo') {
             const input = document.createElement('input');
@@ -377,6 +404,26 @@ export function bindBank(host) {
             store.state.showInternal = false;
             store.state.selectedYear = undefined;
             renderBank(host);
+            return;
+        }
+
+        if (el.dataset.bulk === 'clear') { selected.clear(); renderBankList(host); return; }
+        if (el.dataset.bulk === 'delete') {
+            const list = store.state.payments.filter((p) => selected.has(p.id));
+            if (!list.length) return;
+            const paired = list.filter((p) => store.allocatedTotal(p) > 0).length;
+            const n = list.length;
+            if (!await confirmDialog({
+                title: n === 1 ? 'Smazat vybranou platbu?' : 'Smazat vybrané platby (' + n + ')?',
+                body: 'Odstraní se ' + n + ' ' + (n === 1 ? 'platba' : n < 5 ? 'platby' : 'plateb') +
+                    ' v celkové výši ' + fmtCZK(list.reduce((s, p) => s + p.amount, 0)) + ' Kč.' +
+                    (paired ? ' ' + paired + ' z nich je přiřazeno k fakturám – ty pak budou vedené jako nezaplacené.' : '') +
+                    ' Platby můžete kdykoli znovu nahrát z výpisu.',
+                okLabel: 'Smazat ' + n, danger: true,
+            })) return;
+            await store.removePayments(list.map((p) => p.id));
+            selected.clear();
+            toast('Smazáno plateb: ' + n + '.', 'ok');
             return;
         }
 

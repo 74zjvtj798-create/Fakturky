@@ -8,6 +8,64 @@ import * as store from './store.js';
 import { aresLookup } from './ares.js';
 import { icon, setIcon } from './icons.js';
 
+/* ------------------------- hromadný výběr v dialogu ----------------------- */
+
+const cz = (n, one, few, many) => (n === 1 ? one : n > 1 && n < 5 ? few : many);
+
+/**
+ * Zaškrtávání řádků v číselníku + tlačítko „Smazat vybrané“ v liště dialogu.
+ * Řádky nesou data-pick="<id>", hlavička data-pick-all.
+ */
+function bulkPicker(body, list, { getAll, remove, noun, render }) {
+    const picked = new Set();
+    const bar = body.querySelector('.dialog-toolbar');
+    const btn = document.createElement('button');
+    btn.className = 'btn danger hidden';
+    btn.style.marginLeft = 'auto';
+    bar.appendChild(btn);
+
+    function sync() {
+        const ids = new Set(getAll().map((x) => x.id));
+        for (const id of [...picked]) if (!ids.has(id)) picked.delete(id);
+        btn.textContent = 'Smazat vybrané (' + picked.size + ')';
+        btn.classList.toggle('hidden', !picked.size);
+        list.querySelectorAll('[data-pick]').forEach((cb) => {
+            cb.checked = picked.has(cb.dataset.pick);
+            cb.closest('tr').classList.toggle('selected', cb.checked);
+        });
+        const all = list.querySelector('[data-pick-all]');
+        if (all) all.checked = ids.size > 0 && picked.size === ids.size;
+    }
+
+    list.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.dataset.pick !== undefined) { if (t.checked) picked.add(t.dataset.pick); else picked.delete(t.dataset.pick); }
+        else if (t.dataset.pickAll !== undefined) { picked.clear(); if (t.checked) getAll().forEach((x) => picked.add(x.id)); }
+        else return;
+        sync();
+    });
+
+    btn.addEventListener('click', async () => {
+        const chosen = getAll().filter((x) => picked.has(x.id));
+        if (!chosen.length) return;
+        const names = chosen.slice(0, 8).map((x) => '„' + sv(x.name) + '“').join(', ') + (chosen.length > 8 ? ' a další' : '');
+        if (!await confirmDialog({
+            title: 'Smazat ' + chosen.length + ' ' + cz(chosen.length, ...noun) + '?',
+            body: names + ' – budou odebrány z číselníku. Vystavené faktury zůstanou beze změny.',
+            okLabel: 'Smazat', danger: true,
+        })) return;
+        await remove(chosen.map((x) => x.id));
+        picked.clear();
+        render();
+        toast('Smazáno: ' + chosen.length + '.', 'ok');
+    });
+
+    return sync;
+}
+
+const pickHead = '<th style="width:28px"><input type="checkbox" data-pick-all aria-label="Vybrat vše"></th>';
+const pickCell = (id) => '<td><input type="checkbox" data-pick="' + esc(id) + '" aria-label="Vybrat"></td>';
+
 /* ----------------------------- odběratelé -------------------------------- */
 
 export function manageCustomers() {
@@ -29,10 +87,10 @@ export function manageCustomers() {
                     return;
                 }
                 list.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
-                    '<th>Název</th><th>IČO</th><th>DIČ</th><th>Adresa</th><th>Účet</th><th>E-mail</th><th></th>' +
+                    pickHead + '<th>Název</th><th>IČO</th><th>DIČ</th><th>Adresa</th><th>Účet</th><th>E-mail</th><th></th>' +
                     '</tr></thead><tbody>' +
                     store.state.customers.map((c, i) =>
-                        '<tr>' +
+                        '<tr>' + pickCell(c.id) +
                         '<td><input data-cust="' + i + '" data-field="name" value="' + esc(c.name) + '" style="min-width:240px"></td>' +
                         '<td><div class="input-row" style="min-width:180px">' +
                         '<input data-cust="' + i + '" data-field="ico" value="' + esc(c.ico) + '" style="min-width:90px">' +
@@ -45,7 +103,12 @@ export function manageCustomers() {
                         '<td><button class="btn small danger" data-del="' + i + '" title="Smazat">' + icon('x-lg') + '</button></td>' +
                         '</tr>').join('') +
                     '</tbody></table></div>';
+                syncPick();
             }
+            const syncPick = bulkPicker(body, list, {
+                getAll: () => store.state.customers, remove: (ids) => store.removeCustomers(ids),
+                noun: ['odběratele', 'odběratele', 'odběratelů'], render: () => render(),
+            });
 
             list.addEventListener('input', (e) => {
                 const idx = e.target.dataset.cust;
@@ -125,10 +188,10 @@ export function manageItems() {
                     return;
                 }
                 list.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
-                    '<th>Název</th><th>MJ</th><th class="num">Cena</th><th>DPH</th><th></th>' +
+                    pickHead + '<th>Název</th><th>MJ</th><th class="num">Cena</th><th>DPH</th><th></th>' +
                     '</tr></thead><tbody>' +
                     store.state.items.map((it, i) =>
-                        '<tr>' +
+                        '<tr>' + pickCell(it.id) +
                         '<td><input data-item="' + i + '" data-field="name" value="' + esc(it.name) + '" style="min-width:220px"></td>' +
                         '<td><select data-item="' + i + '" data-field="unit" style="min-width:90px">' +
                         units.map((u) => '<option' + (sv(it.unit) === u.name ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('') +
@@ -140,7 +203,12 @@ export function manageItems() {
                         '<td><button class="btn small danger" data-del="' + i + '" title="Smazat">' + icon('x-lg') + '</button></td>' +
                         '</tr>').join('') +
                     '</tbody></table></div>';
+                syncPick();
             }
+            const syncPick = bulkPicker(body, list, {
+                getAll: () => store.state.items, remove: (ids) => store.removeItems(ids),
+                noun: ['položku', 'položky', 'položek'], render: () => render(),
+            });
 
             list.addEventListener('input', (e) => {
                 const idx = e.target.dataset.item;
