@@ -365,6 +365,11 @@ async function parsePdfFile(file, drafts, warnings, fileInfo) {
         const lines = await pdf.pdfLines(buffer);
         if (!lines.length) throw new Error('PDF neobsahuje text (asi sken) – fakturu zadejte ručně.');
         const draft = pdf.parseInvoiceText(lines, store.state.companies.map((c) => c.ico));
+        // Číslo faktury chybí v textu → zkusíme název souboru (Pohoda ho tam často dává)
+        if (!draft.number) {
+            const m = file.name.replace(/\.pdf$/i, '').match(/(\d{6,10})/);
+            if (m) { draft.number = m[1]; if (!draft.vs) draft.vs = m[1]; }
+        }
         if (draft.customer.ico && !draft.customer.name) {
             try {
                 const a = await aresLookup(draft.customer.ico);
@@ -374,7 +379,11 @@ async function parsePdfFile(file, drafts, warnings, fileInfo) {
         if (!draft.customer.name) draft.customer.name = draft.customer.ico ? 'Odběratel IČO ' + draft.customer.ico : 'Neznámý odběratel';
         warnings.push(file.name + ': načteno z textu PDF – zkontrolujte údaje' +
             (draft.warnings.length ? ' (' + draft.warnings.join(', ') + ')' : '') + '.');
-        if (!draft.number || !draft.total) { fileInfo.push({ name: file.name, format: 'PDF', count: 0 }); return; }
+        if (!draft.number || !draft.total) {
+            warnings.push(file.name + ': přečtený text začíná: „' + lines.slice(0, 12).join(' | ').slice(0, 300) + '…“');
+            fileInfo.push({ name: file.name, format: 'PDF', count: 0 });
+            return;
+        }
         delete draft.warnings;
         drafts.push(draft);
         fileInfo.push({ name: file.name, format: 'PDF (text)', count: 1 });
