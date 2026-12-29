@@ -79,8 +79,9 @@ export function renderSettings(host) {
         '</div>' +
 
         '<div class="card"><h3>Import faktur z jiného systému</h3>' +
-        '<p class="muted small">Načte vydané faktury z <strong>ABRA Flexi</strong> (XML „winstrom“) nebo z dokladu ' +
-        '<strong>ISDOC / ISDOCX</strong>. Odběratele, položky i měrné jednotky doplní do číselníků, pokud tam ještě nejsou. ' +
+        '<p class="muted small">Načte vydané faktury z <strong>PDF</strong> (např. z Pohody – můžete vybrat víc souborů najednou), ' +
+        'z <strong>ABRA Flexi</strong> (XML „winstrom“) nebo z dokladu <strong>ISDOC / ISDOCX</strong>. ' +
+        'U PDF bez vložené elektronické faktury se údaje čtou z textu – po importu je zkontrolujte. Odběratele, položky i měrné jednotky doplní do číselníků, pokud tam ještě nejsou. ' +
         'Stav úhrady se neřeší – ten si později dorovná import bankovního výpisu. Stejné číslo faktury se přeskočí, ' +
         'takže opakovaný import nic nezduplikuje.</p>' +
         '<div class="dialog-toolbar">' +

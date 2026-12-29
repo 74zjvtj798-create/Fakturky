@@ -11,6 +11,7 @@
 import * as store from './store.js';
 import { sv, num, digitsOnly, fmtCZK, fmtDate } from './util.js';
 import { openModal, alertDialog, toast } from './ui.js';
+import { aresLookup } from './ares.js';
 
 /* ------------------------------- XML pomoc ------------------------------- */
 
@@ -305,12 +306,28 @@ async function unzipIsdocx(buffer) {
             const main = (mdoc.getElementsByTagNameNS('*', 'maindocument')[0] || mdoc.getElementsByTagName('maindocument')[0]);
             const file = main && main.getAttribute('filename');
             const entry = file && entries.find((e) => e.name === file);
-            if (entry) return await readEntry(entry);
+            if (entry) return [await readEntry(entry)];
         } catch (err) { /* zkusíme najít .isdoc přímo */ }
     }
-    const isdoc = entries.find((e) => /\.isdoc$/i.test(e.name));
-    if (!isdoc) throw new Error('V souboru ISDOCX není žádný .isdoc dokument.');
-    return await readEntry(isdoc);
+    // ZIP s více doklady (např. hromadný export z Pohody) – načteme všechny
+    const docs = entries.filter((e) => /\.(isdoc|xml)$/i.test(e.name) && !/manifest\.xml$/i.test(e.name));
+    const inner = entries.filter((e) => /\.isdocx$/i.test(e.name));
+    if (!docs.length && !inner.length) throw new Error('V souboru není žádný .isdoc dokument.');
+    const out = [];
+    for (const e of docs) out.push(await readEntry(e));
+    for (const e of inner) {
+        const lo = e.localOffset;
+        const nameLen = view.getUint16(lo + 26, true);
+        const extraLen = view.getUint16(lo + 28, true);
+        const start = lo + 30 + nameLen + extraLen;
+        let bytes = u8.slice(start, start + e.compressed);
+        if (e.method === 8) {
+            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+            bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        }
+        out.push(...await unzipIsdocx(bytes.buffer));
+    }
+    return out;
 }
 
 /* ------------------------------- rozpoznání ------------------------------ */
@@ -328,19 +345,71 @@ function parseXml(text) {
 
 /* --------------------------------- průběh -------------------------------- */
 
+async function parsePdfFile(file, drafts, warnings, fileInfo) {
+    try {
+        const pdf = await import('./pdfimport.js');
+        const buffer = await file.arrayBuffer();
+        const isdocs = await pdf.embeddedIsdocs(buffer.slice(0));
+        if (isdocs.length) {
+            let count = 0;
+            for (const xml of isdocs) {
+                const parsed = parseXml(xml);
+                for (const d of parsed.invoices) d.source = 'PDF (ISDOC)';
+                drafts.push(...parsed.invoices);
+                for (const w of parsed.warnings) warnings.push(file.name + ': ' + w);
+                count += parsed.invoices.length;
+            }
+            fileInfo.push({ name: file.name, format: 'PDF (ISDOC)', count });
+            return;
+        }
+        const lines = await pdf.pdfLines(buffer);
+        if (!lines.length) throw new Error('PDF neobsahuje text (asi sken) – fakturu zadejte ručně.');
+        const draft = pdf.parseInvoiceText(lines, store.state.companies.map((c) => c.ico));
+        if (draft.customer.ico && !draft.customer.name) {
+            try {
+                const a = await aresLookup(draft.customer.ico);
+                Object.assign(draft.customer, { name: a.name || '', address: a.address || '', dic: a.dic || draft.customer.dic });
+            } catch (e) { /* offline – doplní se ručně */ }
+        }
+        if (!draft.customer.name) draft.customer.name = draft.customer.ico ? 'Odběratel IČO ' + draft.customer.ico : 'Neznámý odběratel';
+        warnings.push(file.name + ': načteno z textu PDF – zkontrolujte údaje' +
+            (draft.warnings.length ? ' (' + draft.warnings.join(', ') + ')' : '') + '.');
+        if (!draft.number || !draft.total) { fileInfo.push({ name: file.name, format: 'PDF', count: 0 }); return; }
+        delete draft.warnings;
+        drafts.push(draft);
+        fileInfo.push({ name: file.name, format: 'PDF (text)', count: 1 });
+    } catch (err) {
+        warnings.push(file.name + ': ' + (err.message || 'PDF se nepodařilo přečíst'));
+        fileInfo.push({ name: file.name, format: '—', count: 0 });
+    }
+}
+
 async function parseFiles(files) {
     const drafts = [];
     const warnings = [];
     const fileInfo = [];
 
     for (const file of files) {
+        if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+            await parsePdfFile(file, drafts, warnings, fileInfo);
+            continue;
+        }
         try {
             const isZip = /\.(isdocx|zip)$/i.test(file.name) || file.type === 'application/zip';
-            const text = isZip ? await unzipIsdocx(await file.arrayBuffer()) : await file.text();
-            const parsed = parseXml(text);
-            drafts.push(...parsed.invoices);
-            for (const w of parsed.warnings) warnings.push(file.name + ': ' + w);
-            fileInfo.push({ name: file.name, format: parsed.format, count: parsed.invoices.length });
+            const texts = isZip ? await unzipIsdocx(await file.arrayBuffer()) : [await file.text()];
+            let count = 0; let format = '—';
+            for (const text of texts) {
+                try {
+                    const parsed = parseXml(text);
+                    drafts.push(...parsed.invoices);
+                    for (const w of parsed.warnings) warnings.push(file.name + ': ' + w);
+                    count += parsed.invoices.length; format = parsed.format;
+                } catch (err) {
+                    if (texts.length === 1) throw err;
+                    warnings.push(file.name + ': jeden z dokladů se nepodařilo přečíst (' + (err.message || 'chyba') + ')');
+                }
+            }
+            fileInfo.push({ name: file.name, format, count });
         } catch (err) {
             warnings.push(file.name + ': ' + (err.message || 'nepodařilo se přečíst'));
             fileInfo.push({ name: file.name, format: '—', count: 0 });
@@ -382,7 +451,7 @@ export function openInvoiceImport() {
     const input = document.createElement('input');
     input.type = 'file';
     input.multiple = true;
-    input.accept = '.xml,.isdoc,.isdocx,.zip,application/xml,text/xml,application/zip';
+    input.accept = '.pdf,.xml,.isdoc,.isdocx,.zip,application/pdf,application/xml,text/xml,application/zip';
     input.addEventListener('change', async () => {
         const files = [...(input.files || [])];
         if (!files.length) return;
