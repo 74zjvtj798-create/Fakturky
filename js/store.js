@@ -1102,6 +1102,7 @@ export async function importInvoices(drafts, options = {}) {
         await db.put('invoices', invoice);
         state.invoices.push(invoice);
         stats.invoices++;
+        (stats.imported = stats.imported || []).push(invoice);
         if (draft.headerOnly) stats.headerOnly++;
         bumpCounterFromNumber(company, number);
 

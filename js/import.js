@@ -482,7 +482,7 @@ export function openInvoiceImport() {
                         const select = body.querySelector('[data-import-company]');
                         const companyId = select ? select.value : selectedId;
                         store.importInvoices(drafts, { companyId })
-                            .then(async (stats) => { close(true); await reportImport(stats); })
+                            .then(async (stats) => { close(true); await showImported(companyId); await reportImport(stats); })
                             .catch((err) => toast(err.message || 'Import se nepodařil.', 'err'));
                         return false;   // náhled zavřeme až po dokončení importu
                     },
@@ -494,9 +494,24 @@ export function openInvoiceImport() {
     input.click();
 }
 
+/** Po importu přepne na cílovou firmu a přehled bez filtrů, ať jsou faktury hned vidět. */
+async function showImported(companyId) {
+    if (companyId && companyId !== store.state.activeCompanyId) await store.setActiveCompany(companyId);
+    store.state.filters = { year: 'all', month: 'all', status: 'all' };
+    store.state.search = '';
+    store.state.selectedYear = undefined;
+    store.state.editing = null;
+    store.state.view = 'overview';
+    store.emit('all');
+}
+
 async function reportImport(stats) {
     const lines = [
-        'Importováno faktur: ' + stats.invoices,
+        'Importováno faktur: ' + stats.invoices +
+            (stats.imported && stats.imported.length
+                ? ' (' + stats.imported.slice(0, 5).map((i) => i.number + ' z ' + fmtDate(i.issueDate)).join(', ') +
+                  (stats.imported.length > 5 ? ', …' : '') + ') – najdete je v Přehledu faktur pod rokem vystavení'
+                : ''),
         stats.skipped ? 'Přeskočeno (stejné číslo už existuje): ' + stats.skipped : null,
         stats.headerOnly ? 'Dokladů bez položek (použit popis a částka z hlavičky): ' + stats.headerOnly : null,
         stats.customers ? 'Nových odběratelů: ' + stats.customers : null,
