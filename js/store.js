@@ -519,6 +519,17 @@ export function createSettlement(proforma) {
 }
 
 export async function deleteInvoice(invoiceId) {
+    await removeInvoice(invoiceId);
+    emit();
+}
+
+/** Hromadné smazání faktur (překreslí se jen jednou na konci). */
+export async function deleteInvoices(invoiceIds) {
+    for (const id of invoiceIds) await removeInvoice(id);
+    emit();
+}
+
+async function removeInvoice(invoiceId) {
     const gone = state.invoices.find((i) => i.id === invoiceId);
     const proforma = gone && gone.advanceOf && state.invoices.find((i) => i.id === gone.advanceOf);
     if (proforma && proforma.settledBy === invoiceId) { delete proforma.settledBy; await db.put('invoices', proforma); }
@@ -531,7 +542,6 @@ export async function deleteInvoice(invoiceId) {
         }
     }
     if (state.editing && state.editing.id === invoiceId) { state.editing = null; state.view = 'overview'; }
-    emit();
 }
 
 export async function duplicateInvoice(invoice) {

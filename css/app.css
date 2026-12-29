@@ -636,3 +636,6 @@ tbody tr:hover { background: var(--panel-2); }
     .shell, .toasts, .modal-backdrop, .noscript { display: none !important; }
     #print-area { display: block !important; }
 }
+/* hromadný výběr faktur */
+tr.selected td { background: color-mix(in srgb, var(--primary, #2563eb) 8%, transparent); }
+.bulk-bar { margin-bottom: 12px; }

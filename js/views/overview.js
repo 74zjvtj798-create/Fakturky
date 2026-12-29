@@ -6,6 +6,10 @@ import * as store from '../store.js';
 import { esc, sv, fmtCZK, fmtDate, debounce } from '../util.js';
 import { invoiceTotals } from '../invoice.js';
 import { icon } from '../icons.js';
+import { confirmDialog, toast } from '../ui.js';
+
+/** Vybrané faktury pro hromadné akce (id). Drží se jen v paměti. */
+const selected = new Set();
 
 const STATUS_LABEL = {
     paid: 'Zaplaceno',
@@ -117,7 +121,10 @@ export function renderOverviewList(host) {
         return;
     }
 
-    listHost.innerHTML = listYears.map((year) => {
+    const existing = new Set(invoices.map((i) => i.id));
+    for (const id of [...selected]) if (!existing.has(id)) selected.delete(id);
+
+    listHost.innerHTML = bulkBar() + listYears.map((year) => {
         const list = byYear.get(year).slice().sort((a, b) => sv(b.issueDate).localeCompare(sv(a.issueDate)));
         // selectedYear: undefined = první ročník otevřený, null = vše sbaleno
         const openYear = store.state.selectedYear === undefined ? listYears[0] : store.state.selectedYear;
@@ -138,8 +145,22 @@ function stat(label, value, kind) {
     return '<div class="stat ' + (kind || '') + '"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value) + '</div></div>';
 }
 
+function bulkBar() {
+    if (!selected.size) return '';
+    const n = selected.size;
+    const word = n === 1 ? 'faktura' : n < 5 ? 'faktury' : 'faktur';
+    return '<div class="card bulk-bar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5">' +
+        '<strong>Vybráno: ' + n + ' ' + word + '</strong>' +
+        '<span style="flex:1"></span>' +
+        '<button class="btn" data-bulk="clear">Zrušit výběr</button>' +
+        '<button class="btn danger" data-bulk="delete">' + icon('trash') + ' Smazat vybrané</button></div>';
+}
+
 function invoiceTable(list) {
+    const allOn = list.length > 0 && list.every((i) => selected.has(i.id));
     return '<div class="table-wrap card"><table><thead><tr>' +
+        '<th style="width:28px"><input type="checkbox" data-select-all="' + esc(list.map((i) => i.id).join(',')) + '"' +
+        (allOn ? ' checked' : '') + ' title="Vybrat všechny v tomto roce" aria-label="Vybrat všechny"></th>' +
         '<th>Číslo</th><th>Odběratel</th><th>Vystaveno</th><th>Splatnost</th>' +
         '<th class="num">Částka</th><th class="num">Uhrazeno</th><th>Stav</th><th></th>' +
         '</tr></thead><tbody>' +
@@ -148,7 +169,9 @@ function invoiceTable(list) {
             const paid = store.paidAmount(invoice.id);
             const status = store.invoiceStatus(invoice);
             const customer = sv(invoice.customerSnapshot && invoice.customerSnapshot.name);
-            return '<tr>' +
+            return '<tr' + (selected.has(invoice.id) ? ' class="selected"' : '') + '>' +
+                '<td><input type="checkbox" data-select="' + esc(invoice.id) + '"' + (selected.has(invoice.id) ? ' checked' : '') +
+                ' aria-label="Vybrat fakturu ' + esc(invoice.number || '') + '"></td>' +
                 '<td><button class="link-btn" data-action="open-invoice" data-id="' + esc(invoice.id) + '">' + esc(invoice.number || '(koncept)') + '</button></td>' +
                 '<td>' + esc(customer) + '</td>' +
                 '<td>' + esc(fmtDate(invoice.issueDate)) + '</td>' +
@@ -174,6 +197,13 @@ export function bindOverview(host) {
     host.dataset.overviewBound = '1';
 
     host.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.dataset.select !== undefined || t.dataset.selectAll !== undefined) {
+            const ids = t.dataset.select !== undefined ? [t.dataset.select] : t.dataset.selectAll.split(',').filter(Boolean);
+            for (const id of ids) { if (t.checked) selected.add(id); else selected.delete(id); }
+            renderOverviewList(host);
+            return;
+        }
         const filter = e.target.dataset.filter;
         if (!filter) return;
         store.state.filters[filter] = e.target.value;
@@ -181,6 +211,27 @@ export function bindOverview(host) {
             store.state.selectedYear = e.target.value === 'all' ? null : e.target.value;
         }
         renderOverviewList(host);
+    });
+
+    host.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-bulk]');
+        if (!btn) return;
+        if (btn.dataset.bulk === 'clear') { selected.clear(); renderOverviewList(host); return; }
+        const ids = [...selected];
+        const list = store.state.invoices.filter((i) => ids.includes(i.id));
+        if (!list.length) return;
+        const paidCount = list.filter((i) => store.paidAmount(i.id) > 0).length;
+        const names = list.slice(0, 8).map((i) => i.number || '(koncept)').join(', ') + (list.length > 8 ? ' a další' : '');
+        if (!await confirmDialog({
+            title: list.length === 1 ? 'Smazat vybranou fakturu?' : 'Smazat vybrané faktury (' + list.length + ')?',
+            body: 'Trvale se odstraní: ' + names + '.' +
+                (paidCount ? ' ' + paidCount + ' z nich má přiřazenou platbu – platby zůstanou v Bance jako nespárované.' : '') +
+                ' Smazání nejde vrátit.',
+            okLabel: 'Smazat ' + list.length, danger: true,
+        })) return;
+        await store.deleteInvoices(list.map((i) => i.id));
+        selected.clear();
+        toast('Smazáno faktur: ' + list.length + '.', 'ok');
     });
 
     const search = debounce(() => renderOverviewList(host), 250);
