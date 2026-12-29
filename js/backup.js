@@ -10,6 +10,7 @@
  *     nastavit nelze); když uživatel zavření zruší, nabídneme zálohu lištou.
  * ------------------------------------------------------------------------- */
 import * as store from './store.js';
+import { protectBackup, BACKUP_FORMAT } from './lock.js';
 import { toast } from './ui.js';
 import { icon } from './icons.js';
 import { todayStr } from './util.js';
@@ -88,11 +89,12 @@ export function backupNudgeHtml() {
 
 /** Stáhne kompletní zálohu jako JSON a zapamatuje si čas. */
 export async function downloadBackup() {
-    const data = await store.exportData();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const data = await protectBackup(await store.exportData());
+    const encrypted = data && data.format === BACKUP_FORMAT;
+    const blob = new Blob([JSON.stringify(data, null, encrypted ? 0 : 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'fakturace-zaloha-' + todayStr() + '.json';
+    a.download = 'fakturace-zaloha-' + todayStr() + (encrypted ? '-sifrovana' : '') + '.json';
     a.click();
     URL.revokeObjectURL(a.href);
     await store.markBackupDone();

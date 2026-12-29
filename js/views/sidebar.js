@@ -2,6 +2,7 @@
  * Levý panel: firma, akce, strom faktur.
  * ------------------------------------------------------------------------- */
 import * as store from '../store.js';
+import { hasKey } from '../crypto.js';
 import { esc, sv, fmtCZK } from '../util.js';
 import { invoiceTotals } from '../invoice.js';
 import { icon } from '../icons.js';
@@ -86,6 +87,7 @@ export function renderSidebar() {
 
         '<div class="sidebar-foot">' +
         backupNudgeHtml() +
+        (hasKey() ? '<button class="btn" data-action="lock-now">Zamknout</button>' : '') +
         '<button class="btn' + (store.state.view === 'settings' ? ' active' : '') + '" data-action="go" data-view="settings">' + icon('gear') + ' Nastavení</button>' +
         '</div>';
 }

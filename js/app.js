@@ -11,6 +11,7 @@ import { renderSettings, bindSettings, syncThemeSelection } from './views/settin
 import { confirmDialog, alertDialog, toast } from './ui.js';
 import { printInvoice } from './print.js';
 import { installCloseGuard, downloadBackup } from './backup.js';
+import { unlockIfNeeded, installAutoLock } from './lock.js';
 import { sv } from './util.js';
 import { icon } from './icons.js';
 import { allThemes, ensureThemeStyles, resolveTheme } from './themes.js';
@@ -307,6 +308,7 @@ async function boot() {
     });
 
     try {
+        await unlockIfNeeded();
         await store.init();
     } catch (err) {
         console.error(err);
@@ -332,6 +334,7 @@ async function boot() {
 
     // připomínka zálohy při pokusu o zavření aplikace
     installCloseGuard();
+    installAutoLock();
 
     // klávesové zkratky
     document.addEventListener('keydown', (e) => {

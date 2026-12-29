@@ -5,6 +5,8 @@
 
 // Název databáze se záměrně NEMĚNÍ při rebrandu – je na něm navázaná všechna
 // uživatelská data (IndexedDB je vázaná na původ + název DB).
+import { hasKey, encryptJSON, decryptJSON, setKey, clearKey } from './crypto.js';
+
 const DB_NAME = 'fakturace';
 const DB_VERSION = 1;
 
@@ -51,12 +53,58 @@ function run(store, mode, fn) {
     }));
 }
 
-export const getAll = (store) => run(store, 'readonly', (s) => s.getAll());
-export const get = (store, key) => run(store, 'readonly', (s) => s.get(key));
-export const put = (store, value) => run(store, 'readwrite', (s) => s.put(value));
+/* ------------------------------ šifrování ---------------------------------
+ * Když je zapnutý zámek (v paměti je klíč), ukládá se každý záznam jako
+ * { id, __enc: {iv, ct} } – čitelný zůstává jen klíč záznamu. Záznam zámku
+ * (meta 'lock') je vždy nešifrovaný. Čtení zvládne šifrované i nešifrované
+ * záznamy, takže přerušené přešifrování nic nerozbije.
+ * ------------------------------------------------------------------------- */
+const LOCK_KEY = 'lock';
+const keyPathOf = (store) => (store === 'meta' ? 'key' : 'id');
+const isLockRec = (store, v) => store === 'meta' && v && v.key === LOCK_KEY;
+
+async function wrap(store, value) {
+    if (!hasKey() || !value || isLockRec(store, value)) return value;
+    const kp = keyPathOf(store);
+    return { [kp]: value[kp], __enc: await encryptJSON(value) };
+}
+
+async function unwrap(value) {
+    if (!value || !value.__enc) return value;
+    return decryptJSON(value.__enc);
+}
+
+const rawGetAll = (store) => run(store, 'readonly', (s) => s.getAll());
+const rawGet = (store, key) => run(store, 'readonly', (s) => s.get(key));
+const rawPut = (store, value) => run(store, 'readwrite', (s) => s.put(value));
+
+export const getAll = async (store) => Promise.all(((await rawGetAll(store)) || []).map(unwrap));
+export const get = async (store, key) => unwrap(await rawGet(store, key));
+export const put = async (store, value) => rawPut(store, await wrap(store, value));
 export const del = (store, key) => run(store, 'readwrite', (s) => s.delete(key));
 
-export async function putMany(store, values) {
+/** Záznam zámku (null = aplikace není chráněná heslem). */
+export const getLock = async () => (await rawGet('meta', LOCK_KEY)) || null;
+
+/**
+ * Přepíše všechna data novým klíčem (nebo bez šifrování, když nextKey = null).
+ * Pořadí kroků je zvolené tak, aby přerušení nezpůsobilo ztrátu dat:
+ * při zapínání se nejdřív uloží záznam zámku, při vypínání se maže až nakonec.
+ */
+export async function rewriteAll(nextKey, lockRecord) {
+    const all = {};
+    for (const name of STORES) {
+        all[name] = (await getAll(name)).filter((v) => !isLockRec(name, v));
+    }
+    if (lockRecord) await rawPut('meta', lockRecord);
+    if (nextKey) setKey(nextKey); else clearKey();
+    for (const name of STORES) await putMany(name, all[name]);
+    if (!lockRecord) await del('meta', LOCK_KEY);
+}
+
+export async function putMany(store, plainValues) {
+    const values = [];
+    for (const v of plainValues) values.push(await wrap(store, v));
     const db = await openDB();
     return new Promise((resolve, reject) => {
         const tx = db.transaction(store, 'readwrite');
@@ -68,10 +116,12 @@ export async function putMany(store, values) {
 }
 
 export async function clearAll() {
+    const lock = await getLock();   // zámek se mazáním dat nevypíná
     const db = await openDB();
     return new Promise((resolve, reject) => {
         const tx = db.transaction(STORES, 'readwrite');
         for (const name of STORES) tx.objectStore(name).clear();
+        if (lock) tx.objectStore('meta').put(lock);
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
     });

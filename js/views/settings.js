@@ -2,6 +2,7 @@
  * Nastavení: firmy, zálohy, úložiště, demo data, vzhled.
  * ------------------------------------------------------------------------- */
 import * as store from '../store.js';
+import { lockCardHtml, openBackup } from '../lock.js';
 import * as db from '../db.js';
 import { esc, sv, num, debounce, todayStr } from '../util.js';
 import { confirmDialog, alertDialog, toast, openModal } from '../ui.js';
@@ -58,6 +59,7 @@ export function renderSettings(host) {
         ' (prefix + rok + kód firmy + pořadí). Variabilní symbol = posledních 10 číslic. Pořadí se resetuje každý rok.</p>' +
         '</div>' +
 
+        lockCardHtml() +
         '<div class="card"><h3>Záloha dat</h3>' +
         '<p class="muted small">Vše je uloženo v tomto prohlížeči (IndexedDB). Zálohu si stáhněte jako soubor JSON – ' +
         'lze ji kdykoli naimportovat zpět (i do jiného počítače).</p>' +
@@ -449,7 +451,8 @@ export function bindSettings(host) {
                 const file = input.files && input.files[0];
                 if (!file) return;
                 try {
-                    const data = JSON.parse(await file.text());
+                    const data = await openBackup(JSON.parse(await file.text()));
+                    if (!data) return;
                     if (!await confirmDialog({
                         title: 'Importovat data?',
                         body: 'Stávající data v tomto prohlížeči budou nahrazena obsahem souboru.',
