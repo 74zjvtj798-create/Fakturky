@@ -51,6 +51,7 @@ export function renderSidebar() {
         '<button class="btn' + (store.state.view === 'overview' ? ' active' : '') + '" data-action="go" data-view="overview">' + icon('bar-chart-line') + ' Přehled faktur</button>' +
         '<button class="btn' + (store.state.view === 'bank' ? ' active' : '') + '" data-action="go" data-view="bank">' + icon('bank') + ' Banka' +
         (unmatchedCount() ? '<span class="badge warn">' + unmatchedCount() + '</span>' : '') + '</button>' +
+        '<button class="btn' + (store.state.view === 'taxes' ? ' active' : '') + '" data-action="go" data-view="taxes">' + icon('percent') + ' Daně a pojištění</button>' +
         '</div>' +
 
         '<div class="tree">' +

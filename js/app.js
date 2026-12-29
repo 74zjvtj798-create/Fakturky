@@ -6,6 +6,7 @@ import { renderSidebar } from './views/sidebar.js';
 import { renderOverview, bindOverview } from './views/overview.js';
 import { renderInvoice, bindInvoice, refreshEditorChrome } from './views/invoice.js';
 import { renderBank, bindBank } from './views/bank.js';
+import { renderTaxes, bindTaxes } from './views/taxes.js';
 import { renderSettings, bindSettings, syncThemeSelection } from './views/settings.js';
 import { confirmDialog, alertDialog, toast } from './ui.js';
 import { printInvoice } from './print.js';
@@ -116,6 +117,7 @@ function renderMain() {
     if (view === 'invoice') renderInvoice(main);
     else if (view === 'bank') renderBank(main);
     else if (view === 'settings') renderSettings(main);
+    else if (view === 'taxes') renderTaxes(main);
     else renderOverview(main);
     main.scrollTop = 0;
 }
@@ -289,6 +291,7 @@ async function boot() {
     bindBank(main);
     bindSettings(main);
     bindOverview(main);
+    bindTaxes(main);
 
     store.subscribe((kind) => {
         if (!kind || kind === 'all' || kind === 'theme') applyTheme();
