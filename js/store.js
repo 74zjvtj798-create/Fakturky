@@ -1027,7 +1027,9 @@ export async function importInvoices(drafts, options = {}) {
         // 1) odběratel – podle IČO, jinak podle názvu; existující údaje nepřepisujeme
         const wanted = draft.customer || {};
         const ico = digitsOnly(wanted.ico);
-        const name = sv(wanted.name).trim();
+        const name = sv(wanted.name).trim() || sv(wanted.address).trim() ||
+            (ico ? 'Odběratel IČO ' + ico : 'Odběratel faktury ' + number);
+        if (!sv(wanted.name).trim()) stats.warnings.push(label(draft) + ': odběratel bez jména – uložen jako „' + name + '“, opravte v Odběratelích.');
         let customer = ico ? state.customers.find((c) => digitsOnly(c.ico) === ico) : null;
         if (!customer && name) {
             customer = state.customers.find((c) => sv(c.name).trim().toLowerCase() === name.toLowerCase()) || null;

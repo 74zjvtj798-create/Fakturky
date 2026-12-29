@@ -173,7 +173,8 @@ function isdocParty(party) {
     const city = [deepVal(party, 'PostalAddress', 'PostalZone'), deepVal(party, 'PostalAddress', 'CityName')]
         .filter(Boolean).join(' ');
     return {
-        name: deepVal(party, 'PartyName', 'Name'),
+        // Fyzická osoba bez IČO: Pohoda nechá PartyName prázdné a jméno dá do Contact/Name.
+        name: deepVal(party, 'PartyName', 'Name') || deepVal(party, 'Contact', 'Name'),
         ico,
         dic,
         address: [street, city].filter(Boolean).join(', '),
