@@ -47,7 +47,9 @@ const MONTH_GEN = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', '
  * Termíny v rozsahu [od, od + months měsíců).
  * @returns {{date:string, title:string, note:string, kind:'tax'|'advance'}[]}
  */
-export function deadlines(fromIso, months = 13, regimeIn = 'pausal') {
+export function deadlines(fromIso, months = 13, regimeIn = 'pausal', payDayIn = 28) {
+    // payDay: den v měsíci, kdy odchází platba záloh (trvalý příkaz); 0 = zákonné termíny
+    const payDay = Math.min(28, Math.max(0, parseInt(payDayIn, 10) || 0));
     const from = new Date(fromIso + 'T12:00:00');
     const to = new Date(from); to.setMonth(to.getMonth() + months);
     const regime = regimeIn === 'pausalni-dan' ? 'pausalni-dan' : 'pausal';
@@ -72,6 +74,21 @@ export function deadlines(fromIso, months = 13, regimeIn = 'pausal') {
         for (let m = 1; m <= 12; m++) {
             if (regime === 'pausalni-dan') {
                 add(nextWorkday(mk(y, m, 20)), 'Paušální daň za ' + MONTH_GEN[m - 1], 'Jedna platba finančnímu úřadu (daň + obě pojištění).', 'advance');
+            } else if (payDay) {
+                let d = mk(y, m, payDay);
+                const exec = nextWorkday(d);
+                const lastDay = new Date(y, m, 0, 12);
+                let note = 'Platba sociálního i zdravotního pojištění (trvalý příkaz ' + payDay + '. dne). Zákonné lhůty: sociální do konce měsíce, zdravotní do 8. dne dalšího měsíce.';
+                if (exec > lastDay) {
+                    // banka by platbu provedla až v dalším měsíci → sociální by byla pozdě
+                    d = new Date(d);
+                    while (d.getDay() === 0 || d.getDay() === 6 || holidays(d.getFullYear()).has(iso(d))) d.setDate(d.getDate() - 1);
+                    note = 'POZOR: ' + payDay + '. připadá na víkend/svátek a trvalý příkaz odejde až v dalším měsíci – sociální zálohu za ' + MONTH_GEN[m - 1] +
+                        ' zaplaťte ručně dnes, ať je připsaná do konce měsíce. Zdravotní stačí do 8. dalšího měsíce.';
+                } else if (exec.getTime() !== d.getTime()) {
+                    note += ' ' + payDay + '. připadá na víkend/svátek, platba odejde ' + exec.getDate() + '. ' + (exec.getMonth() + 1) + '.';
+                }
+                add(d, 'Zálohy OSSZ + zdravotní za ' + MONTH_GEN[m - 1], note + ' Mějte na účtu dost peněz.', 'advance');
             } else {
                 const last = new Date(y, m, 0, 12);
                 add(last, 'Záloha na sociální pojištění za ' + MONTH_GEN[m - 1], 'Musí být připsaná na účet ČSSZ do konce měsíce.', 'advance');
@@ -84,7 +101,7 @@ export function deadlines(fromIso, months = 13, regimeIn = 'pausal') {
 }
 
 /** Soubor .ics s termíny na rok dopředu (celodenní události). */
-export function deadlinesIcs(fromIso, regime = 'pausal', months = 13, name = 'Fakturky – termíny') {
+export function deadlinesIcs(fromIso, regime = 'pausal', months = 13, name = 'Fakturky – termíny', payDay = 28) {
     const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
     const fold = (line) => {
         const parts = [];
@@ -96,7 +113,7 @@ export function deadlinesIcs(fromIso, regime = 'pausal', months = 13, name = 'Fa
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fakturky//Terminy OSVC//CS', 'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH', 'X-WR-CALNAME:' + name, 'REFRESH-INTERVAL;VALUE=DURATION:P1D', 'X-PUBLISHED-TTL:P1D'];
-    for (const d of deadlines(fromIso, months, regime)) {
+    for (const d of deadlines(fromIso, months, regime, payDay)) {
         const day = d.date.replace(/-/g, '');
         const next = new Date(d.date + 'T12:00:00'); next.setDate(next.getDate() + 1);
         const uidKey = (d.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '-' + day).slice(0, 58);

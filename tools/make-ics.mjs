@@ -6,7 +6,9 @@ import { deadlinesIcs } from '../js/deadlines.js';
 const d = new Date();
 const from = new Date(d.getFullYear(), d.getMonth(), 1, 12).toISOString().slice(0, 10);
 writeFileSync(new URL('../kalendar/terminy.ics', import.meta.url),
-    deadlinesIcs(from, 'pausal', 49, 'Fakturky – termíny OSVČ'));
+    deadlinesIcs(from, 'pausal', 49, 'Fakturky – termíny OSVČ', 28));
+writeFileSync(new URL('../kalendar/terminy-zakonne.ics', import.meta.url),
+    deadlinesIcs(from, 'pausal', 49, 'Fakturky – termíny OSVČ', 0));
 writeFileSync(new URL('../kalendar/terminy-pausalni-dan.ics', import.meta.url),
     deadlinesIcs(from, 'pausalni-dan', 49, 'Fakturky – paušální daň'));
 console.log('kalendar/*.ics od', from);

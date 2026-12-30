@@ -120,7 +120,7 @@ const LIMITS = [
 function watchHtml() {
     const today = new Date().toISOString().slice(0, 10);
     const year = today.slice(0, 4);
-    const list = deadlines(today, 3, store.state.settings.taxRegime).slice(0, 5);
+    const list = deadlines(today, 3, store.state.settings.taxRegime, store.advanceDay()).slice(0, 5);
     const days = (d) => Math.round((new Date(d + 'T12:00:00') - new Date(today + 'T12:00:00')) / 86400000);
     const when = (n) => n === 0 ? 'dnes' : n === 1 ? 'zítra' : 'za ' + n + ' dní';
     const invoiced = store.companyInvoices().filter((i) => sv(i.issueDate).startsWith(year) && !sv(i.kind).includes('proforma'))
@@ -152,15 +152,16 @@ function watchHtml() {
 function icsDownload() {
     const today = new Date().toISOString().slice(0, 10);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([deadlinesIcs(today, store.state.settings.taxRegime)], { type: 'text/calendar' }));
+    a.href = URL.createObjectURL(new Blob([deadlinesIcs(today, store.state.settings.taxRegime, 13, 'Fakturky – termíny', store.advanceDay())], { type: 'text/calendar' }));
     a.download = 'fakturky-terminy.ics';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function icsHelp() {
-    const file = store.state.settings.taxRegime === 'pausalni-dan' ? 'kalendar/terminy-pausalni-dan.ics' : 'kalendar/terminy.ics';
-    const url = new URL(file, document.baseURI).href;
+    const pd = store.advanceDay();
+    const file = store.state.settings.taxRegime === 'pausalni-dan' ? 'kalendar/terminy-pausalni-dan.ics' : pd === 28 ? 'kalendar/terminy.ics' : pd === 0 ? 'kalendar/terminy-zakonne.ics' : null;
+    const url = file ? new URL(file, document.baseURI).href : '';
     const webcal = url.replace(/^https?:/, 'webcal:');
     openModal({
         title: 'Připomínky termínů v kalendáři',
@@ -169,19 +170,23 @@ function icsHelp() {
             '<p>Fakturky běží jen ve vašem prohlížeči, samy upozornění neposílají. Termíny (zálohy, přiznání, přehledy, doplatky) proto ' +
             'odebírá váš kalendář – obsahují jen obecné zákonné lhůty, žádné vaše údaje.</p>' +
             '<h4>Apple Kalendář (iPhone, Mac) – doporučeno, aktualizuje se samo</h4>' +
-            '<p><strong>Na iPhonu:</strong> klepněte na <a href="' + esc(webcal) + '">Odebírat kalendář</a> a potvrďte. ' +
-            'Nebo ručně: <strong>Nastavení → Aplikace → Kalendář → Účty → Přidat účet → Jiný → Přidat odebíraný kalendář</strong> a vložte adresu níže.</p>' +
-            '<p><strong>Na Macu:</strong> v Kalendáři <strong>Soubor → Nový odebíraný kalendář…</strong>, vložte adresu, ' +
-            'jako umístění zvolte <strong>iCloud</strong> (pak ho uvidíte i na iPhonu) a nechte <strong>odškrtnuté „Odstranit upozornění“</strong>.</p>' +
-            '<div class="input-row"><input readonly data-ics-url value="' + esc(url) + '"><button type="button" class="btn" data-ics-copy>Zkopírovat</button></div>' +
+            (file
+                ? '<p><strong>Na iPhonu:</strong> klepněte na <a href="' + esc(webcal) + '">Odebírat kalendář</a> a potvrďte. ' +
+                  'Nebo ručně: <strong>Nastavení → Aplikace → Kalendář → Účty → Přidat účet → Jiný → Přidat odebíraný kalendář</strong> a vložte adresu níže.</p>' +
+                  '<p><strong>Na Macu:</strong> v Kalendáři <strong>Soubor → Nový odebíraný kalendář…</strong>, vložte adresu, ' +
+                  'jako umístění zvolte <strong>iCloud</strong> (pak ho uvidíte i na iPhonu) a nechte <strong>odškrtnuté „Odstranit upozornění“</strong>.</p>' +
+                  '<div class="input-row"><input readonly data-ics-url value="' + esc(url) + '"><button type="button" class="btn" data-ics-copy>Zkopírovat</button></div>'
+                : '<p>Odebíraný kalendář je připravený pro platbu záloh 28. dne nebo pro zákonné termíny. Pro váš den platby (' + pd + '.) si stáhněte soubor ' +
+                  '<button class="link-btn" data-ov-ics>fakturky-terminy.ics</button> a otevřete ho v Kalendáři (neaktualizuje se sám – jednou za rok ho stáhněte znovu).</p>') +
             '<p class="muted small">Každá událost má upozornění 3 dny předem v 9:00 a v den termínu v 9:00. Apple Kalendář posílá upozornění na iPhone/Mac, ne e-mailem.</p>' +
             '<h4>Google Kalendář (i e-mailem)</h4><ol>' +
-            '<li>Google Kalendář na počítači → vlevo <strong>Další kalendáře → + → Přihlásit se k odběru kalendáře podle adresy URL</strong> a vložte adresu výše.</li>' +
+            (file ? '<li>Google Kalendář na počítači → vlevo <strong>Další kalendáře → + → Přihlásit se k odběru kalendáře podle adresy URL</strong> a vložte adresu výše.</li>' : '<li>Google Kalendář → <strong>Nastavení → Import a export → Import</strong> staženého souboru.</li>') +
             '<li>V nastavení přidaného kalendáře → <strong>Oznámení pro celodenní události</strong> → přidejte <strong>E-mail</strong>, např. 3 dny předem v 9:00.</li></ol>' +
             '<p class="muted small">Odebíraný kalendář si Google obnovuje sám, jen s několikahodinovým zpožděním.</p>',
         buttons: [{ label: 'Zavřít', value: null }],
         onMount: ({ body }) => {
-            body.querySelector('[data-ics-copy]').addEventListener('click', () =>
+            body.querySelector('[data-ov-ics]')?.addEventListener('click', icsDownload);
+            body.querySelector('[data-ics-copy]')?.addEventListener('click', () =>
                 navigator.clipboard.writeText(url).then(() => toast('Adresa zkopírována.', 'ok')));
         },
     });

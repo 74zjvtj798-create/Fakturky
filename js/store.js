@@ -1315,3 +1315,9 @@ export function levyMonths(year, levy, companyId = state.activeCompanyId) {
     }
     return months;
 }
+
+/** Den v měsíci, kdy odchází platba záloh (trvalý příkaz); 0 = zákonné termíny. Výchozí 28. */
+export function advanceDay() {
+    const v = state.settings.advanceDay;
+    return v === undefined || v === null || v === '' ? 28 : Math.min(28, Math.max(0, +v || 0));
+}

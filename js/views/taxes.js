@@ -101,7 +101,7 @@ export function renderTaxes(host) {
 
         '<div class="card"><h3 style="margin-top:0">Termíny na rok dopředu</h3>' +
         '<div class="table-wrap"><table><tbody>' +
-        deadlines(todayStr(), 13, store.state.settings.taxRegime).filter((d) => d.kind === 'tax').map((d) => '<tr><td style="white-space:nowrap"><strong>' + esc(fmtDate(d.date)) + '</strong></td><td>' + esc(d.title) +
+        deadlines(todayStr(), 13, store.state.settings.taxRegime, store.advanceDay()).filter((d) => d.kind === 'tax').map((d) => '<tr><td style="white-space:nowrap"><strong>' + esc(fmtDate(d.date)) + '</strong></td><td>' + esc(d.title) +
             '<div class="muted small">' + esc(d.note) + '</div></td></tr>').join('') +
         '</tbody></table></div>' +
         '<p class="muted small">Měsíční zálohy a všechny termíny si můžete propojit s Apple nebo Google kalendářem v Přehledu (karta Nejbližší termíny → Do kalendáře).</p></div>' +
@@ -201,6 +201,10 @@ function advancesCard(year) {
             ' title="' + (x.manual !== null ? 'Zadáno ručně' + (x.bankCount ? ' (ve výpisu ' + kc(x.bank) + ')' : '') + ' – smažte pro hodnotu z výpisu' : x.bankCount ? 'Z výpisu z banky' : 'Doplňte zaplacenou částku') + '"></td>';
     };
     return '<div class="card"><h3 style="margin-top:0">Zaplacené zálohy ' + esc(year) + ' – OSSZ a zdravotní pojišťovna</h3>' +
+        '<label class="field" style="max-width:360px;margin-bottom:8px"><span>Kdy zálohy platíte (podle toho se počítají připomínky v kalendáři)</span><select data-adv-day>' +
+        '<option value="0"' + (store.advanceDay() === 0 ? ' selected' : '') + '>V zákonných termínech (sociální do konce měsíce, zdravotní do 8.)</option>' +
+        Array.from({ length: 28 }, (_, i) => i + 1).map((d) => '<option value="' + d + '"' + (store.advanceDay() === d ? ' selected' : '') + '>Vždy ' + d + '. den v měsíci (trvalý příkaz)</option>').join('') +
+        '</select></label>' +
         '<p class="muted small">Zelené částky se načetly z výpisů z banky, ostatní doplňte ručně. Zdravotní záloha zaplacená do 8. dne se počítá k předchozímu měsíci. Součty se propíšou do doplatků níže.</p>' +
         '<div class="table-wrap"><table class="adv-table"><thead><tr><th>Měsíc</th><th style="text-align:right">Sociální (OSSZ)</th><th style="text-align:right">Zdravotní (VZP)</th></tr></thead><tbody>' +
         MONTH_NAMES.map((n, i) => '<tr><td>' + n + '</td>' + cell('soc', i) + cell('hel', i) + '</tr>').join('') +
@@ -268,6 +272,7 @@ export function bindTaxes(host) {
             renderTaxes(host);
             return;
         }
+        if (t.matches('[data-adv-day]')) { await store.setSetting('advanceDay', +t.value); renderTaxes(host); return; }
         if (t.matches('[data-adv]')) {
             const year = host.querySelector('[data-tax-year]').value;
             const all = { ...(store.state.settings.levyManual || {}) };

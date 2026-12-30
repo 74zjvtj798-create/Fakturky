@@ -1,0 +1,2647 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fakturky//Terminy OSVC//CS
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Fakturky – termíny OSVČ
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:P1D
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-listopad-20261208@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:Záloha na zdravotní pojištěn
+ í za listopad
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-prosinec-20261231@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Záloha na sociální pojištění
+  za prosinec
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-prosinec-20270108@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Záloha na zdravotní pojištěn
+ í za prosinec
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prihlaska-odhlaska-pausalni-dane-na-rok-2027-20270111@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Přihláška / odhláška paušáln
+ í daně na rok 2027
+DESCRIPTION:Kdo chce od ledna platit
+  paušální daň (nebo z ní odejít)\, 
+ oznámí to finančnímu úřadu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2027
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2027
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-leden-20270131@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:Záloha na sociální pojištění
+  za leden
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-leden-20270208@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:Záloha na zdravotní pojištěn
+ í za leden
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-unor-20270228@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:Záloha na sociální pojištění
+  za únor
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-unor-20270308@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:Záloha na zdravotní pojištěn
+ í za únor
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-brezen-20270331@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Záloha na sociální pojištění
+  za březen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-brezen-20270408@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270408
+DTEND;VALUE=DATE:20270409
+SUMMARY:Záloha na zdravotní pojištěn
+ í za březen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-duben-20270430@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Záloha na sociální pojištění
+  za duben
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:danove-priznani-za-rok-2026-doplatek-dane-20270503@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Daňové přiznání za rok 2026 
+ + doplatek daně
+DESCRIPTION:Elektronicky (na papíře 
+ do 1. 4.). Doplatek daně ve stejném
+  termínu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 026 + doplatek daně
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 026 + doplatek daně
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-duben-20270510@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:Záloha na zdravotní pojištěn
+ í za duben
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-kveten-20270531@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+SUMMARY:Záloha na sociální pojištění
+  za květen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prehledy-pro-cssz-a-zdravotni-pojistovnu-za-rok-2026-20270@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270603
+DTEND;VALUE=DATE:20270604
+SUMMARY:Přehledy pro ČSSZ a zdravotn
+ í pojišťovnu za rok 2026
+DESCRIPTION:Do měsíce po termínu při
+ znání. Od dalšího měsíce platí nové
+  zálohy.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2026
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2026
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-kveten-20270608@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270608
+DTEND;VALUE=DATE:20270609
+SUMMARY:Záloha na zdravotní pojištěn
+ í za květen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:doplatky-socialniho-a-zdravotniho-pojisteni-za-rok-2026-20@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270611
+DTEND;VALUE=DATE:20270612
+SUMMARY:Doplatky sociálního a zdravo
+ tního pojištění za rok 2026
+DESCRIPTION:Nejpozději do 8 dnů od p
+ odání přehledů (při podání v posled
+ ní den lhůty).
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2026
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2026
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-cerven-20270630@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Záloha na sociální pojištění
+  za červen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-cerven-20270708@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270708
+DTEND;VALUE=DATE:20270709
+SUMMARY:Záloha na zdravotní pojištěn
+ í za červen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-cervenec-20270731@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270801
+SUMMARY:Záloha na sociální pojištění
+  za červenec
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-cervenec-20270809@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270809
+DTEND;VALUE=DATE:20270810
+SUMMARY:Záloha na zdravotní pojištěn
+ í za červenec
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-srpen-20270831@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:Záloha na sociální pojištění
+  za srpen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-srpen-20270908@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270908
+DTEND;VALUE=DATE:20270909
+SUMMARY:Záloha na zdravotní pojištěn
+ í za srpen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-zari-20270930@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+SUMMARY:Záloha na sociální pojištění
+  za září
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-zari-20271008@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20271008
+DTEND;VALUE=DATE:20271009
+SUMMARY:Záloha na zdravotní pojištěn
+ í za září
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-rijen-20271031@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20271031
+DTEND;VALUE=DATE:20271101
+SUMMARY:Záloha na sociální pojištění
+  za říjen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-rijen-20271108@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20271108
+DTEND;VALUE=DATE:20271109
+SUMMARY:Záloha na zdravotní pojištěn
+ í za říjen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-listopad-20271130@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20271130
+DTEND;VALUE=DATE:20271201
+SUMMARY:Záloha na sociální pojištění
+  za listopad
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-listopad-20271208@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20271208
+DTEND;VALUE=DATE:20271209
+SUMMARY:Záloha na zdravotní pojištěn
+ í za listopad
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-prosinec-20271231@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Záloha na sociální pojištění
+  za prosinec
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prihlaska-odhlaska-pausalni-dane-na-rok-2028-20280110@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280110
+DTEND;VALUE=DATE:20280111
+SUMMARY:Přihláška / odhláška paušáln
+ í daně na rok 2028
+DESCRIPTION:Kdo chce od ledna platit
+  paušální daň (nebo z ní odejít)\, 
+ oznámí to finančnímu úřadu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2028
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2028
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-prosinec-20280110@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280110
+DTEND;VALUE=DATE:20280111
+SUMMARY:Záloha na zdravotní pojištěn
+ í za prosinec
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-leden-20280131@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280131
+DTEND;VALUE=DATE:20280201
+SUMMARY:Záloha na sociální pojištění
+  za leden
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-leden-20280208@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280208
+DTEND;VALUE=DATE:20280209
+SUMMARY:Záloha na zdravotní pojištěn
+ í za leden
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-unor-20280229@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280229
+DTEND;VALUE=DATE:20280301
+SUMMARY:Záloha na sociální pojištění
+  za únor
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-unor-20280308@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280308
+DTEND;VALUE=DATE:20280309
+SUMMARY:Záloha na zdravotní pojištěn
+ í za únor
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-brezen-20280331@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280331
+DTEND;VALUE=DATE:20280401
+SUMMARY:Záloha na sociální pojištění
+  za březen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-brezen-20280410@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280410
+DTEND;VALUE=DATE:20280411
+SUMMARY:Záloha na zdravotní pojištěn
+ í za březen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-duben-20280430@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280430
+DTEND;VALUE=DATE:20280501
+SUMMARY:Záloha na sociální pojištění
+  za duben
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:danove-priznani-za-rok-2027-doplatek-dane-20280502@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280502
+DTEND;VALUE=DATE:20280503
+SUMMARY:Daňové přiznání za rok 2027 
+ + doplatek daně
+DESCRIPTION:Elektronicky (na papíře 
+ do 3. 4.). Doplatek daně ve stejném
+  termínu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 027 + doplatek daně
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 027 + doplatek daně
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-duben-20280509@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280509
+DTEND;VALUE=DATE:20280510
+SUMMARY:Záloha na zdravotní pojištěn
+ í za duben
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-kveten-20280531@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280531
+DTEND;VALUE=DATE:20280601
+SUMMARY:Záloha na sociální pojištění
+  za květen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prehledy-pro-cssz-a-zdravotni-pojistovnu-za-rok-2027-20280@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280602
+DTEND;VALUE=DATE:20280603
+SUMMARY:Přehledy pro ČSSZ a zdravotn
+ í pojišťovnu za rok 2027
+DESCRIPTION:Do měsíce po termínu při
+ znání. Od dalšího měsíce platí nové
+  zálohy.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2027
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2027
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-kveten-20280608@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280608
+DTEND;VALUE=DATE:20280609
+SUMMARY:Záloha na zdravotní pojištěn
+ í za květen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:doplatky-socialniho-a-zdravotniho-pojisteni-za-rok-2027-20@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280612
+DTEND;VALUE=DATE:20280613
+SUMMARY:Doplatky sociálního a zdravo
+ tního pojištění za rok 2027
+DESCRIPTION:Nejpozději do 8 dnů od p
+ odání přehledů (při podání v posled
+ ní den lhůty).
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2027
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2027
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-cerven-20280630@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:Záloha na sociální pojištění
+  za červen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-cerven-20280710@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280710
+DTEND;VALUE=DATE:20280711
+SUMMARY:Záloha na zdravotní pojištěn
+ í za červen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-cervenec-20280731@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280731
+DTEND;VALUE=DATE:20280801
+SUMMARY:Záloha na sociální pojištění
+  za červenec
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-cervenec-20280808@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280808
+DTEND;VALUE=DATE:20280809
+SUMMARY:Záloha na zdravotní pojištěn
+ í za červenec
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-srpen-20280831@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280831
+DTEND;VALUE=DATE:20280901
+SUMMARY:Záloha na sociální pojištění
+  za srpen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-srpen-20280908@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280908
+DTEND;VALUE=DATE:20280909
+SUMMARY:Záloha na zdravotní pojištěn
+ í za srpen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-zari-20280930@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20280930
+DTEND;VALUE=DATE:20281001
+SUMMARY:Záloha na sociální pojištění
+  za září
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-zari-20281009@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20281009
+DTEND;VALUE=DATE:20281010
+SUMMARY:Záloha na zdravotní pojištěn
+ í za září
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-rijen-20281031@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20281031
+DTEND;VALUE=DATE:20281101
+SUMMARY:Záloha na sociální pojištění
+  za říjen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-rijen-20281108@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20281108
+DTEND;VALUE=DATE:20281109
+SUMMARY:Záloha na zdravotní pojištěn
+ í za říjen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-listopad-20281130@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20281130
+DTEND;VALUE=DATE:20281201
+SUMMARY:Záloha na sociální pojištění
+  za listopad
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-listopad-20281208@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20281208
+DTEND;VALUE=DATE:20281209
+SUMMARY:Záloha na zdravotní pojištěn
+ í za listopad
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-prosinec-20281231@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20281231
+DTEND;VALUE=DATE:20290101
+SUMMARY:Záloha na sociální pojištění
+  za prosinec
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-prosinec-20290108@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290108
+DTEND;VALUE=DATE:20290109
+SUMMARY:Záloha na zdravotní pojištěn
+ í za prosinec
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prihlaska-odhlaska-pausalni-dane-na-rok-2029-20290110@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290110
+DTEND;VALUE=DATE:20290111
+SUMMARY:Přihláška / odhláška paušáln
+ í daně na rok 2029
+DESCRIPTION:Kdo chce od ledna platit
+  paušální daň (nebo z ní odejít)\, 
+ oznámí to finančnímu úřadu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2029
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2029
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-leden-20290131@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290131
+DTEND;VALUE=DATE:20290201
+SUMMARY:Záloha na sociální pojištění
+  za leden
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-leden-20290208@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290208
+DTEND;VALUE=DATE:20290209
+SUMMARY:Záloha na zdravotní pojištěn
+ í za leden
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-unor-20290228@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290228
+DTEND;VALUE=DATE:20290301
+SUMMARY:Záloha na sociální pojištění
+  za únor
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-unor-20290308@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290308
+DTEND;VALUE=DATE:20290309
+SUMMARY:Záloha na zdravotní pojištěn
+ í za únor
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-brezen-20290331@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290331
+DTEND;VALUE=DATE:20290401
+SUMMARY:Záloha na sociální pojištění
+  za březen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-brezen-20290409@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290409
+DTEND;VALUE=DATE:20290410
+SUMMARY:Záloha na zdravotní pojištěn
+ í za březen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-duben-20290430@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290430
+DTEND;VALUE=DATE:20290501
+SUMMARY:Záloha na sociální pojištění
+  za duben
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:danove-priznani-za-rok-2028-doplatek-dane-20290502@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290502
+DTEND;VALUE=DATE:20290503
+SUMMARY:Daňové přiznání za rok 2028 
+ + doplatek daně
+DESCRIPTION:Elektronicky (na papíře 
+ do 3. 4.). Doplatek daně ve stejném
+  termínu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 028 + doplatek daně
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 028 + doplatek daně
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-duben-20290509@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290509
+DTEND;VALUE=DATE:20290510
+SUMMARY:Záloha na zdravotní pojištěn
+ í za duben
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-kveten-20290531@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290531
+DTEND;VALUE=DATE:20290601
+SUMMARY:Záloha na sociální pojištění
+  za květen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prehledy-pro-cssz-a-zdravotni-pojistovnu-za-rok-2028-20290@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290604
+DTEND;VALUE=DATE:20290605
+SUMMARY:Přehledy pro ČSSZ a zdravotn
+ í pojišťovnu za rok 2028
+DESCRIPTION:Do měsíce po termínu při
+ znání. Od dalšího měsíce platí nové
+  zálohy.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2028
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2028
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-kveten-20290608@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290608
+DTEND;VALUE=DATE:20290609
+SUMMARY:Záloha na zdravotní pojištěn
+ í za květen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:doplatky-socialniho-a-zdravotniho-pojisteni-za-rok-2028-20@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290612
+DTEND;VALUE=DATE:20290613
+SUMMARY:Doplatky sociálního a zdravo
+ tního pojištění za rok 2028
+DESCRIPTION:Nejpozději do 8 dnů od p
+ odání přehledů (při podání v posled
+ ní den lhůty).
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2028
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2028
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-cerven-20290630@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290630
+DTEND;VALUE=DATE:20290701
+SUMMARY:Záloha na sociální pojištění
+  za červen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-cerven-20290709@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290709
+DTEND;VALUE=DATE:20290710
+SUMMARY:Záloha na zdravotní pojištěn
+ í za červen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-cervenec-20290731@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290731
+DTEND;VALUE=DATE:20290801
+SUMMARY:Záloha na sociální pojištění
+  za červenec
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-cervenec-20290808@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290808
+DTEND;VALUE=DATE:20290809
+SUMMARY:Záloha na zdravotní pojištěn
+ í za červenec
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-srpen-20290831@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290831
+DTEND;VALUE=DATE:20290901
+SUMMARY:Záloha na sociální pojištění
+  za srpen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-srpen-20290910@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290910
+DTEND;VALUE=DATE:20290911
+SUMMARY:Záloha na zdravotní pojištěn
+ í za srpen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-zari-20290930@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20290930
+DTEND;VALUE=DATE:20291001
+SUMMARY:Záloha na sociální pojištění
+  za září
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-zari-20291008@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20291008
+DTEND;VALUE=DATE:20291009
+SUMMARY:Záloha na zdravotní pojištěn
+ í za září
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-rijen-20291031@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20291031
+DTEND;VALUE=DATE:20291101
+SUMMARY:Záloha na sociální pojištění
+  za říjen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-rijen-20291108@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20291108
+DTEND;VALUE=DATE:20291109
+SUMMARY:Záloha na zdravotní pojištěn
+ í za říjen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-listopad-20291130@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20291130
+DTEND;VALUE=DATE:20291201
+SUMMARY:Záloha na sociální pojištění
+  za listopad
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-listopad-20291210@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20291210
+DTEND;VALUE=DATE:20291211
+SUMMARY:Záloha na zdravotní pojištěn
+ í za listopad
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-prosinec-20291231@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20291231
+DTEND;VALUE=DATE:20300101
+SUMMARY:Záloha na sociální pojištění
+  za prosinec
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-prosinec-20300108@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300108
+DTEND;VALUE=DATE:20300109
+SUMMARY:Záloha na zdravotní pojištěn
+ í za prosinec
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prihlaska-odhlaska-pausalni-dane-na-rok-2030-20300110@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300110
+DTEND;VALUE=DATE:20300111
+SUMMARY:Přihláška / odhláška paušáln
+ í daně na rok 2030
+DESCRIPTION:Kdo chce od ledna platit
+  paušální daň (nebo z ní odejít)\, 
+ oznámí to finančnímu úřadu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2030
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2030
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-leden-20300131@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300131
+DTEND;VALUE=DATE:20300201
+SUMMARY:Záloha na sociální pojištění
+  za leden
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-leden-20300208@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300208
+DTEND;VALUE=DATE:20300209
+SUMMARY:Záloha na zdravotní pojištěn
+ í za leden
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-unor-20300228@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300228
+DTEND;VALUE=DATE:20300301
+SUMMARY:Záloha na sociální pojištění
+  za únor
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-unor-20300308@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300308
+DTEND;VALUE=DATE:20300309
+SUMMARY:Záloha na zdravotní pojištěn
+ í za únor
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-brezen-20300331@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300331
+DTEND;VALUE=DATE:20300401
+SUMMARY:Záloha na sociální pojištění
+  za březen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-brezen-20300408@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300408
+DTEND;VALUE=DATE:20300409
+SUMMARY:Záloha na zdravotní pojištěn
+ í za březen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-duben-20300430@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300430
+DTEND;VALUE=DATE:20300501
+SUMMARY:Záloha na sociální pojištění
+  za duben
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:danove-priznani-za-rok-2029-doplatek-dane-20300502@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300502
+DTEND;VALUE=DATE:20300503
+SUMMARY:Daňové přiznání za rok 2029 
+ + doplatek daně
+DESCRIPTION:Elektronicky (na papíře 
+ do 1. 4.). Doplatek daně ve stejném
+  termínu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 029 + doplatek daně
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 029 + doplatek daně
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-duben-20300509@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300509
+DTEND;VALUE=DATE:20300510
+SUMMARY:Záloha na zdravotní pojištěn
+ í za duben
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-kveten-20300531@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300531
+DTEND;VALUE=DATE:20300601
+SUMMARY:Záloha na sociální pojištění
+  za květen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prehledy-pro-cssz-a-zdravotni-pojistovnu-za-rok-2029-20300@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300603
+DTEND;VALUE=DATE:20300604
+SUMMARY:Přehledy pro ČSSZ a zdravotn
+ í pojišťovnu za rok 2029
+DESCRIPTION:Do měsíce po termínu při
+ znání. Od dalšího měsíce platí nové
+  zálohy.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2029
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2029
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-kveten-20300610@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300610
+DTEND;VALUE=DATE:20300611
+SUMMARY:Záloha na zdravotní pojištěn
+ í za květen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:doplatky-socialniho-a-zdravotniho-pojisteni-za-rok-2029-20@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300611
+DTEND;VALUE=DATE:20300612
+SUMMARY:Doplatky sociálního a zdravo
+ tního pojištění za rok 2029
+DESCRIPTION:Nejpozději do 8 dnů od p
+ odání přehledů (při podání v posled
+ ní den lhůty).
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2029
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2029
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-cerven-20300630@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300630
+DTEND;VALUE=DATE:20300701
+SUMMARY:Záloha na sociální pojištění
+  za červen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-cerven-20300708@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300708
+DTEND;VALUE=DATE:20300709
+SUMMARY:Záloha na zdravotní pojištěn
+ í za červen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-cervenec-20300731@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300731
+DTEND;VALUE=DATE:20300801
+SUMMARY:Záloha na sociální pojištění
+  za červenec
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-cervenec-20300808@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300808
+DTEND;VALUE=DATE:20300809
+SUMMARY:Záloha na zdravotní pojištěn
+ í za červenec
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-srpen-20300831@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300831
+DTEND;VALUE=DATE:20300901
+SUMMARY:Záloha na sociální pojištění
+  za srpen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-srpen-20300909@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300909
+DTEND;VALUE=DATE:20300910
+SUMMARY:Záloha na zdravotní pojištěn
+ í za srpen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-zari-20300930@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20300930
+DTEND;VALUE=DATE:20301001
+SUMMARY:Záloha na sociální pojištění
+  za září
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-zari-20301008@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20301008
+DTEND;VALUE=DATE:20301009
+SUMMARY:Záloha na zdravotní pojištěn
+ í za září
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-rijen-20301031@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20301031
+DTEND;VALUE=DATE:20301101
+SUMMARY:Záloha na sociální pojištění
+  za říjen
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-rijen-20301108@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20301108
+DTEND;VALUE=DATE:20301109
+SUMMARY:Záloha na zdravotní pojištěn
+ í za říjen
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-listopad-20301130@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20301130
+DTEND;VALUE=DATE:20301201
+SUMMARY:Záloha na sociální pojištění
+  za listopad
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-zdravotni-pojisteni-za-listopad-20301209@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20301209
+DTEND;VALUE=DATE:20301210
+SUMMARY:Záloha na zdravotní pojištěn
+ í za listopad
+DESCRIPTION:Do 8. dne následujícího 
+ měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na zdravotní poji
+ štění za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zaloha-na-socialni-pojisteni-za-prosinec-20301231@fakturky
+DTSTAMP:20261230T092613Z
+DTSTART;VALUE=DATE:20301231
+DTEND;VALUE=DATE:20310101
+SUMMARY:Záloha na sociální pojištění
+  za prosinec
+DESCRIPTION:Musí být připsaná na úče
+ t ČSSZ do konce měsíce.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Záloha na sociální pojiš
+ tění za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
