@@ -898,6 +898,8 @@ export async function importAbo(text, fileName) {
         stats.imported++;
     }
 
+    stats.levies = (stats.levies || 0) + await redetectLevies();
+
     // automatické párování – i starších nespárovaných plateb (faktury mohly přibýt po importu výpisu)
     const auto = await autoMatchAll({ silent: true });
     stats.matched = auto.matched;
@@ -1365,6 +1367,23 @@ export async function redetectLevies() {
         if (p.kind !== 'outgoing' || p.levy) continue;
         const lv = levyFor(p);
         if (lv) { p.levy = lv; await db.put('payments', p); n++; }
+    }
+    // Stejný účet příjemce = stejný úřad: když se některá platba na účet poznala
+    // (podle textu nebo částky), označí se i ostatní platby na tentýž účet –
+    // např. zálohy OSSZ z první půlky roku v jiné výši bez textu.
+    const rules = state.settings.levyAccounts || {};
+    const byAcc = new Map();
+    for (const p of state.payments) {
+        if (p.kind !== 'outgoing' || !p.levy || normAccount(p.contraAccount) === '0') continue;
+        const k = p.companyId + '|' + accKey(p);
+        const set = byAcc.get(k) || new Set();
+        set.add(p.levy);
+        byAcc.set(k, set);
+    }
+    for (const p of state.payments) {
+        if (p.kind !== 'outgoing' || p.levy || rules[accKey(p)] !== undefined) continue;
+        const set = byAcc.get(p.companyId + '|' + accKey(p));
+        if (set && set.size === 1) { p.levy = [...set][0]; await db.put('payments', p); n++; }
     }
     if (n) emit();
     return n;
