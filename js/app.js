@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
- * FaktFree – vstupní bod aplikace.
+ * Fakturky – vstupní bod aplikace.
  * ------------------------------------------------------------------------- */
 import * as store from './store.js';
 import { renderSidebar } from './views/sidebar.js';
