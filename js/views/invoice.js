@@ -101,14 +101,16 @@ export function renderInvoice(host) {
         '<input data-inv="orderNo" value="' + esc(invoice.orderNo) + '"></label>' +
 
         '<p class="muted small" style="grid-column:1/-1;margin:6px 0 -4px">Název akce, parcelní číslo a katastrální území se samy složí do textu první položky (Označení dodávky).</p>' +
-        '<label class="field"><span>Název akce</span>' +
-        '<input data-inv="actionName" value="' + esc(invoice.actionName) + '"></label>' +
+        '<label class="field akce-field"><span>Název akce</span>' +
+        '<input data-inv="actionName" value="' + esc(invoice.actionName) + '" placeholder="např. Rodinný dům Novákovi"></label>' +
 
+        '<div class="akce-pair">' +
         '<label class="field"><span>Parcelní číslo</span>' +
         '<input data-inv="parcelNo" value="' + esc(invoice.parcelNo) + '"></label>' +
 
         '<label class="field"><span>Katastrální území</span>' +
         '<input data-inv="cadastre" value="' + esc(invoice.cadastre) + '"></label>' +
+        '</div>' +
         '</div></div>' +
 
         '<div class="card">' +

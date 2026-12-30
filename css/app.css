@@ -1001,3 +1001,7 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 .set-body { padding: 0 14px 6px; }
 .set-body > .card { box-shadow: none; }
 
+.akce-field { grid-column: 1 / -1; }
+.akce-pair { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 700px) { .akce-pair { grid-template-columns: 1fr; } }
+.akce-field input { font-size: 1.15rem; font-weight: 700; padding: 12px 14px; }
