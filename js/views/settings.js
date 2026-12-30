@@ -27,6 +27,7 @@ export function renderSettings(host) {
     host.innerHTML =
         '<div class="view-head"><h2>Nastavení</h2></div>' +
         cleanupCardHtml() +
+        grpOpen('firma', 'Moje údaje a faktura', 'jméno, IČO, účet, co se ukáže na faktuře', true) +
 
         '<div class="tabs">' +
         store.state.companies.map((c) =>
@@ -63,6 +64,8 @@ export function renderSettings(host) {
         '</div>' +
 
         invoiceFieldsCard() +
+        '</div></details>' +
+        grpOpen('zaloha', 'Záloha a zámek', 'automatická záloha do složky, export, heslo', false) +
         lockCardHtml() +
         '<div class="card"><h3>Záloha dat</h3>' +
         '<p class="muted small">Vše je uloženo v tomto prohlížeči (IndexedDB). Zálohu si stáhněte jako soubor JSON – ' +
@@ -83,6 +86,8 @@ export function renderSettings(host) {
         autoBackupHtml() +
         '</div>' +
 
+        '</div></details>' +
+        grpOpen('import', 'Import a účty', 'import faktur z PDF / Pohody, účty pro vratky', false) +
         '<div class="card"><h3>Import faktur z jiného systému</h3>' +
         '<p class="muted small">Načte vydané faktury z <strong>PDF</strong> (např. z Pohody – můžete vybrat víc souborů najednou), ' +
         'z <strong>ABRA Flexi</strong> (XML „winstrom“) nebo z dokladu <strong>ISDOC / ISDOCX</strong>. ' +
@@ -104,6 +109,8 @@ export function renderSettings(host) {
         '</div>' +
         '</div>' +
 
+        '</div></details>' +
+        grpOpen('vzhled', 'Vzhled', 'barvy, tmavý režim', false) +
         '<div class="card"><h3>Vzhled</h3>' +
         '<div class="theme-grid">' + themeCards() + '</div>' +
         '<div class="dialog-toolbar" style="margin-top:14px">' +
@@ -114,6 +121,8 @@ export function renderSettings(host) {
         'Vlastní téma nahrajete jako JSON se seznamem barev (můžete si nejdřív vyexportovat to současné jako vzor).</p>' +
         '</div>' +
 
+        '</div></details>' +
+        grpOpen('ostatni', 'Aplikace a ukázková data', 'verze, aktualizace, instalace, demo data', false) +
         '<div class="card"><h3>Ukázková data a testování</h3>' +
         (isDemo
             ? '<p class="demo-notice">' + icon('beaker') + ' <strong>Máte načtená ukázková (demo) data.</strong> Slouží k vyzkoušení aplikace – ' +
@@ -139,10 +148,23 @@ export function renderSettings(host) {
         (store.state.settings.showInstallHint === false ? '' : ' checked') + '> Zobrazovat nabídku instalace</label>' +
         '<p class="muted small">Aktualizace se stahují automaticky. Jakmile je k dispozici nová verze, ' +
         'zobrazí se dole lišta s tlačítkem „Aktualizovat“ — stačí kliknout, nic se nepřeinstalovává.</p>' +
-        '</div>';
+        '</div>' +
+        '</div></details>';
 
     updateAppInfo(host);
 }
+
+/* Sbalovací skupiny Nastavení; otevřené skupiny si pamatujeme i po překreslení. */
+const openGroups = new Set(['firma']);
+function grpOpen(key, title, hint) {
+    return '<details class="set-group" data-group="' + key + '"' + (openGroups.has(key) ? ' open' : '') + '>' +
+        '<summary><span class="set-title">' + esc(title) + '</span><span class="muted small">' + esc(hint) + '</span></summary><div class="set-body">';
+}
+document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!(d instanceof HTMLElement) || !d.matches('details.set-group')) return;
+    if (d.open) openGroups.add(d.dataset.group); else openGroups.delete(d.dataset.group);
+}, true);
 
 /* ------------------------------ témata ---------------------------------- */
 
