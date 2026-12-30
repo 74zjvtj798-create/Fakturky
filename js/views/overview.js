@@ -33,6 +33,7 @@ function matches(invoice, filters, search) {
     if (filters.status === 'paid' && status !== 'paid') return false;
     if (filters.status === 'open' && !(status === 'open' || status === 'partial')) return false;
     if (filters.status === 'overdue' && status !== 'overdue') return false;
+    if (filters.status === 'unpaid' && !(status === 'open' || status === 'partial' || status === 'overdue')) return false;
 
     if (search) {
         const q = search.toLowerCase();
@@ -93,7 +94,7 @@ export function renderOverview(host) {
         '<label class="ov-search"><span class="sr-only">Hledat</span><input type="search" data-search value="' + esc(store.state.search) + '"' +
         ' placeholder="Hledat číslo, odběratele, částku, poznámku…"></label>' +
         '<label><span class="sr-only">Stav úhrady</span><select data-filter="status" title="Stav úhrady">' +
-        [['all', 'Všechny stavy'], ['open', 'Nezaplacené'], ['paid', 'Zaplacené'], ['overdue', 'Po splatnosti']]
+        [['all', 'Všechny stavy'], ['unpaid', 'Nezaplacené vč. po splatnosti'], ['open', 'Nezaplacené ve splatnosti'], ['paid', 'Zaplacené'], ['overdue', 'Po splatnosti']]
             .map(([v, l]) => '<option value="' + v + '"' + (f.status === v ? ' selected' : '') + '>' + l + '</option>').join('') +
         '</select></label>' +
         '<label><span class="sr-only">Měsíc vystavení</span><select data-filter="month" title="Měsíc vystavení">' +
@@ -305,8 +306,8 @@ export function renderOverviewList(host) {
         barsHtml(base, yr, animate) +
         '<div class="ov-kpis">' +
         stat('Zaplaceno', kc(sum(paid)), 'ok') +
-        stat('Nezaplaceno', kc(unpaidSum), unpaidSum > 0.005 ? 'warn' : '') +
-        stat('Po splatnosti' + (overdue.length ? ' (' + overdue.length + '×)' : ''), kc(sum(overdue)), overdue.length ? 'danger' : '') +
+        stat('Nezaplaceno', kc(unpaidSum), unpaidSum > 0.005 ? 'warn' : '', unpaidSum > 0.005 ? 'unpaid' : '') +
+        stat('Po splatnosti' + (overdue.length ? ' (' + overdue.length + '×)' : ''), kc(sum(overdue)), overdue.length ? 'danger' : '', overdue.length ? 'overdue' : '') +
         stat('Průměrná faktura', filtered.length ? kc(sum(filtered) / filtered.length) : '—') +
         '</div>';
     bindDonut(statsHost, groups, total);
@@ -462,7 +463,13 @@ function bindDonut(root, groups, total) {
     }
 }
 
-function stat(label, value, kind) {
+function stat(label, value, kind, filterTo) {
+    if (filterTo) {
+        const on = store.state.filters.status === filterTo;
+        return '<button type="button" class="stat stat-link ' + (kind || '') + (on ? ' on' : '') + '" data-kpi-status="' + filterTo + '" aria-pressed="' + on + '" title="' +
+            (on ? 'Zrušit filtr' : 'Zobrazit tyto faktury v seznamu') + '"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value) + '</div>' +
+            '<div class="stat-go">' + (on ? '✕ zrušit filtr' : 'zobrazit faktury →') + '</div></button>';
+    }
     return '<div class="stat ' + (kind || '') + '"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value) + '</div></div>';
 }
 
@@ -532,6 +539,21 @@ export function bindOverview(host) {
     });
 
     host.addEventListener('click', async (e) => {
+        const kpi = e.target.closest('[data-kpi-status]');
+        if (kpi) {
+            const st = kpi.dataset.kpiStatus;
+            store.state.filters.status = store.state.filters.status === st ? 'all' : st;
+            const sel = host.querySelector('[data-filter="status"]');
+            if (sel) sel.value = store.state.filters.status;
+            renderOverviewList(host);
+            if (store.state.filters.status !== 'all') {
+                // první faktura do náhledu a seznam do zorného pole
+                const first = host.querySelector('#overview-list [data-preview]');
+                if (first) first.click();
+                host.querySelector('.ov-split')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            return;
+        }
         const hide = e.target.closest('[data-todo-hide]');
         if (hide) { await store.setSetting('todoHidden', +hide.dataset.todoHide); renderOverview(host); toast('Seznam skrytý – vrátíte ho v Nastavení → Aplikace.', 'info'); return; }
         if (e.target.closest('[data-ov-ics]')) { icsDownload(); return; }
