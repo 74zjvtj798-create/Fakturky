@@ -8,6 +8,7 @@ import { esc, sv, num, debounce, todayStr } from '../util.js';
 import { confirmDialog, alertDialog, toast, openModal } from '../ui.js';
 import { buildDemoAbo } from '../demo-abo.js';
 import { downloadBackup, backupText, backupWarnDays, backupStale } from '../backup.js';
+import * as autoBackup from '../autobackup.js';
 import { allThemes, THEME_DEFAULTS, normalizeTheme, resolveTheme } from '../themes.js';
 import { icon } from '../icons.js';
 import { INVOICE_FIELDS } from '../print.js';
@@ -79,6 +80,7 @@ export function renderSettings(host) {
         (store.state.settings.warnOnClose === false ? '' : ' checked') + '> Připomenout při zavírání aplikace</label>' +
         '</div>' +
         '<div class="storage-info" data-storage></div>' +
+        autoBackupHtml() +
         '</div>' +
 
         '<div class="card"><h3>Import faktur z jiného systému</h3>' +
@@ -666,4 +668,28 @@ export function bindSettings(host) {
             return;
         }
     });
+}
+
+function autoBackupHtml() {
+    const st = autoBackup.status();
+    const head = '<h4 style="margin:18px 0 6px">Automatická záloha do složky</h4>';
+    if (!st.supported) {
+        return head + '<p class="muted small">Tento prohlížeč neumí ukládat do složky (umí to Chrome a Edge na počítači; Safari, iPhone ani Firefox ne). ' +
+            'Tady zálohujte tlačítkem Exportovat data – aplikace vám to připomene.</p>';
+    }
+    if (!st.active) {
+        return head + '<p class="muted small">Vyberte složku – ideálně synchronizovanou s Google Diskem, iCloud Drive nebo OneDrive. ' +
+            'Fakturky do ní po každé změně samy uloží zálohu (při zapnutém zámku zašifrovanou). Ve složce bude nejnovější záloha ' +
+            '<code>fakturky-zaloha.json</code> a k tomu jedna záloha za každý měsíc.</p>' +
+            '<div class="dialog-toolbar"><button class="btn primary" data-action="autobackup-choose">' + icon('download') + ' Vybrat složku pro zálohy</button></div>';
+    }
+    const ok = st.permission === 'granted';
+    return head + '<p class="small">' + (ok ? '✅ Zálohuje se do složky <strong>' + esc(st.folder) + '</strong>.' :
+            '⚠️ Složka <strong>' + esc(st.folder) + '</strong> je vybraná, ale prohlížeč potřebuje zápis znovu povolit.') + '</p>' +
+        (st.lastError ? '<p class="small" style="color:var(--danger)">Poslední pokus o zálohu selhal: ' + esc(st.lastError) + '</p>' : '') +
+        '<p class="muted small">Tip: v Chromu při povolování zvolte „Povolit při každé návštěvě“, ať se nemusíte ptát znovu.</p>' +
+        '<div class="dialog-toolbar">' +
+        (ok ? '' : '<button class="btn primary" data-action="autobackup-reconnect">Povolit zápis</button>') +
+        '<button class="btn" data-action="autobackup-choose">Změnit složku</button>' +
+        '<button class="btn danger ghost" data-action="autobackup-off">Vypnout</button></div>';
 }

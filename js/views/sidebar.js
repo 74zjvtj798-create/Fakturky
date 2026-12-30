@@ -8,6 +8,7 @@ import { hasKey } from '../crypto.js';
 import { esc, sv } from '../util.js';
 import { icon } from '../icons.js';
 import { backupNudgeHtml } from '../backup.js';
+import { needsPermission } from '../autobackup.js';
 
 let menuBound = false;
 
@@ -37,7 +38,7 @@ export function renderSidebar() {
             ? '<button class="demo-chip" data-action="demo-quick-clean"' +
               ' title="Máte načtená ukázková data – klikněte a smažte je">' + icon('beaker') + ' Ukázková data</button>'
             : '') +
-        backupNudgeHtml() +
+        (needsPermission() ? '<button class="demo-chip" data-action="autobackup-reconnect" title="Prohlížeč potřebuje znovu potvrdit zápis zálohy do složky">' + icon('download') + ' Povolit zálohu do složky</button>' : backupNudgeHtml()) +
         '<label class="company-picker"><span class="sr-only">Firma</span>' +
         '<select id="companySelect" title="Firma">' +
         store.state.companies.map((c) =>

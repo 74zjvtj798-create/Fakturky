@@ -43,7 +43,13 @@ function openDB() {
     return dbPromise;
 }
 
+/* Posluchači zápisu (automatická záloha do složky). */
+const writeListeners = new Set();
+export const onWrite = (fn) => writeListeners.add(fn);
+const notifyWrite = () => { for (const fn of writeListeners) { try { fn(); } catch (e) { /* ignorovat */ } } };
+
 function run(store, mode, fn) {
+    if (mode === 'readwrite') queueMicrotask(notifyWrite);
     return openDB().then((db) => new Promise((resolve, reject) => {
         const tx = db.transaction(store, mode);
         const req = fn(tx.objectStore(store));
@@ -104,6 +110,7 @@ export async function rewriteAll(nextKey, lockRecord) {
 
 export async function putMany(store, plainValues) {
     const values = [];
+    queueMicrotask(notifyWrite);
     for (const v of plainValues) values.push(await wrap(store, v));
     const db = await openDB();
     return new Promise((resolve, reject) => {

@@ -11,6 +11,7 @@ import { renderSettings, bindSettings, syncThemeSelection } from './views/settin
 import { confirmDialog, alertDialog, toast, formDialog } from './ui.js';
 import { printInvoice } from './print.js';
 import { installCloseGuard, downloadBackup } from './backup.js';
+import * as autoBackup from './autobackup.js';
 import { unlockIfNeeded, installAutoLock } from './lock.js';
 import { sv } from './util.js';
 import { icon } from './icons.js';
@@ -189,6 +190,22 @@ document.addEventListener('click', async (e) => {
             toast('Ukázková data smazána.', 'ok');
             return;
         }
+        case 'autobackup-choose':
+            try {
+                if (await autoBackup.chooseFolder()) toast('Automatická záloha zapnutá – první záloha je uložená ve složce.', 'ok');
+                else toast(store.state.settings.demo ? 'Složka je vybraná. Ukázková data se nezálohují – záloha začne s vašimi daty.' : 'Zálohu se nepodařilo uložit: ' + autoBackup.status().lastError, 'info');
+            } catch (err) { if (err && err.name !== 'AbortError') toast('Složku nejde použít: ' + err.message, 'error'); }
+            store.emit('main');
+            return;
+        case 'autobackup-reconnect':
+            if (await autoBackup.reconnect()) toast('Záloha do složky uložena.', 'ok');
+            store.emit('main');
+            return;
+        case 'autobackup-off':
+            await autoBackup.disable();
+            toast('Automatická záloha do složky vypnutá.', 'info');
+            store.emit('main');
+            return;
         case 'backup-now':
             await downloadBackup();
             return;
@@ -356,6 +373,7 @@ async function boot() {
 
     // připomínka zálohy při pokusu o zavření aplikace
     installCloseGuard();
+    autoBackup.initAutoBackup();
     installAutoLock();
 
     // klávesové zkratky

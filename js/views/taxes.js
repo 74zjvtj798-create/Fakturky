@@ -8,6 +8,9 @@
 import * as store from '../store.js';
 import { esc, sv, num, fmtCZK, fmtDate, todayStr } from '../util.js';
 import { deadlines } from '../deadlines.js';
+import { icon } from '../icons.js';
+import { openModal } from '../ui.js';
+import { printHtml } from '../print.js';
 
 /** Výchozí parametry; průměrná mzda pro rok 2026 (ověřte pro další roky). */
 const DEFAULTS = { pct: 60, avgWage: 48967, sleva: 30840 };
@@ -71,7 +74,8 @@ export function renderTaxes(host) {
 
     host.innerHTML =
         '<div class="view-head"><h2>Daně a pojištění</h2>' +
-        '<div class="view-head-actions"><label class="field"><span>Rok</span><select data-tax-year>' +
+        '<div class="view-head-actions"><button class="btn primary" data-filing>' + icon('printer') + ' Podklady k přiznání ' + esc(year) + '</button>' +
+        '<label class="field"><span>Rok</span><select data-tax-year>' +
         years.map((y) => '<option' + (y === year ? ' selected' : '') + '>' + esc(y) + '</option>').join('') +
         '</select></label></div></div>' +
 
@@ -231,6 +235,100 @@ function advancesCard(year) {
         '</tbody></table></div></div>';
 }
 
+/** Zaplacené zálohy za rok: ručně → z výpisů / tabulky záloh → 12 × minimum. */
+function paidAdvances(year) {
+    const paid = paidFor(year);
+    const p = params();
+    const sMinZ = Math.ceil(Math.ceil(p.avgWage * 0.35) * 0.292);
+    const hMinZ = Math.ceil(Math.ceil(p.avgWage * 0.5) * 0.135);
+    const adv = advanceMonths(year);
+    const bankDan = store.levyPaid(year, 'tax');
+    return {
+        soc: paid.soc !== '' ? num(paid.soc) : adv.soc.filled ? adv.soc.total : sMinZ * 12,
+        hel: paid.hel !== '' ? num(paid.hel) : adv.hel.filled ? adv.hel.total : hMinZ * 12,
+        dan: paid.dan !== 0 && paid.dan !== '' ? num(paid.dan) : bankDan.sum,
+        socGuess: paid.soc === '' && !adv.soc.filled, helGuess: paid.hel === '' && !adv.hel.filled,
+    };
+}
+
+/** Podklady k přiznání a přehledům za rok (HTML pro náhled i tisk). */
+function filingHtml(year) {
+    const rows = receipts().filter((r) => r.date.startsWith(year));
+    const income = rows.reduce((s, r) => s + r.amount, 0);
+    const p = params();
+    const r = taxCalc(income, p.pct, p.avgWage, p.sleva);
+    const pa = paidAdvances(year);
+    const co = store.activeCompany() || {};
+    const zb = Math.floor(r.Z / 100) * 100;
+    const danPred = r.dan + Math.min(p.sleva, Math.ceil(zb * 0.15));
+    const sMinM = Math.ceil(p.avgWage * 0.35), hMinM = Math.ceil(p.avgWage * 0.5);
+    const sVZ = Math.max(Math.ceil(r.Z * 0.55), sMinM * 12), hVZ = Math.max(Math.ceil(r.Z * 0.5), hMinM * 12);
+    const switching = /^pausalni-dan-/.test(store.state.settings.taxRegime || '') && +String(store.state.settings.taxRegime).slice(-4) === +year + 1;
+    const tr = (k, v, note, strong) => '<tr><td>' + k + (note ? '<div class="fl-note">' + note + '</div>' : '') + '</td><td class="fl-num">' +
+        (strong ? '<strong>' + esc(kc(v)) + '</strong>' : esc(kc(v))) + '</td></tr>';
+    const diff = (due, paid) => due - paid >= 0 ? ['Doplatek', due - paid] : ['Přeplatek', paid - due];
+    const [dl, dv] = diff(r.dan, pa.dan), [sl, svv] = diff(r.soc, pa.soc), [hl, hv] = diff(r.hel, pa.hel);
+    return '<div class="filing">' +
+        '<h1>Podklady k daňovému přiznání a přehledům za rok ' + esc(year) + '</h1>' +
+        '<p class="fl-sub">' + esc(sv(co.name)) + (co.ico ? ' · IČO ' + esc(sv(co.ico)) : '') + ' · výdajový paušál ' + esc(p.pct) + ' % · hlavní činnost celý rok · vytvořeno ' + esc(fmtDate(todayStr())) + '</p>' +
+
+        '<h2>1. Daňové přiznání k dani z příjmů fyzických osob</h2>' +
+        '<table>' +
+        tr('Příjmy ze samostatné činnosti (§ 7) – příloha č. 1, ř. 101', r.income, 'Součet přijatých plateb k fakturám v roce ' + esc(year) + ' (' + rows.length + ' plateb, seznam níže).') +
+        tr('Výdaje paušálem ' + esc(p.pct) + ' % – příloha č. 1, ř. 102', r.V, 'V příloze č. 1 zvolte uplatnění výdajů procentem z příjmů.') +
+        tr('Dílčí základ daně z podnikání (§ 7)', r.Z) +
+        tr('Základ daně zaokrouhlený na celé stovky dolů – ř. 56', zb) +
+        tr('Daň 15 % – ř. 57', danPred) +
+        tr('Sleva na poplatníka – ř. 64', Math.min(p.sleva, danPred), 'Další slevy a odpočty (penzijní spoření, životní pojištění, hypotéka, dary, děti) doplňte podle potvrzení.') +
+        tr('Daň po slevách', r.dan, '', true) +
+        tr('Zaplacené zálohy na daň', pa.dan) +
+        tr(dl + ' daně', dv, 'Zaplatit do termínu podání přiznání.', true) +
+        '</table>' +
+
+        '<h2>2. Přehled o příjmech a výdajích OSVČ – ČSSZ (OSSZ)</h2>' +
+        '<table>' +
+        tr('Příjmy', r.income) + tr('Výdaje', r.V) + tr('Rozdíl příjmů a výdajů', r.Z) +
+        tr('Vyměřovací základ', sVZ, '55 % rozdílu, nejméně minimum ' + esc(kc(sMinM * 12)) + ' za rok.') +
+        tr('Pojistné 29,2 %', r.soc, '', true) +
+        tr('Zaplacené zálohy', pa.soc, pa.socGuess ? 'Odhad 12 × minimální záloha – doplňte skutečně zaplacené.' : '') +
+        tr(sl + ' pojistného', svv, 'Doplatek do 8 dnů po podání přehledu.', true) +
+        (switching ? '' : tr('Nová měsíční záloha (od měsíce po podání přehledu)', r.zs)) +
+        '</table>' +
+
+        '<h2>3. Přehled o příjmech a výdajích OSVČ – zdravotní pojišťovna</h2>' +
+        '<table>' +
+        tr('Příjmy', r.income) + tr('Výdaje', r.V) + tr('Rozdíl příjmů a výdajů', r.Z) +
+        tr('Vyměřovací základ', hVZ, '50 % rozdílu, nejméně minimum ' + esc(kc(hMinM * 12)) + ' za rok.') +
+        tr('Pojistné 13,5 %', r.hel, '', true) +
+        tr('Zaplacené zálohy', pa.hel, pa.helGuess ? 'Odhad 12 × minimální záloha – doplňte skutečně zaplacené.' : '') +
+        tr(hl + ' pojistného', hv, 'Doplatek do 8 dnů po podání přehledu.', true) +
+        (switching ? '' : tr('Nová měsíční záloha', r.zh)) +
+        '</table>' +
+        (switching ? '<p class="fl-note">Od ledna ' + (+year + 1) + ' platíte paušální daň, nové zálohy na pojištění se proto neplatí.</p>' : '') +
+
+        '<h2>4. Seznam přijatých plateb ' + esc(year) + '</h2>' +
+        '<table class="fl-list"><thead><tr><th>Datum</th><th>Faktura</th><th>Odběratel</th><th class="fl-num">Částka</th></tr></thead><tbody>' +
+        rows.map((x) => '<tr><td>' + esc(fmtDate(x.date)) + '</td><td>' + esc(x.number) + '</td><td>' + esc(x.customer) + '</td><td class="fl-num">' + esc(kc(x.amount)) + '</td></tr>').join('') +
+        '<tr><td colspan="3"><strong>Celkem</strong></td><td class="fl-num"><strong>' + esc(kc(r.income)) + '</strong></td></tr></tbody></table>' +
+
+        '<p class="fl-note">Výpočet z aplikace Fakturky podle zadaných parametrů (průměrná mzda ' + esc(kc(p.avgWage)) + ', sleva ' + esc(kc(p.sleva)) + '). ' +
+        'Čísla řádků odpovídají tiskopisu přiznání – před podáním je ověřte v aktuálním tiskopisu. Příjmy jsou platby, které přišly na účet v daném roce.</p>' +
+        '</div>';
+}
+
+function filingDialog(year) {
+    const html = filingHtml(year);
+    openModal({
+        title: 'Podklady k přiznání a přehledům ' + year,
+        size: 'wide',
+        bodyHtml: html,
+        buttons: [
+            { label: 'Tisk / uložit PDF', variant: 'primary', onClick: () => { printHtml(html, 'podklady-priznani-' + year); return false; } },
+            { label: 'Zavřít', value: null },
+        ],
+    });
+}
+
 function settleCard(year, r) {
     const paid = paidFor(year);
     const p = params();
@@ -321,6 +419,7 @@ export function bindTaxes(host) {
         }
     });
     host.addEventListener('click', (e) => {
+        if (store.state.view === 'taxes' && e.target.closest('[data-filing]')) { filingDialog(host.querySelector('[data-tax-year]').value); return; }
         if (store.state.view !== 'taxes' || !e.target.closest('[data-tax-csv]')) return;
         const year = host.querySelector('[data-tax-year]').value;
         const q = (v) => '"' + sv(v).replace(/"/g, '""') + '"';

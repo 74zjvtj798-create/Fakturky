@@ -921,3 +921,14 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 .todo-list label { display: flex !important; flex-direction: row; justify-content: flex-start; text-align: left; margin: 0; font-weight: 400; }
 .todo-list label input { width: auto; flex: none; margin: 3px 0 0; }
 .todo-list label span { flex: 1; text-align: left; }
+
+/* podklady k přiznání */
+.filing { font-size: .92rem; }
+.filing h1 { font-size: 1.25rem; margin: 0 0 4px; }
+.filing h2 { font-size: 1rem; margin: 18px 0 6px; }
+.filing .fl-sub { color: var(--muted, #555); margin: 0 0 6px; font-size: .85rem; }
+.filing table { width: 100%; border-collapse: collapse; }
+.filing td, .filing th { padding: 6px 4px; border-bottom: 1px solid var(--border, #ddd); vertical-align: top; text-align: left; }
+.filing .fl-num { text-align: right; white-space: nowrap; width: 140px; }
+.filing .fl-note { color: var(--muted, #666); font-size: .8rem; margin-top: 2px; }
+.filing .fl-list td { font-size: .85rem; padding: 3px 4px; }

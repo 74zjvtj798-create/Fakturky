@@ -160,6 +160,18 @@ function printTitle(invoice) {
 }
 
 /** Vykreslí fakturu do tiskové vrstvy a spustí tisk. */
+/** Vytiskne libovolné HTML (např. podklady k přiznání). */
+export function printHtml(html, title) {
+    let host = document.getElementById('print-area');
+    if (!host) { host = document.createElement('div'); host.id = 'print-area'; document.body.appendChild(host); }
+    host.innerHTML = html;
+    const prevTitle = document.title;
+    document.title = title || prevTitle;
+    const done = () => { document.title = prevTitle; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(() => window.print(), 60);
+}
+
 /** Vytiskne víc faktur najednou (každá na nové stránce) – „archiv“ do jednoho PDF. */
 export function printInvoices(list, title) {
     let host = document.getElementById('print-area');

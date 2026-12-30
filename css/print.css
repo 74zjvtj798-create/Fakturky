@@ -113,3 +113,16 @@ body { background: #fff; }
 
 /* archiv: každá faktura na nové stránce */
 .print-page + .print-page { break-before: page; page-break-before: always; }
+
+/* podklady k přiznání – tisk */
+.filing { font-size: .92rem; }
+.filing h1 { font-size: 1.25rem; margin: 0 0 4px; }
+.filing h2 { font-size: 1rem; margin: 18px 0 6px; }
+.filing .fl-sub { color: var(--muted, #555); margin: 0 0 6px; font-size: .85rem; }
+.filing table { width: 100%; border-collapse: collapse; }
+.filing td, .filing th { padding: 6px 4px; border-bottom: 1px solid var(--border, #ddd); vertical-align: top; text-align: left; }
+.filing .fl-num { text-align: right; white-space: nowrap; width: 140px; }
+.filing .fl-note { color: var(--muted, #666); font-size: .8rem; margin-top: 2px; }
+.filing .fl-list td { font-size: .85rem; padding: 3px 4px; }
+.filing { color: #000; font-family: Arial, sans-serif; font-size: 10pt; }
+.filing h2 { break-after: avoid; }
