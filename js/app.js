@@ -51,7 +51,7 @@ function showInstallBar() {
     installBar = document.createElement('div');
     installBar.className = 'updatebar' + (document.querySelector('.updatebar') ? ' stack' : '');
     installBar.innerHTML =
-        '<span>' + icon('box-arrow-in-down') + ' FaktFree si můžete <strong>nainstalovat</strong> jako aplikaci.</span>' +
+        '<span>' + icon('box-arrow-in-down') + ' Fakturky si můžete <strong>nainstalovat</strong> jako aplikaci.</span>' +
         '<button class="btn primary small" data-install-now>Nainstalovat</button>' +
         '<button class="icon-btn" data-install-dismiss aria-label="Zavřít" title="Zavřít">' + icon('x-lg') + '</button>';
     document.body.appendChild(installBar);

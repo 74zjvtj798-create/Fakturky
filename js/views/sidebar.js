@@ -1,97 +1,73 @@
 /* ---------------------------------------------------------------------------
- * Levý panel: firma, akce, strom faktur.
+ * Horní lišta: záložky sekcí, firma, záloha, nastavení, zámek a tlačítko
+ * „+ Nová faktura“ s nabídkou dalších dokladů. (Soubor si nechává starý název,
+ * aby se nemuselo měnit napojení v app.js.)
  * ------------------------------------------------------------------------- */
 import * as store from '../store.js';
 import { hasKey } from '../crypto.js';
-import { esc, sv, fmtCZK } from '../util.js';
-import { invoiceTotals } from '../invoice.js';
+import { esc, sv } from '../util.js';
 import { icon } from '../icons.js';
 import { backupNudgeHtml } from '../backup.js';
 
-const STATUS_DOT = { paid: 'paid', overdue: 'overdue', partial: 'partial', open: 'open' };
+let menuBound = false;
 
 export function renderSidebar() {
     const host = document.getElementById('sidebar-body');
     if (!host) return;
     const company = store.activeCompany();
-    const invoices = store.companyInvoices();
+    const view = store.state.view;
+    const unmatched = unmatchedCount();
 
-    // roky s fakturami
-    const byYear = new Map();
-    for (const invoice of invoices) {
-        const year = sv(invoice.issueDate).slice(0, 4);
-        if (!byYear.has(year)) byYear.set(year, []);
-        byYear.get(year).push(invoice);
-    }
-    const years = [...byYear.keys()].sort().reverse();
-
-    // undefined = ročník ještě nebyl vybrán → otevřeme aktuální (nebo nejnovější);
-    // null = uživatel si všechno sbalil a to respektujeme (dřív se ročník vždy znovu otevřel)
-    if (store.state.selectedYear === undefined) {
-        const current = String(new Date().getFullYear());
-        store.state.selectedYear = byYear.has(current) ? current : (years[0] || undefined);
-    }
-    const openYear = store.state.selectedYear;
+    const tab = (id, label, extra, also) =>
+        '<button class="tab-link' + (view === id || (also && also.includes(view)) ? ' active' : '') + '" data-action="go" data-view="' + id + '"' +
+        (view === id ? ' aria-current="page"' : '') + '>' + label + (extra || '') + '</button>';
 
     host.innerHTML =
-        '<label class="field company-picker">' +
-        '<span class="muted small">Firma</span>' +
-        '<select id="companySelect">' +
-        store.state.companies.map((c) =>
-            '<option value="' + esc(c.id) + '"' + (company && c.id === company.id ? ' selected' : '') + '>' +
-            esc(sv(c.code) + ' · ' + (c.name || 'Bez názvu')) + '</option>').join('') +
-        '</select></label>' +
+        '<nav class="topnav" aria-label="Sekce">' +
+        tab('overview', 'Faktury', '', ['invoice']) +
+        tab('bank', 'Banka', unmatched ? '<span class="badge warn" title="Nespárované platby">' + unmatched + '</span>' : '') +
+        tab('taxes', 'Daně a pojištění') +
+        '</nav>' +
 
+        '<div class="topbar-tools">' +
         (store.state.settings.demo
             ? '<button class="demo-chip" data-action="go" data-view="settings"' +
               ' title="Máte načtená ukázková data – klikněte pro správu">' + icon('beaker') + ' Ukázková data</button>'
             : '') +
-
-        '<div class="sidebar-actions">' +
-        '<button class="btn primary" data-action="new-invoice">+ Nová faktura</button>' +
-        '<button class="btn" data-action="new-proforma">+ Zálohová faktura</button>' +
-        '<button class="btn' + (store.state.view === 'overview' ? ' active' : '') + '" data-action="go" data-view="overview">' + icon('bar-chart-line') + ' Přehled faktur</button>' +
-        '<button class="btn' + (store.state.view === 'bank' ? ' active' : '') + '" data-action="go" data-view="bank">' + icon('bank') + ' Banka' +
-        (unmatchedCount() ? '<span class="badge warn">' + unmatchedCount() + '</span>' : '') + '</button>' +
-        '<button class="btn' + (store.state.view === 'taxes' ? ' active' : '') + '" data-action="go" data-view="taxes">' + icon('percent') + ' Daně a pojištění</button>' +
-        '</div>' +
-
-        '<div class="tree">' +
-        '<div class="tree-title">Vydané faktury</div>' +
-        (years.length
-            ? years.map((year) => {
-                const list = byYear.get(year).slice().sort((a, b) => sv(b.issueDate).localeCompare(sv(a.issueDate)));
-                const sum = list.reduce((s, i) => s + invoiceTotals(i).payable, 0);
-                const isOpen = year === openYear;
-                return '<div class="tree-year">' +
-                    '<button class="tree-year-head' + (isOpen ? ' open' : '') + '" data-action="toggle-year" data-year="' + esc(year) + '">' +
-                    '<span class="chev">' + (isOpen ? '▾' : '▸') + '</span>' +
-                    '<span class="year">/' + esc(year) + '</span>' +
-                    '<span class="muted small">' + list.length + '× · ' + fmtCZK(sum) + ' Kč</span>' +
-                    '</button>' +
-                    (isOpen
-                        ? '<ul class="tree-list">' + list.map((invoice) => {
-                            const status = store.invoiceStatus(invoice);
-                            const active = store.state.view === 'invoice' && store.state.editing && store.state.editing.id === invoice.id;
-                            const customer = sv(invoice.customerSnapshot && invoice.customerSnapshot.name) || '—';
-                            return '<li><button class="tree-item' + (active ? ' active' : '') + '" data-action="open-invoice" data-id="' + esc(invoice.id) + '">' +
-                                '<span class="dot ' + STATUS_DOT[status] + '"></span>' +
-                                '<span class="tree-item-body"><span class="num">' + esc(invoice.number || '(koncept)') + '</span>' +
-                                '<span class="muted small">' + esc(customer) + '</span></span></button></li>';
-                        }).join('') + '</ul>'
-                        : '') +
-                    '</div>';
-            }).join('')
-            : '<div class="muted small">Zatím žádné faktury.</div>') +
-        '</div>' +
-
-        '<div class="sidebar-foot">' +
         backupNudgeHtml() +
-        (hasKey() ? '<button class="btn" data-action="lock-now">Zamknout</button>' : '') +
-        '<button class="btn' + (store.state.view === 'settings' ? ' active' : '') + '" data-action="go" data-view="settings">' + icon('gear') + ' Nastavení</button>' +
+        '<label class="company-picker"><span class="sr-only">Firma</span>' +
+        '<select id="companySelect" title="Firma">' +
+        store.state.companies.map((c) =>
+            '<option value="' + esc(c.id) + '"' + (company && c.id === company.id ? ' selected' : '') + '>' +
+            esc((store.state.companies.length > 1 ? sv(c.code) + ' · ' : '') + (c.name || 'Bez názvu')) + '</option>').join('') +
+        '</select></label>' +
+        '<button class="tool-btn' + (view === 'settings' ? ' active' : '') + '" data-action="go" data-view="settings" title="Nastavení" aria-label="Nastavení">' + icon('gear') + '</button>' +
+        (hasKey() ? '<button class="tool-btn" data-action="lock-now" title="Zamknout" aria-label="Zamknout">' + lockIcon() + '</button>' : '') +
+        '<div class="split">' +
+        '<button class="btn primary split-main" data-action="new-invoice">+ Nová faktura</button>' +
+        '<details class="split-more"><summary class="btn primary" aria-label="Další doklady" title="Další doklady">▾</summary>' +
+        '<div class="menu" role="menu">' +
+        '<button role="menuitem" data-action="new-invoice">Faktura</button>' +
+        '<button role="menuitem" data-action="new-proforma">Zálohová faktura</button>' +
+        '</div></details>' +
+        '</div>' +
         '</div>';
+
+    if (!menuBound) {
+        menuBound = true;
+        // Nabídku zavřeme po výběru položky i po kliknutí jinam.
+        document.addEventListener('click', (e) => {
+            for (const d of document.querySelectorAll('details.split-more[open]')) {
+                if (!d.contains(e.target) || e.target.closest('.menu button')) d.open = false;
+            }
+        });
+    }
 }
 
+function lockIcon() {
+    return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="fill:none">' +
+        '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+}
 
 /** Platby, které ještě čekají na spárování (vratky, převody a úroky se nepárují). */
 function unmatchedCount() {

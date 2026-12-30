@@ -1,8 +1,8 @@
 {
     "id": "faktfree",
-    "name": "FaktFree",
-    "short_name": "FaktFree",
-    "description": "FaktFree – fakturační aplikace pro OSVČ. Vystavování faktur, bankovní výpisy, QR platby. Data zůstávají u vás v prohlížeči.",
+    "name": "Fakturky",
+    "short_name": "Fakturky",
+    "description": "Fakturky – fakturační aplikace pro OSVČ. Vystavování faktur, bankovní výpisy, QR platby. Data zůstávají u vás v prohlížeči.",
     "lang": "cs",
     "dir": "ltr",
     "start_url": ".",
@@ -10,8 +10,8 @@
     "display": "standalone",
     "display_override": ["standalone", "minimal-ui"],
     "orientation": "any",
-    "background_color": "#eef2f8",
-    "theme_color": "#2563eb",
+    "background_color": "#f5f6fa",
+    "theme_color": "#2457ff",
     "categories": ["business", "finance", "productivity"],
     "icons": [
         {

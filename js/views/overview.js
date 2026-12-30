@@ -7,6 +7,7 @@ import { esc, sv, fmtCZK, fmtDate, debounce } from '../util.js';
 import { invoiceTotals } from '../invoice.js';
 import { icon } from '../icons.js';
 import { confirmDialog, toast, formDialog } from '../ui.js';
+import { invoiceHtml } from '../print.js';
 
 /** Vybrané faktury pro hromadné akce (id). Drží se jen v paměti. */
 const selected = new Set();
@@ -46,39 +47,140 @@ function matches(invoice, filters, search) {
     return true;
 }
 
+/** Výseč koláče, podle které se filtruje seznam (jméno odběratele nebo OTHER). */
+let custFilter = null;
+const OTHER = '\u0000ostatni';
+/** Koláč se rozbalí animací jen při prvním vykreslení přehledu, ne při každém filtrování. */
+let animateNext = false;
+/** Faktura zobrazená v pravém náhledu. */
+let previewId = null;
+let lastPreviewHtml = '';
+/** Pevné pořadí barev výsečí (top 5 odběratelů) + šedá pro „Ostatní“. */
+const SLICE_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac'];
+const OTHER_COLOR = '#9aa3b2';
+/** Celé koruny pro souhrnná čísla nahoře (v seznamu zůstávají haléře). */
+const kc = (v) => Math.round(Number(v) || 0).toLocaleString('cs-CZ') + '\u00a0Kč';
+const MONTHS = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
+
 export function renderOverview(host) {
     const invoices = store.companyInvoices();
     const years = [...new Set(invoices.map((i) => sv(i.issueDate).slice(0, 4)))].sort().reverse();
     const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
     const f = store.state.filters;
+    animateNext = true;
 
     host.innerHTML =
-        '<div class="view-head"><h2>Přehled faktur</h2>' +
-        '<div class="view-head-actions"><button class="btn primary" data-action="new-invoice">+ Nová faktura</button></div></div>' +
-
-        '<div class="stats" id="overview-stats"></div>' +
-
-        '<div class="filters card">' +
-        '<label class="field"><span>Účetní období</span><select data-filter="year">' +
-        '<option value="all"' + (f.year === 'all' ? ' selected' : '') + '>Vše</option>' +
+        '<div class="ov-head">' +
+        '<div class="ov-head-text"><div class="muted" id="ov-sub"></div><h1 class="ov-title">Obrat <span id="ov-total"></span></h1></div>' +
+        '<label class="ov-year"><span class="sr-only">Účetní období</span><select data-filter="year" title="Účetní období">' +
+        '<option value="all"' + (f.year === 'all' ? ' selected' : '') + '>Všechny roky</option>' +
         years.map((y) => '<option value="' + y + '"' + (f.year === y ? ' selected' : '') + '>' + y + '</option>').join('') +
         '</select></label>' +
-        '<label class="field"><span>Měsíc vystavení</span><select data-filter="month">' +
-        '<option value="all"' + (f.month === 'all' ? ' selected' : '') + '>Vše</option>' +
-        months.map((m) => '<option value="' + m + '"' + (f.month === m ? ' selected' : '') + '>/' + m + '</option>').join('') +
-        '</select></label>' +
-        '<label class="field"><span>Stav úhrady</span><select data-filter="status">' +
-        [['all', 'Vše'], ['open', 'Nezaplaceno'], ['paid', 'Zaplaceno'], ['overdue', 'Po splatnosti']]
-            .map(([v, l]) => '<option value="' + v + '"' + (f.status === v ? ' selected' : '') + '>' + l + '</option>').join('') +
-        '</select></label>' +
-        '<label class="field grow"><span>Hledat</span><input type="search" data-search value="' + esc(store.state.search) + '"' +
-        ' placeholder="číslo, odběratel, částka, poznámka…"></label>' +
-        '<div class="filter-buttons"><button class="btn" data-action="clear-filters">Zrušit filtry</button></div>' +
         '</div>' +
 
-        '<div id="overview-list"></div>';
+        '<section class="ov-hero" id="overview-stats"></section>' +
 
+        '<div class="ov-split">' +
+        '<section class="ov-list" aria-label="Seznam faktur">' +
+        '<div class="ov-toolbar">' +
+        '<label class="ov-search"><span class="sr-only">Hledat</span><input type="search" data-search value="' + esc(store.state.search) + '"' +
+        ' placeholder="Hledat číslo, odběratele, částku, poznámku…"></label>' +
+        '<label><span class="sr-only">Stav úhrady</span><select data-filter="status" title="Stav úhrady">' +
+        [['all', 'Všechny stavy'], ['open', 'Nezaplacené'], ['paid', 'Zaplacené'], ['overdue', 'Po splatnosti']]
+            .map(([v, l]) => '<option value="' + v + '"' + (f.status === v ? ' selected' : '') + '>' + l + '</option>').join('') +
+        '</select></label>' +
+        '<label><span class="sr-only">Měsíc vystavení</span><select data-filter="month" title="Měsíc vystavení">' +
+        '<option value="all"' + (f.month === 'all' ? ' selected' : '') + '>Všechny měsíce</option>' +
+        months.map((m, i) => '<option value="' + m + '"' + (f.month === m ? ' selected' : '') + '>' + MONTHS[i] + ' (/' + m + ')</option>').join('') +
+        '</select></label>' +
+        '<button class="btn" data-action="clear-filters" data-clear-cust>Zrušit filtry</button>' +
+        '</div>' +
+        '<div id="overview-list"></div>' +
+        '</section>' +
+        '<section class="ov-preview" id="ov-preview" aria-label="Náhled faktury"></section>' +
+        '</div>';
+
+    lastPreviewHtml = '';
     renderOverviewList(host);
+}
+
+/** Skupiny pro koláč: top 5 odběratelů podle obratu + „Ostatní“. */
+function customerGroups(list) {
+    const map = new Map();
+    for (const inv of list) {
+        const name = sv(inv.customerSnapshot && inv.customerSnapshot.name) || 'Bez odběratele';
+        map.set(name, (map.get(name) || 0) + invoiceTotals(inv).payable);
+    }
+    const sorted = [...map.entries()].sort((a, b) => b[1] - a[1]);
+    const top = sorted.slice(0, 5).map(([name, v], i) => ({ key: name, label: name, v, color: SLICE_COLORS[i] }));
+    const rest = sorted.slice(5);
+    if (rest.length) top.push({ key: OTHER, label: 'Ostatní (' + rest.length + ')', v: rest.reduce((s, r) => s + r[1], 0), color: OTHER_COLOR, others: new Set(rest.map((r) => r[0])) });
+    return top;
+}
+
+function custOf(inv) { return sv(inv.customerSnapshot && inv.customerSnapshot.name) || 'Bez odběratele'; }
+
+function donutHtml(groups, total, animate) {
+    const R = 80, C = 2 * Math.PI * R;
+    let cum = 0;
+    const segs = groups.map((g, i) => {
+        const frac = total > 0 ? g.v / total : 0;
+        const len = Math.max(frac * C - (groups.length > 1 ? 3 : 0), 0.5);
+        const sel = custFilter === g.key;
+        const html = '<circle class="seg' + (animate ? ' anim' : '') + (sel ? ' sel' : '') + '" cx="100" cy="100" r="' + R + '"' +
+            ' stroke="' + g.color + '" stroke-dasharray="' + len.toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-cum * C).toFixed(2) + '"' +
+            ' style="--len:' + len.toFixed(2) + ';animation-delay:' + (i * 0.12) + 's" data-slice="' + i + '">' +
+            '<title>' + esc(g.label) + ': ' + kc(g.v) + ' (' + Math.round(frac * 100) + ' %)</title></circle>';
+        cum += frac;
+        return html;
+    }).join('');
+    const legend = groups.map((g, i) => {
+        const pct = total > 0 ? Math.round(g.v / total * 100) : 0;
+        return '<li><button class="leg' + (custFilter === g.key ? ' sel' : '') + '" data-slice="' + i + '" aria-pressed="' + (custFilter === g.key) + '">' +
+            '<span class="sw" style="background:' + g.color + '"></span><span class="nm">' + esc(g.label) + '</span>' +
+            '<span class="pc">' + pct + ' %</span><strong class="am">' + kc(g.v) + '</strong></button></li>';
+    }).join('');
+    const focus = groups.find((g) => g.key === custFilter);
+    return '<div class="ov-card ov-donut">' +
+        '<h2 class="ov-card-title">Obrat podle odběratelů</h2>' +
+        (groups.length
+            ? '<div class="donut-wrap"><div class="donut">' +
+              '<svg viewBox="0 0 200 200" role="img" aria-label="Koláčový graf obratu podle odběratelů"><g transform="rotate(-90 100 100)">' +
+              '<circle cx="100" cy="100" r="80" class="donut-track"></circle>' + segs + '</g></svg>' +
+              '<div class="donut-center" aria-live="polite"><span class="dc-k" data-dc-k>' + esc(focus ? focus.label : 'Celkem') + '</span>' +
+              '<strong class="dc-v" data-dc-v>' + kc(focus ? focus.v : total) + '</strong>' +
+              '<span class="dc-s" data-dc-s>' + (focus ? Math.round(focus.v / total * 100) + ' % obratu' : groups.length + (groups.length === 1 ? ' odběratel' : ' skupin')) + '</span></div>' +
+              '</div><ul class="legend">' + legend + '</ul></div>' +
+              '<p class="muted small ov-hint">Klikněte na výseč nebo jméno – seznam níže ukáže jen faktury toho odběratele.</p>'
+            : '<div class="empty">Zatím žádný obrat.</div>') +
+        '</div>';
+}
+
+function barsHtml(list, yearFilter, animate) {
+    let buckets, title;
+    if (yearFilter !== 'all') {
+        title = 'Obrat po měsících ' + yearFilter;
+        buckets = MONTHS.map((l) => ({ l, v: 0 }));
+        for (const inv of list) {
+            const m = parseInt(sv(inv.issueDate).slice(5, 7), 10) - 1;
+            if (m >= 0 && m < 12) buckets[m].v += invoiceTotals(inv).payable;
+        }
+    } else {
+        title = 'Obrat po letech';
+        const map = new Map();
+        for (const inv of list) {
+            const y = sv(inv.issueDate).slice(0, 4);
+            map.set(y, (map.get(y) || 0) + invoiceTotals(inv).payable);
+        }
+        buckets = [...map.keys()].sort().slice(-12).map((y) => ({ l: y, v: map.get(y) }));
+    }
+    const max = Math.max(0, ...buckets.map((b) => b.v));
+    return '<div class="ov-card ov-bars"><h2 class="ov-card-title">' + esc(title) + '</h2>' +
+        '<div class="bars" role="img" aria-label="' + esc(title) + '">' +
+        buckets.map((b, i) => '<div class="bar-col" title="' + esc(b.l + ': ' + kc(b.v)) + '">' +
+            '<span class="bar-tip">' + kc(b.v) + '</span>' +
+            '<div class="bar' + (animate ? ' anim' : '') + '" style="height:' + (b.v && max ? Math.max(b.v / max * 100, 3) : 0).toFixed(1) + '%;animation-delay:' + (i * 0.04) + 's"></div></div>').join('') +
+        '</div><div class="bar-labels">' + buckets.map((b) => '<span>' + esc(b.l) + '</span>').join('') + '</div></div>';
 }
 
 export function renderOverviewList(host) {
@@ -87,22 +189,36 @@ export function renderOverviewList(host) {
     if (!statsHost || !listHost) return;
 
     const invoices = store.companyInvoices();
-    const filtered = invoices.filter((i) => matches(i, store.state.filters, store.state.search));
+    const base = invoices.filter((i) => matches(i, store.state.filters, store.state.search));
     const sum = (list) => list.reduce((s, i) => s + invoiceTotals(i).payable, 0);
+    const groups = customerGroups(base);
+    if (custFilter && !groups.some((g) => g.key === custFilter)) custFilter = null;
+    const cg = groups.find((g) => g.key === custFilter);
+    const filtered = cg ? base.filter((i) => (cg.others ? cg.others.has(custOf(i)) : custOf(i) === cg.key)) : base;
 
     const paid = filtered.filter((i) => store.invoiceStatus(i) === 'paid');
     const overdue = filtered.filter((i) => store.invoiceStatus(i) === 'overdue');
-    const unpaidSum = sum(filtered) - sum(paid);
-    const currentYear = String(new Date().getFullYear());
-    const yearSum = sum(invoices.filter((i) => sv(i.issueDate).slice(0, 4) === currentYear));
+    const unpaidSum = filtered.reduce((s, i) => s + Math.max(store.remainingOf(i), 0), 0);
+    const total = sum(base);
+    const yr = store.state.filters.year;
 
+    const sub = host.querySelector('#ov-sub');
+    const tot = host.querySelector('#ov-total');
+    if (sub) sub.textContent = (yr === 'all' ? 'Všechny roky' : 'Rok ' + yr) + ' · ' + base.length + ' ' + plural(base.length, 'faktura', 'faktury', 'faktur');
+    if (tot) tot.textContent = kc(total);
+
+    const animate = animateNext;
+    animateNext = false;
     statsHost.innerHTML =
-        stat('Faktur celkem', filtered.length + '×') +
-        stat('Obrat celkem', fmtCZK(sum(filtered)) + ' Kč') +
-        stat('Zaplaceno', fmtCZK(sum(paid)) + ' Kč', 'ok') +
-        stat('Nezaplaceno', fmtCZK(unpaidSum) + ' Kč', unpaidSum > 0.005 ? 'warn' : '') +
-        stat('Po splatnosti', overdue.length + '× · ' + fmtCZK(sum(overdue)) + ' Kč', overdue.length ? 'danger' : '') +
-        stat('Obrat ' + currentYear, fmtCZK(yearSum) + ' Kč');
+        donutHtml(groups, total, animate) +
+        barsHtml(base, yr, animate) +
+        '<div class="ov-kpis">' +
+        stat('Zaplaceno', kc(sum(paid)), 'ok') +
+        stat('Nezaplaceno', kc(unpaidSum), unpaidSum > 0.005 ? 'warn' : '') +
+        stat('Po splatnosti' + (overdue.length ? ' (' + overdue.length + '×)' : ''), kc(sum(overdue)), overdue.length ? 'danger' : '') +
+        stat('Průměrná faktura', filtered.length ? kc(sum(filtered) / filtered.length) : '—') +
+        '</div>';
+    bindDonut(statsHost, groups, total);
 
     const byYear = new Map();
     for (const invoice of filtered) {
@@ -111,24 +227,29 @@ export function renderOverviewList(host) {
         byYear.get(year).push(invoice);
     }
     const listYears = [...byYear.keys()].sort().reverse();
+    const chip = cg
+        ? '<div class="cust-chip">Jen odběratel: <strong>' + esc(cg.label) + '</strong>' +
+          '<button class="btn small" data-cust-clear>Zrušit ✕</button></div>'
+        : '';
 
     if (!listYears.length) {
-        listHost.innerHTML = '<div class="empty card">' +
+        listHost.innerHTML = chip + '<div class="empty">' +
             (invoices.length
                 ? 'Žádné faktury neodpovídají filtru.'
                 : 'Zatím žádné faktury. Začněte tlačítkem „+ Nová faktura“ (nebo si v Nastavení nahrajte ukázková data).') +
             '</div>';
+        renderPreview(host, []);
         return;
     }
 
     const existing = new Set(invoices.map((i) => i.id));
     for (const id of [...selected]) if (!existing.has(id)) selected.delete(id);
 
-    listHost.innerHTML = bulkBar() + listYears.map((year) => {
+    listHost.innerHTML = chip + bulkBar() + listYears.map((year) => {
         const list = byYear.get(year).slice().sort((a, b) => sv(b.issueDate).localeCompare(sv(a.issueDate)));
         // selectedYear: undefined = první ročník otevřený, null = vše sbaleno
         const openYear = store.state.selectedYear === undefined ? listYears[0] : store.state.selectedYear;
-        const isOpen = store.state.filters.year === year ? true : year === openYear;
+        const isOpen = store.state.filters.year === year || listYears.length === 1 ? true : year === openYear;
         return '<div class="acc-year">' +
             '<button class="acc-head' + (isOpen ? ' open' : '') + '" data-action="toggle-year" data-year="' + esc(year) + '"' +
             (isOpen ? ' data-open="1"' : '') + '>' +
@@ -139,6 +260,73 @@ export function renderOverviewList(host) {
             (isOpen ? invoiceTable(list) : '') +
             '</div>';
     }).join('');
+    renderPreview(host, filtered);
+}
+
+/** Pravý panel: nástroje a náhled vybrané faktury (stejná šablona jako tisk). */
+function renderPreview(host, list) {
+    const pane = host.querySelector('#ov-preview');
+    if (!pane) return;
+    const sorted = list.slice().sort((a, b) => sv(b.issueDate).localeCompare(sv(a.issueDate)));
+    let inv = sorted.find((i) => i.id === previewId);
+    if (!inv) { inv = sorted[0]; previewId = inv ? inv.id : null; }
+    for (const el of host.querySelectorAll('.inv-row')) el.classList.toggle('current', el.dataset.row === previewId);
+    if (!inv) {
+        pane.innerHTML = '<div class="empty">Vyberte fakturu ze seznamu.</div>';
+        lastPreviewHtml = '';
+        return;
+    }
+    const status = store.invoiceStatus(inv);
+    const id = esc(inv.id);
+    const html = invoiceHtml(inv, store.companyForInvoice(inv), store.paidAmount(inv.id));
+    let tools = pane.querySelector('.pv-tools');
+    if (!tools) {
+        pane.innerHTML = '<div class="pv-tools"></div><div class="pv-paper"><iframe class="pv-frame" title="Náhled faktury"></iframe></div>';
+        tools = pane.querySelector('.pv-tools');
+        lastPreviewHtml = '';
+    }
+    tools.innerHTML =
+        '<h2 class="pv-num">' + esc(inv.number || '(koncept)') + ' <span class="badge ' + status + '">' + STATUS_LABEL[status] + '</span></h2>' +
+        '<div class="pv-actions">' +
+        '<button class="btn" data-action="open-invoice" data-id="' + id + '">' + icon('pencil') + ' Upravit</button>' +
+        '<button class="btn" data-action="print-invoice" data-id="' + id + '">' + icon('printer') + ' Tisk / PDF</button>' +
+        (status === 'paid'
+            ? '<button class="btn" data-action="unmark-paid" data-id="' + id + '">' + icon('arrow-counterclockwise') + ' Zrušit úhradu</button>'
+            : '<button class="btn dark" data-action="mark-paid" data-id="' + id + '">' + icon('check-lg') + ' Označit jako zaplacené</button>') +
+        '<button class="btn" data-action="duplicate-invoice" data-id="' + id + '">' + icon('copy') + ' Duplikovat</button>' +
+        '<button class="btn del" data-action="delete-invoice" data-id="' + id + '">' + icon('trash') + ' Smazat</button>' +
+        '</div>';
+    if (html === lastPreviewHtml) return;
+    lastPreviewHtml = html;
+    const frame = pane.querySelector('.pv-frame');
+    const base = new URL('.', document.baseURI).href;
+    frame.onload = () => {
+        try { frame.style.height = Math.ceil(frame.contentDocument.body.getBoundingClientRect().height) + 'px'; } catch (e) { /* nic */ }
+    };
+    frame.srcdoc = '<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><base href="' + esc(base) + '">' +
+        '<link rel="stylesheet" href="css/print.css"><style>html,body{margin:0;background:#fff}body{padding:28px 30px}</style></head><body>' + html + '</body></html>';
+}
+
+function plural(n, one, few, many) { return n === 1 ? one : n > 1 && n < 5 ? few : many; }
+
+/** Najetí na výseč ukáže její částku uprostřed, kliknutí filtruje seznam. */
+function bindDonut(root, groups, total) {
+    const k = root.querySelector('[data-dc-k]'), v = root.querySelector('[data-dc-v]'), s = root.querySelector('[data-dc-s]');
+    if (!k) return;
+    const show = (g) => {
+        const f = g || groups.find((x) => x.key === custFilter);
+        k.textContent = f ? f.label : 'Celkem';
+        v.textContent = kc(f ? f.v : total);
+        s.textContent = f ? Math.round(f.v / total * 100) + ' % obratu' : groups.length + (groups.length === 1 ? ' odběratel' : ' skupin');
+        for (const el of root.querySelectorAll('[data-slice]')) el.classList.toggle('hot', !!g && groups[el.dataset.slice] === g);
+    };
+    for (const el of root.querySelectorAll('[data-slice]')) {
+        const g = groups[el.dataset.slice];
+        el.addEventListener('mouseenter', () => show(g));
+        el.addEventListener('focus', () => show(g));
+        el.addEventListener('mouseleave', () => show(null));
+        el.addEventListener('blur', () => show(null));
+    }
 }
 
 function stat(label, value, kind) {
@@ -149,7 +337,7 @@ function bulkBar() {
     if (!selected.size) return '';
     const n = selected.size;
     const word = n === 1 ? 'faktura' : n < 5 ? 'faktury' : 'faktur';
-    return '<div class="card bulk-bar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5">' +
+    return '<div class="bulk-bar">' +
         '<strong>Vybráno: ' + n + ' ' + word + '</strong>' +
         '<span style="flex:1"></span>' +
         '<button class="btn" data-bulk="clear">Zrušit výběr</button>' +
@@ -157,38 +345,33 @@ function bulkBar() {
         '<button class="btn danger" data-bulk="delete">' + icon('trash') + ' Smazat vybrané</button></div>';
 }
 
+function initials(name) {
+    const words = sv(name).replace(/[,.]/g, ' ').split(/\s+/).filter((w) => w && !/^(s\.?r\.?o|a\.?s|spol|ing|mgr|bc|z\.?s)$/i.test(w));
+    return (words.slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase();
+}
+
 function invoiceTable(list) {
     const allOn = list.length > 0 && list.every((i) => selected.has(i.id));
-    return '<div class="table-wrap card"><table><thead><tr>' +
-        '<th style="width:28px"><input type="checkbox" data-select-all="' + esc(list.map((i) => i.id).join(',')) + '"' +
-        (allOn ? ' checked' : '') + ' title="Vybrat všechny v tomto roce" aria-label="Vybrat všechny"></th>' +
-        '<th>Číslo</th><th>Odběratel</th><th>Vystaveno</th><th>Splatnost</th>' +
-        '<th class="num">Částka</th><th class="num">Uhrazeno</th><th>Stav</th><th></th>' +
-        '</tr></thead><tbody>' +
+    return '<div class="inv-rows">' +
+        '<div class="inv-rows-head"><label class="inline"><input type="checkbox" data-select-all="' + esc(list.map((i) => i.id).join(',')) + '"' +
+        (allOn ? ' checked' : '') + ' title="Vybrat všechny v tomto roce" aria-label="Vybrat všechny"> <span class="muted small">Vybrat vše</span></label></div>' +
         list.map((invoice) => {
             const t = invoiceTotals(invoice);
             const paid = store.paidAmount(invoice.id);
             const status = store.invoiceStatus(invoice);
             const customer = sv(invoice.customerSnapshot && invoice.customerSnapshot.name);
-            return '<tr' + (selected.has(invoice.id) ? ' class="selected"' : '') + '>' +
-                '<td><input type="checkbox" data-select="' + esc(invoice.id) + '"' + (selected.has(invoice.id) ? ' checked' : '') +
-                ' aria-label="Vybrat fakturu ' + esc(invoice.number || '') + '"></td>' +
-                '<td><button class="link-btn" data-action="open-invoice" data-id="' + esc(invoice.id) + '">' + esc(invoice.number || '(koncept)') + '</button></td>' +
-                '<td>' + esc(customer) + '</td>' +
-                '<td>' + esc(fmtDate(invoice.issueDate)) + '</td>' +
-                '<td' + (status === 'overdue' ? ' class="overdue-text"' : '') + '>' + esc(fmtDate(invoice.dueDate)) + '</td>' +
-                '<td class="num">' + fmtCZK(t.payable) + ' Kč</td>' +
-                '<td class="num">' + fmtCZK(paid) + ' Kč</td>' +
-                '<td><span class="badge ' + status + '">' + STATUS_LABEL[status] + '</span></td>' +
-                '<td class="row-actions">' +
-                '<button class="btn small ghost" data-action="print-invoice" data-id="' + esc(invoice.id) + '" title="Tisk">' + icon('printer') + '</button>' +
-                (status === 'paid'
-                    ? '<button class="btn small ghost" data-action="unmark-paid" data-id="' + esc(invoice.id) + '" title="Zrušit ruční úhradu">' + icon('arrow-counterclockwise') + '</button>'
-                    : '<button class="btn small ghost" data-action="mark-paid" data-id="' + esc(invoice.id) + '" title="Označit jako zaplaceno">' + icon('check-lg') + '</button>') +
-                '<button class="btn small ghost" data-action="duplicate-invoice" data-id="' + esc(invoice.id) + '" title="Duplikovat">' + icon('copy') + '</button>' +
-                '<button class="btn small danger" data-action="delete-invoice" data-id="' + esc(invoice.id) + '" title="Smazat">' + icon('x-lg') + '</button>' +
-                '</td></tr>';
-        }).join('') + '</tbody></table></div>';
+            const id = esc(invoice.id);
+            return '<div class="inv-row' + (selected.has(invoice.id) ? ' selected' : '') + (invoice.id === previewId ? ' current' : '') + '" data-row="' + id + '">' +
+                '<input type="checkbox" data-select="' + id + '"' + (selected.has(invoice.id) ? ' checked' : '') +
+                ' aria-label="Vybrat fakturu ' + esc(invoice.number || '') + '">' +
+                '<button class="inv-pick" data-preview="' + id + '" aria-label="Zobrazit fakturu ' + esc(invoice.number || '') + '">' +
+                '<span class="avatar" aria-hidden="true">' + esc(initials(customer)) + '</span>' +
+                '<span class="inv-main"><span class="inv-line"><strong class="inv-title">' + esc(customer || '—') + '</strong>' +
+                '<strong class="inv-amt">' + fmtCZK(t.payable) + ' Kč</strong></span>' +
+                '<span class="inv-line inv-meta"><span><span class="inv-num">' + esc(invoice.number || '(koncept)') + '</span> · ' + esc(fmtDate(invoice.issueDate)) + '</span>' +
+                '<span class="st-' + status + '">' + (status === 'partial' ? 'Uhrazeno ' + fmtCZK(paid) + ' Kč' : STATUS_LABEL[status]) + '</span></span></span>' +
+                '</button></div>';
+        }).join('') + '</div>';
 }
 
 /* --------------------------- obsluha ------------------------------------ */
@@ -215,6 +398,27 @@ export function bindOverview(host) {
     });
 
     host.addEventListener('click', async (e) => {
+        const pick = e.target.closest('[data-preview]');
+        if (pick) {
+            previewId = pick.dataset.preview;
+            const invoices = store.companyInvoices().filter((i) => i.id === previewId);
+            renderPreview(host, invoices);
+            const pane = host.querySelector('#ov-preview');
+            if (pane && window.matchMedia('(max-width: 1000px)').matches) pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+        const slice = e.target.closest('[data-slice]');
+        if (slice && host.querySelector('#overview-stats')) {
+            const groups = customerGroups(store.companyInvoices().filter((i) => matches(i, store.state.filters, store.state.search)));
+            const g = groups[slice.dataset.slice];
+            custFilter = g && custFilter !== g.key ? g.key : null;
+            renderOverviewList(host);
+            return;
+        }
+        if (e.target.closest('[data-cust-clear]') || e.target.closest('[data-clear-cust]')) {
+            custFilter = null;
+            if (e.target.closest('[data-cust-clear]')) { renderOverviewList(host); return; }
+        }
         const btn = e.target.closest('[data-bulk]');
         if (!btn) return;
         if (btn.dataset.bulk === 'clear') { selected.clear(); renderOverviewList(host); return; }

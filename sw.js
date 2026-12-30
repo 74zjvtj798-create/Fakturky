@@ -1,12 +1,12 @@
 /* ---------------------------------------------------------------------------
- * FaktFree – service worker (offline režim, app shell + statické soubory).
+ * Fakturky – service worker (offline režim, app shell + statické soubory).
  * Data jsou v IndexedDB, takže aplikace funguje i bez sítě.
  * ------------------------------------------------------------------------- */
 
 // Technická verze cache – zvýšit při KAŽDÉ změně JS/CSS (i ikon, ty se předkešují).
 // Držíme ji oddělenou od verze aplikace (ta je v `js/appinfo.js`, např. 0.3).
 // U vydání se obě čísla sejdou (aplikace 0.3 = cache 0.3.1).
-const CACHE_VERSION = '0.4.10';
+const CACHE_VERSION = '0.5.0';
 
 // Cache je vázaná na cestu, ze které aplikace běží. Kdyby na stejném serveru
 // (stejný původ) běžely dvě kopie aplikace, např. /fa/ a /faktfree/,
@@ -71,6 +71,8 @@ const ASSETS = [
     'icons/icon-maskable-512.png',
     'icons/apple-touch-icon.png',
     'icons/favicon.svg',
+    'fonts/inter-latin-wght-normal.woff2',
+    'fonts/inter-latin-ext-wght-normal.woff2',
 ];
 
 self.addEventListener('install', (event) => {

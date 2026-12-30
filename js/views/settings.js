@@ -10,7 +10,7 @@ import { buildDemoAbo } from '../demo-abo.js';
 import { downloadBackup, backupText, backupWarnDays, backupStale } from '../backup.js';
 import { allThemes, THEME_DEFAULTS, normalizeTheme, resolveTheme } from '../themes.js';
 import { icon } from '../icons.js';
-import { APP_NAME, APP_URL, APP_VERSION, APP_AUTHOR, APP_AUTHOR_URL, APP_LICENSE, APP_YEAR } from '../appinfo.js';
+import { APP_NAME, APP_BASED_ON, APP_URL, APP_VERSION, APP_AUTHOR, APP_AUTHOR_URL, APP_LICENSE, APP_YEAR } from '../appinfo.js';
 
 let versionRetryDone = false;
 
@@ -122,8 +122,8 @@ export function renderSettings(host) {
         '</div></div>' +
 
         '<div class="card"><h3>Aplikace</h3>' +
-        '<p class="muted small">' + esc(APP_NAME) + ' · <a href="' + esc(APP_URL) + '" target="_blank" rel="noopener">' +
-        esc(APP_URL.replace(/^https?:\/\//, '')) + '</a></p>' +
+        '<p class="muted small">' + esc(APP_NAME) + ' · vychází z projektu ' + esc(APP_BASED_ON) + ' (<a href="' + esc(APP_URL) + '" target="_blank" rel="noopener">' +
+        esc(APP_URL.replace(/^https?:\/\//, '')) + '</a>)</p>' +
         '<p class="muted small">Licence ' + esc(APP_LICENSE) + ' · © ' + esc(APP_YEAR) + ' ' +
         '<a href="' + esc(APP_AUTHOR_URL) + '" target="_blank" rel="noopener">' + esc(APP_AUTHOR) + '</a>' +
         ' · <button class="link-btn" data-action="show-license">Zobrazit licenci</button></p>' +

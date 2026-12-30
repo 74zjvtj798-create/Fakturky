@@ -130,8 +130,7 @@ export function invoiceHtml(invoice, company, paid) {
         '<div class="sign">Razítko a podpis</div>' +
         '<div class="footer-note">' + esc(co.invoiceFooter || '') + '</div>' +
         '</div>' +
-        '<div class="inv-credit">Vytvořeno v systému ' +
-        '<a href="' + esc(APP_URL) + '">' + esc(APP_NAME) + '</a> (' + esc(APP_URL) + ')</div>' +
+        '<div class="inv-credit">' + esc(APP_CREDIT) + '</div>' +
         '</div>';
 }
 
