@@ -1,6 +1,6 @@
 # Licence třetích stran
 
-Aplikace FaktFree je vlastní kód (licence [MIT](LICENSE)), ale používá tyto cizí komponenty,
+Aplikace Fakturky je vlastní kód (licence [MIT](LICENSE)), ale používá tyto cizí komponenty,
 standardy a služby. Tady je jejich přehled, aby bylo jasné, co od koho je.
 
 ---
@@ -55,5 +55,4 @@ Tyto položky se v projektu používají jako **formáty, standardy nebo vzdále
 
 ## Vlastní kód
 
-Vše ostatní (aplikace FaktFree i původní PHP verze) je dílo **Petra Palackého** (palacky.net)
-a je pod licencí **MIT** – viz [LICENSE](LICENSE).
+Vše ostatní je vlastní kód aplikace Fakturky – viz [LICENSE](LICENSE).

@@ -11,7 +11,7 @@ import { downloadBackup, backupText, backupWarnDays, backupStale } from '../back
 import { allThemes, THEME_DEFAULTS, normalizeTheme, resolveTheme } from '../themes.js';
 import { icon } from '../icons.js';
 import { INVOICE_FIELDS } from '../print.js';
-import { APP_NAME, APP_VERSION, APP_AUTHOR, APP_LICENSE, APP_YEAR } from '../appinfo.js';
+import { APP_NAME, APP_VERSION } from '../appinfo.js';
 
 let versionRetryDone = false;
 
@@ -126,7 +126,6 @@ export function renderSettings(host) {
 
         '<div class="card"><h3>Aplikace</h3>' +
         '<p class="muted small">' + esc(APP_NAME) + ' · hlavní ajťák a správce: <strong>' + esc(sv((store.activeCompany() || {}).name) || 'vy') + '</strong> 😃</p>' +
-        '<p class="muted small">Licence ' + esc(APP_LICENSE) + ' · <button class="link-btn" data-action="show-license">Zobrazit licenci</button></p>' +
         '<p class="muted small" data-appinfo>…</p>' +
         '<div class="dialog-toolbar">' +
         '<button class="btn" data-action="check-update">' + icon('arrow-clockwise') + ' Zkontrolovat aktualizace</button>' +
@@ -377,24 +376,6 @@ export function bindSettings(host) {
         if (!el) return;
         const action = el.dataset.action;
         const company = store.activeCompany();
-
-        if (action === 'show-license') {
-            // text licence vozíme s aplikací (LICENSE), takže funguje i offline
-            let text = '';
-            try {
-                const res = await fetch('LICENSE', { cache: 'no-cache' });
-                if (res.ok) text = await res.text();
-            } catch (err) { /* offline nebo soubor chybí – ukážeme aspoň základ */ }
-            await openModal({
-                title: 'Licence',
-                bodyHtml: text
-                    ? '<pre class="license-text">' + esc(text) + '</pre>'
-                    : '<p class="muted">Soubor s licencí se nepodařilo načíst. ' + esc(APP_NAME) +
-                      ' je pod licencí ' + esc(APP_LICENSE) + ' (© ' + esc(APP_YEAR) + ' ' + esc(APP_AUTHOR) + ').</p>',
-                buttons: [{ label: 'Zavřít', variant: 'primary' }],
-            });
-            return;
-        }
 
         if (action === 'switch-company') {
             // v nastavení zůstáváme na stejné záložce, jen se přepne editovaná firma

@@ -16,4 +16,3 @@ a **žlutou mincí s fajfkou** – faktura je zaplacená.
 | žlutá | `#ffc93c` | mince |
 | inkoust | `#0e1220` | fajfka, text logotypu |
 
-Aplikace vychází z projektu FaktFree (licence MIT, viz `LICENSE`).

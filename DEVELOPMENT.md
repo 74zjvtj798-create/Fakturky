@@ -1,4 +1,4 @@
-# FaktFree – technické detaily
+# Fakturky – technické detaily
 
 Fakturační aplikace pro OSVČ, která běží **celá v prohlížeči**. Žádný server, žádná databáze –
 data zůstávají u uživatele v prohlížeči (IndexedDB) a dají se zálohovat do souboru.
@@ -19,7 +19,7 @@ Stačí složku naservírovat jako statický web (musí být přes **HTTPS** neb
 jinak nepůjde service worker). Oficiální instance běží na:
 
 ```
-https://palacky.net/faktfree/
+https://74zjvtj798-create.github.io/Fakturky/
 ```
 
 Lokálně pro vývoj:

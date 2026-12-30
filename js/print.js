@@ -28,7 +28,7 @@ function rowsTable(cls, rows) {
         .map(([, label, v, html]) => '<tr><th>' + esc(label) + '</th><td>' + (html || esc(v)) + '</td></tr>').join('');
     return out ? '<table class="' + cls + '">' + out + '</table>' : '';
 }
-import { APP_NAME, APP_URL, APP_CREDIT } from './appinfo.js';
+import { APP_NAME, APP_CREDIT } from './appinfo.js';
 
 const qty = (v, unit) => {
     const value = sv(v).trim();

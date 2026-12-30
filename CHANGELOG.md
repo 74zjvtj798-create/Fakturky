@@ -114,4 +114,3 @@ poslat ho, spárovat s platbou z banky a mít z toho přehled.
   KDE Breeze / Breeze Dark, GNOME Adwaita / Adwaita Dark), vlastní témata přes JSON
 - jednobarevná značka (účtenka s fajfkou) a symbolické ikony
 
-**Licence**: MIT, © 2026 Petr Palacký (palacky.net)
