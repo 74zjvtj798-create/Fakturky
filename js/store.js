@@ -1326,10 +1326,11 @@ export function levyFor(item) {
     if (/VZP|VOZP|CPZP|OZP|ZPMV|RBP|ZPS|ZDRAV|POJISTOVN|\bZP\b/.test(t)) return 'health';
     if (/PAUSALNI DAN/.test(t)) return 'paus';
     if (/\bFU\b|FINANC|DAN Z PRIJ|\bDAN\b/.test(t)) return 'tax';
-    // bez textu: přesně minimální záloha (2024–2026)
+    // bez textu: přesně minimální záloha (2024–2027; 2026 do června 5 720, pak 5 005)
     const a = Math.round(Math.abs(num(item.amount)));
-    if ([3852, 4759, 5005].includes(a)) return 'social';
-    if ([2968, 3143, 3306].includes(a)) return 'health';
+    if ([3852, 4759, 5720, 5005, 5280, 5281].includes(a)) return 'social';
+    if ([2968, 3143, 3306, 3488].includes(a)) return 'health';
+    if ([8716, 9984, 9162, 9661, 9662].includes(a)) return 'paus';
     return '';
 }
 
@@ -1383,13 +1384,29 @@ export function levyPaid(year, levy, companyId = state.activeCompanyId) {
 /** Platby pojištění po měsících (1–12), za které záloha je: zdravotní zaplacená do 8. dne patří k předchozímu měsíci. */
 export function levyMonths(year, levy, companyId = state.activeCompanyId) {
     const months = Array.from({ length: 12 }, () => ({ sum: 0, count: 0 }));
-    for (const p of levyPaid(year, levy, companyId).list) {
+    // Platba na začátku měsíce (zdravotní do 8., sociální 1.–7. při trvalém příkazu
+    // koncem měsíce) patří k předchozímu měsíci – ale jen když ten předchozí měsíc
+    // jinak žádnou platbu nemá (jinak jde nejspíš o doplatek nebo jinou platbu).
+    const list = levyPaid(+year - 1, levy, companyId).list.concat(levyPaid(year, levy, companyId).list, levyPaid(+year + 1, levy, companyId).list);
+    const seen = new Set();
+    const items = [];
+    for (const p of list) {
+        if (seen.has(p.id)) continue;
+        seen.add(p.id);
         const d = sv(p.valueDate).slice(0, 10);
-        let y = +d.slice(0, 4), m = +d.slice(5, 7);
-        const day = +d.slice(8, 10);
-        if ((levy === 'health' && day <= 8) || (levy === 'social' && day <= 7 && advanceDay() >= 20)) { m -= 1; if (m === 0) { m = 12; y -= 1; } }
+        items.push({ p, y: +d.slice(0, 4), m: +d.slice(5, 7), day: +d.slice(8, 10) });
+    }
+    const early = (x) => (levy === 'health' && x.day <= 8) || (levy === 'social' && x.day <= 7 && advanceDay() >= 20);
+    const own = new Set(items.filter((x) => !early(x)).map((x) => x.y * 12 + x.m));
+    for (const x of items) {
+        let y = x.y, m = x.m;
+        if (early(x)) {
+            let py = y, pm = m - 1;
+            if (pm === 0) { pm = 12; py -= 1; }
+            if (!own.has(py * 12 + pm)) { y = py; m = pm; own.add(py * 12 + pm); }
+        }
         if (y !== +year) continue;
-        months[m - 1].sum += num(p.amount);
+        months[m - 1].sum += num(x.p.amount);
         months[m - 1].count++;
     }
     return months;

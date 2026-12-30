@@ -14,28 +14,47 @@ import { printHtml } from '../print.js';
 
 /** Výchozí parametry; průměrná mzda pro rok 2026 (ověřte pro další roky). */
 const DEFAULTS = { pct: 60, avgWage: 48967, sleva: 30840 };
+/* Průměrná mzda podle nařízení vlády pro daný rok (2027: NV 177/2026 Sb.). */
+const WAGE = { 2023: 40324, 2024: 43967, 2025: 46557, 2026: 48967, 2027: 51663 };
+/* Minimální vyměřovací základ sociálního pojištění (hlavní činnost) v % průměrné mzdy.
+ * 2026: zákon 90/2026 Sb. vrátil 40 % zpět na 35 % zpětně od 1. 1. 2026. */
+const SOC_PCT = { 2023: 0.25, 2024: 0.30, 2025: 0.35, 2026: 0.35, 2027: 0.35 };
+const lastKey = (o) => Math.max(...Object.keys(o).map(Number));
+const wageFor = (y) => WAGE[y] ?? WAGE[lastKey(WAGE)];
+const socPctFor = (y) => SOC_PCT[y] ?? 0.35;
 const CAP = { 80: 1600000, 60: 1200000, 40: 800000, 30: 600000 };
 
 let selectedYear = null;
 
-const params = () => ({ ...DEFAULTS, ...(store.state.settings.taxParams || {}) });
+/** Parametry pro daný rok: průměrná mzda se bere z tabulky, ručně jen když ji uživatel pro rok přepsal. */
+const params = (year = selectedYear || todayStr().slice(0, 4)) => {
+    const st = store.state.settings.taxParams || {};
+    const byYear = st.avgWageByYear || {};
+    return {
+        pct: st.pct ?? DEFAULTS.pct,
+        sleva: st.sleva ?? DEFAULTS.sleva,
+        avgWage: num(byYear[year]) || wageFor(+year),
+        socPct: socPctFor(+year),
+        year: String(year),
+    };
+};
 
 /** Výpočet daně a pojistného (hlavní činnost po celý rok). */
-export function taxCalc(income, pct, avg, sleva) {
+export function taxCalc(income, pct, avg, sleva, socPct = 0.35) {
     const V = Math.min(income * pct / 100, CAP[pct] ?? Infinity);
     const Z = Math.max(0, income - V);
     const zb = Math.floor(Z / 100) * 100;            // základ zaokrouhlený na stovky dolů
     const lim = 36 * avg;                            // hranice pro sazbu 23 %
     const dan = Math.max(0, Math.ceil(Math.min(zb, lim) * 0.15 + Math.max(0, zb - lim) * 0.23) - sleva);
-    const sMinM = Math.ceil(avg * 0.35), hMinM = Math.ceil(avg * 0.5);
+    const sMinM = Math.ceil(avg * socPct), hMinM = Math.ceil(avg * 0.5);
     const sVZ = Math.max(Math.ceil(Z * 0.55), sMinM * 12);
     const hVZ = Math.max(Math.ceil(Z * 0.5), hMinM * 12);
     const soc = Math.ceil(sVZ * 0.292), hel = Math.ceil(hVZ * 0.135);
     return {
         income, V, Z, dan, soc, hel, sum: dan + soc + hel,
         sMin: sVZ === sMinM * 12, hMin: hVZ === hMinM * 12,
-        zs: Math.ceil(Math.max(sVZ / 12, sMinM) * 0.292),
-        zh: Math.ceil(Math.max(hVZ / 12, hMinM) * 0.135),
+        zs: Math.ceil(Math.max(Math.ceil(sVZ / 12), sMinM) * 0.292),
+        zh: Math.ceil(Math.max(Math.ceil(hVZ / 12), hMinM) * 0.135),
     };
 }
 
@@ -68,8 +87,8 @@ export function renderTaxes(host) {
     const year = years.includes(selectedYear) ? selectedYear : years[0];
     const rows = all.filter((r) => r.date.startsWith(year));
     const income = rows.reduce((s, r) => s + r.amount, 0);
-    const p = params();
-    const r = taxCalc(income, p.pct, p.avgWage, p.sleva);
+    const p = params(year);
+    const r = taxCalc(income, p.pct, p.avgWage, p.sleva, p.socPct);
     const line = (k, v, note) => '<tr><td>' + k + '</td><td style="text-align:right;white-space:nowrap">' + esc(kc(v)) + '</td><td class="muted small">' + (note || '') + '</td></tr>';
 
     host.innerHTML =
@@ -114,9 +133,9 @@ export function renderTaxes(host) {
         '<div class="filters" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">' +
         '<label class="field"><span>Výdajový paušál</span><select data-tax-param="pct">' +
         [80, 60, 40, 30].map((x) => '<option value="' + x + '"' + (x === +p.pct ? ' selected' : '') + '>' + x + ' %</option>').join('') + '</select></label>' +
-        '<label class="field"><span>Průměrná mzda (Kč)</span><input data-tax-param="avgWage" inputmode="numeric" value="' + esc(p.avgWage) + '"></label>' +
+        '<label class="field"><span>Průměrná mzda (Kč)</span><input data-tax-param="avgWage" data-year="' + esc(year) + '" inputmode="numeric" value="' + esc(p.avgWage) + '"></label>' +
         '<label class="field"><span>Sleva na poplatníka (Kč)</span><input data-tax-param="sleva" inputmode="numeric" value="' + esc(p.sleva) + '"></label>' +
-        '</div><p class="muted small">Průměrná mzda určuje minimální pojistné. Pro rok 2026 je 48 967 Kč, pro další roky ji ověřte na webu ČSSZ.</p></div>' +
+        '</div><p class="muted small">Průměrná mzda určuje minimální pojistné. Pro každý rok se doplní sama podle nařízení vlády (2026: 48 967 Kč, 2027: 51 663 Kč).</p></div>' +
 
         '<div class="card"><div class="view-head" style="margin:0 0 8px"><h3 style="margin:0">Evidence příjmů ' + esc(year) + '</h3>' +
         '<div class="view-head-actions"><button class="btn" data-tax-csv' + (rows.length ? '' : ' disabled') + '>Stáhnout CSV</button></div></div>' +
@@ -149,10 +168,13 @@ function band1Amount(avg) {
 function pausalniCard(r, p) {
     const band = pausalBand(r.income, +p.pct);
     const st = store.state.settings;
-    const amounts = { 1: band1Amount(p.avgWage), 2: 16745, 3: 27139, ...(st.pausalAmounts || {}) };
     const regime = st.taxRegime || 'pausal';
     const nextY = new Date().getFullYear() + 1;
     const switchY = regime.startsWith('pausalni-dan-') ? regime.slice(-4) : String(nextY);
+    // částky pásem pro rok přechodu; ruční přepis se ukládá zvlášť pro každý rok
+    const own = st.pausalAmounts || {};
+    const amounts = { 1: band1Amount(wageFor(+switchY)), 2: 16745, 3: 27139 };
+    for (const b of [1, 2, 3]) if (num(own[switchY + '-' + b])) amounts[b] = num(own[switchY + '-' + b]);
     const monthly = band ? num(amounts[band]) : 0;
     const yearly = monthly * 12;
     const diff = r.sum - yearly;
@@ -161,14 +183,14 @@ function pausalniCard(r, p) {
             ? '<p>Podle příjmů <strong>' + esc(kc(r.income)) + '</strong> a paušálu ' + esc(p.pct) + ' % byste spadal do <strong>' + band + '. pásma</strong>.</p>' +
               '<div class="table-wrap"><table><tbody>' +
               '<tr><td>Současný režim (daň + sociální + zdravotní za rok)</td><td style="text-align:right;white-space:nowrap">' + esc(kc(r.sum)) + '</td></tr>' +
-              '<tr><td>Paušální daň ' + band + '. pásmo: <input data-pausal-amount="' + band + '" inputmode="numeric" style="max-width:110px;text-align:right" value="' + esc(monthly) + '"> Kč × 12</td>' +
+              '<tr><td>Paušální daň ' + esc(switchY) + ', ' + band + '. pásmo: <input data-pausal-amount="' + esc(switchY) + '-' + band + '" inputmode="numeric" style="max-width:110px;text-align:right" value="' + esc(monthly) + '"> Kč × 12</td>' +
               '<td style="text-align:right;white-space:nowrap">' + esc(kc(yearly)) + '</td></tr>' +
               '<tr><td><strong>' + (diff > 0 ? 'Paušální daň by vyšla levněji o' : 'Současný režim vychází levněji o') + '</strong></td>' +
               '<td style="text-align:right;white-space:nowrap"><strong style="color:' + (diff > 0 ? 'var(--success)' : 'var(--text)') + '">' + esc(kc(Math.abs(diff))) + '</strong></td></tr>' +
               '</tbody></table></div>' +
               '<p class="muted small">Výhoda paušální daně: žádné přiznání ani přehledy, jedna platba do 20. dne v měsíci. Nevýhoda: nižší budoucí důchod a nemáte nárok na slevy (např. na děti). ' +
               'Přihláška se podává finančnímu úřadu <strong>do 10. ledna</strong> (posouvá se na nejbližší pracovní den). Měsíční částku pásma ' +
-              (band === 1 ? 'jsem dopočítal z průměrné mzdy (orientačně)' : 'jsem předvyplnil podle roku 2025') + ' – <strong>ověřte ji na financnisprava.cz</strong> a případně přepište.</p>'
+              (band === 1 ? 'jsem dopočítal z průměrné mzdy pro rok ' + esc(switchY) + ' (100 Kč daň + minimální zdravotní + sociální z minima navýšeného o 15 %)' : 'jsem předvyplnil podle zákona (2. a 3. pásmo se pro rok 2027 nemění)') + ' – <strong>ověřte ji na financnisprava.cz</strong> a případně přepište.</p>'
             : '<p>S příjmy nad 2 mil. Kč se paušální daň použít nedá.</p>') +
         '<label class="field" style="max-width:440px;margin-top:8px"><span>Jak teď platíte (podle toho se počítají termíny)</span><select data-tax-regime>' +
         '<option value="pausal"' + (regime === 'pausal' ? ' selected' : '') + '>Výdajový paušál – přiznání, přehledy, zálohy</option>' +
@@ -221,7 +243,8 @@ function advancesCard(year) {
         const x = a[k][i];
         return '<td style="text-align:right"><input data-adv="' + k + '" data-adv-month="' + (i + 1) + '" inputmode="decimal" style="max-width:120px;text-align:right' +
             (x.manual === null && x.bankCount ? ';color:var(--success)' : '') + '" value="' + (x.value ? esc(String(x.value)) : '') + '" placeholder="—"' +
-            ' title="' + (x.manual !== null ? 'Zadáno ručně' + (x.bankCount ? ' (ve výpisu ' + kc(x.bank) + ')' : '') + ' – smažte pro hodnotu z výpisu' : x.bankCount ? 'Z výpisu z banky' : 'Doplňte zaplacenou částku') + '"></td>';
+            ' title="' + (x.manual !== null ? 'Zadáno ručně' + (x.bankCount ? ' (ve výpisu ' + kc(x.bank) + ')' : '') + ' – smažte pro hodnotu z výpisu' : x.bankCount ? 'Z výpisu z banky' : 'Doplňte zaplacenou částku') + '">' +
+            (x.manual === null && x.bankCount > 1 ? '<div class="small" style="color:var(--warn)">' + x.bankCount + ' platby – není mezi nimi doplatek za minulý rok?</div>' : '') + '</td>';
     };
     return '<div class="card"><h3 style="margin-top:0">Zaplacené zálohy ' + esc(year) + ' – OSSZ a zdravotní pojišťovna</h3>' +
         '<label class="field" style="max-width:360px;margin-bottom:8px"><span>Kdy zálohy platíte (podle toho se počítají připomínky v kalendáři)</span><select data-adv-day>' +
@@ -232,7 +255,7 @@ function advancesCard(year) {
             ? '<p class="small" style="background:var(--warn-weak);color:var(--warn);padding:8px 10px;border-radius:10px">Ve výpisech jsem zatím žádné platby na OSSZ ani zdravotní pojišťovnu nenašel. ' +
               'Naimportujte výpisy (i znovu – nic se nezdvojí) a v <button class="link-btn" data-action="go" data-view="bank">Bance</button> u „Odchozí platby: pojištění a daně“ označte, které platby to jsou. Nebo částky napište sem ručně.</p>'
             : '') +
-        '<p class="muted small">Zelené částky se načetly z výpisů z banky, ostatní doplňte ručně. Zdravotní záloha zaplacená do 8. dne a sociální zaplacená 1.–7. dne (trvalý příkaz posunutý kvůli víkendu) se počítají k předchozímu měsíci. Součty se propíšou do doplatků níže.</p>' +
+        '<p class="muted small">Zelené částky se načetly z výpisů z banky, ostatní doplňte ručně. Zdravotní záloha zaplacená do 8. dne a sociální zaplacená 1.–7. dne (trvalý příkaz posunutý kvůli víkendu) se počítají k předchozímu měsíci. Když jsou v měsíci 2 platby, zkontrolujte, jestli jedna z nich není doplatek za minulý rok – ten do záloh nepatří, částku pak přepište. Součty se propíšou do doplatků níže.</p>' +
         '<div class="table-wrap"><table class="adv-table"><thead><tr><th>Měsíc</th><th style="text-align:right">Sociální (OSSZ)</th><th style="text-align:right">Zdravotní (VZP)</th></tr></thead><tbody>' +
         MONTH_NAMES.map((n, i) => '<tr><td>' + n + '</td>' + cell('soc', i) + cell('hel', i) + '</tr>').join('') +
         '<tr><td><strong>Celkem</strong></td><td style="text-align:right"><strong>' + esc(kc(a.soc.total)) + '</strong></td><td style="text-align:right"><strong>' + esc(kc(a.hel.total)) + '</strong></td></tr>' +
@@ -242,8 +265,8 @@ function advancesCard(year) {
 /** Zaplacené zálohy za rok: ručně → z výpisů / tabulky záloh → 12 × minimum. */
 function paidAdvances(year) {
     const paid = paidFor(year);
-    const p = params();
-    const sMinZ = Math.ceil(Math.ceil(p.avgWage * 0.35) * 0.292);
+    const p = params(year);
+    const sMinZ = Math.ceil(Math.ceil(p.avgWage * p.socPct) * 0.292);
     const hMinZ = Math.ceil(Math.ceil(p.avgWage * 0.5) * 0.135);
     const adv = advanceMonths(year);
     const bankDan = store.levyPaid(year, 'tax');
@@ -259,13 +282,13 @@ function paidAdvances(year) {
 function filingHtml(year) {
     const rows = receipts().filter((r) => r.date.startsWith(year));
     const income = rows.reduce((s, r) => s + r.amount, 0);
-    const p = params();
-    const r = taxCalc(income, p.pct, p.avgWage, p.sleva);
+    const p = params(year);
+    const r = taxCalc(income, p.pct, p.avgWage, p.sleva, p.socPct);
     const pa = paidAdvances(year);
     const co = store.activeCompany() || {};
     const zb = Math.floor(r.Z / 100) * 100;
     const danPred = r.dan + Math.min(p.sleva, Math.ceil(zb * 0.15));
-    const sMinM = Math.ceil(p.avgWage * 0.35), hMinM = Math.ceil(p.avgWage * 0.5);
+    const sMinM = Math.ceil(p.avgWage * p.socPct), hMinM = Math.ceil(p.avgWage * 0.5);
     const sVZ = Math.max(Math.ceil(r.Z * 0.55), sMinM * 12), hVZ = Math.max(Math.ceil(r.Z * 0.5), hMinM * 12);
     const switching = /^pausalni-dan-/.test(store.state.settings.taxRegime || '') && +String(store.state.settings.taxRegime).slice(-4) === +year + 1;
     const tr = (k, v, note, strong) => '<tr><td>' + k + (note ? '<div class="fl-note">' + note + '</div>' : '') + '</td><td class="fl-num">' +
@@ -335,9 +358,9 @@ function filingDialog(year) {
 
 function settleCard(year, r) {
     const paid = paidFor(year);
-    const p = params();
+    const p = params(year);
     // Výchozí odhad = minimální zálohy za 12 měsíců (pokud uživatel nezadal nic)
-    const sMinZ = Math.ceil(Math.ceil(p.avgWage * 0.35) * 0.292);
+    const sMinZ = Math.ceil(Math.ceil(p.avgWage * p.socPct) * 0.292);
     const hMinZ = Math.ceil(Math.ceil(p.avgWage * 0.5) * 0.135);
     // Pořadí: ručně zadaná částka → odchozí platby z výpisů → 12 × minimální záloha.
     const adv = advanceMonths(year);
@@ -417,7 +440,12 @@ export function bindTaxes(host) {
             return;
         }
         if (t.matches('[data-tax-param]')) {
-            const next = { ...params(), [t.dataset.taxParam]: num(t.value) || DEFAULTS[t.dataset.taxParam] };
+            const cur = store.state.settings.taxParams || {};
+            const k = t.dataset.taxParam, v = num(String(t.value).replace(/\s/g, ''));
+            const next = k === 'avgWage'
+                ? { ...cur, avgWageByYear: { ...(cur.avgWageByYear || {}), [t.dataset.year]: v && v !== wageFor(+t.dataset.year) ? v : undefined } }
+                : { ...cur, [k]: v || DEFAULTS[k] };
+            delete next.avgWage;
             await store.setSetting('taxParams', next);
             renderTaxes(host);
         }
