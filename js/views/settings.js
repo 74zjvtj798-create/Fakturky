@@ -25,6 +25,7 @@ export function renderSettings(host) {
     const isDemo = !!store.state.settings.demo;
     host.innerHTML =
         '<div class="view-head"><h2>Nastavení</h2></div>' +
+        cleanupCardHtml() +
 
         '<div class="tabs">' +
         store.state.companies.map((c) =>
@@ -289,6 +290,22 @@ function updateInstall(host) {
 
 /* --------------------------- obsluha ------------------------------------ */
 
+function cleanupCardHtml() {
+    const st = store.state.settings;
+    if (!st.demo && store.state.companies.length < 2) return '';
+    const keep = store.suggestedKeepCompany();
+    return '<div class="card cleanup-card"><h3>Uklidit ukázková data</h3>' +
+        '<p class="muted small">Ponechá jen vybranou firmu s jejími fakturami a platbami. Ostatní firmy a všechna ukázková data ' +
+        '(vzorové faktury, platby, odběratelé a položky) se smažou.</p>' +
+        '<div class="dialog-toolbar" style="align-items:end">' +
+        '<label class="field"><span>Ponechat firmu</span><select data-keep-company>' +
+        store.state.companies.map((c) => '<option value="' + esc(c.id) + '"' + (keep && c.id === keep.id ? ' selected' : '') + '>' +
+            esc(c.name || 'Bez názvu') + (c.ico ? ' (IČO ' + esc(c.ico) + ')' : '') + '</option>').join('') +
+        '</select></label>' +
+        '<button class="btn danger" data-action="cleanup-demo">' + icon('trash') + ' Uklidit</button>' +
+        '</div></div>';
+}
+
 function invoiceFieldsCard() {
     const st = store.state.settings;
     const hidden = st.invoiceHidden || [];
@@ -516,6 +533,23 @@ export function bindSettings(host) {
             a.click();
             URL.revokeObjectURL(a.href);
             toast('Ukázkový výpis stažen – vyzkoušejte Import v sekci Banka.', 'ok');
+            return;
+        }
+
+        if (action === 'cleanup-demo') {
+            const keepId = host.querySelector('[data-keep-company]').value;
+            const keep = store.state.companies.find((c) => c.id === keepId);
+            const plan = store.demoCleanupPlan(keepId);
+            const kept = store.state.invoices.filter((i) => i.companyId === keepId).length - plan.invoices.filter((i) => i.companyId === keepId).length;
+            if (!await confirmDialog({
+                title: 'Ponechat jen „' + (keep.name || 'Bez názvu') + '“?',
+                body: 'Smaže se: firem ' + plan.companies.length + ', faktur ' + plan.invoices.length + ', plateb ' + plan.payments.length +
+                    ', odběratelů ' + plan.customers.length + ', položek ' + plan.items.length + '. ' +
+                    'Zůstane ' + kept + ' vašich faktur a všechny vaše platby. Doporučujeme si předtím stáhnout zálohu. Smazání nejde vrátit.',
+                okLabel: 'Uklidit', danger: true,
+            })) return;
+            await store.cleanupDemo(keepId);
+            toast('Hotovo – zůstala jen firma ' + (keep.name || '') + '.', 'ok');
             return;
         }
 

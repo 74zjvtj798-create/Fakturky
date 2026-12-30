@@ -202,3 +202,7 @@ export function buildDemo() {
         settings: { activeCompanyId: companies[0].id, theme: 'auto', demo: true },
     };
 }
+
+/** Poznávací znamení ukázkových dat (pro jejich úklid): IČO odběratelů a názvy položek. */
+export const DEMO_ICOS = new Set(CUSTOMERS.map((c) => c.ico));
+export const DEMO_ITEMS = new Set(ITEMS.map(([name, unit, , price]) => name + '|' + unit + '|' + price));

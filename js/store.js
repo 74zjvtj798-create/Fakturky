@@ -3,7 +3,7 @@
  * Data držíme v paměti, ukládáme po jednotlivých záznamech.
  * ------------------------------------------------------------------------- */
 import * as db from './db.js';
-import { buildDemo } from './seed.js';
+import { buildDemo, DEMO_ICOS, DEMO_ITEMS } from './seed.js';
 import { uid, sv, num, debounce, clamp, digitsOnly } from './util.js';
 import {
     DEFAULT_UNITS, formatNumber, vsFromNumber, previewNumber, counterFor,
@@ -1187,4 +1187,52 @@ export async function importInvoices(drafts, options = {}) {
         emit('all');
     }
     return stats;
+}
+
+/* ------------------------- úklid ukázkových dat -------------------------- */
+
+const isDemoInvoice = (i) => DEMO_ICOS.has(sv(i.customerSnapshot && i.customerSnapshot.ico));
+const isDemoPayment = (p) => p.sourceFile === 'demo' || String(p.fingerprint || '').startsWith('demo|');
+
+/** Co se smaže, když se ponechá jen firma `keepId` (bez jejích ukázkových dokladů). */
+export function demoCleanupPlan(keepId) {
+    const companies = state.companies.filter((c) => c.id !== keepId);
+    const invoices = state.invoices.filter((i) => i.companyId !== keepId || isDemoInvoice(i));
+    const goneInv = new Set(invoices.map((i) => i.id));
+    const payments = state.payments.filter((p) => p.companyId !== keepId || isDemoPayment(p));
+    const keptCustomerIcos = new Set(state.invoices.filter((i) => !goneInv.has(i.id)).map((i) => sv(i.customerSnapshot && i.customerSnapshot.ico)));
+    const customers = state.customers.filter((c) => DEMO_ICOS.has(sv(c.ico)) && !keptCustomerIcos.has(sv(c.ico)));
+    const items = state.items.filter((i) => DEMO_ITEMS.has(i.name + '|' + i.unit + '|' + i.price));
+    return { companies, invoices, payments, customers, items };
+}
+
+/** Firma, kterou je nejrozumnější ponechat: ta s nejvíc vlastními (ne ukázkovými) fakturami. */
+export function suggestedKeepCompany() {
+    const own = (c) => state.invoices.filter((i) => i.companyId === c.id && !isDemoInvoice(i)).length;
+    const demoNames = new Set(['Jan Novák', 'Ukázková firma s.r.o.']);
+    return state.companies.slice().sort((a, b) => (own(b) - own(a)) || (demoNames.has(a.name) - demoNames.has(b.name)))[0];
+}
+
+/** Smaže ostatní firmy a všechna ukázková data; vlastní doklady firmy `keepId` zůstanou. */
+export async function cleanupDemo(keepId) {
+    const plan = demoCleanupPlan(keepId);
+    for (const inv of plan.invoices) await removeInvoice(inv.id);
+    const payIds = new Set(plan.payments.map((p) => p.id));
+    state.payments = state.payments.filter((p) => !payIds.has(p.id));
+    for (const id of payIds) await db.del('payments', id);
+    const cuIds = new Set(plan.customers.map((c) => c.id));
+    state.customers = state.customers.filter((c) => !cuIds.has(c.id));
+    for (const id of cuIds) await db.del('customers', id);
+    const itIds = new Set(plan.items.map((i) => i.id));
+    state.items = state.items.filter((i) => !itIds.has(i.id));
+    for (const id of itIds) await db.del('items', id);
+    for (const c of plan.companies) await db.del('companies', c.id);
+    const goneCo = new Set(plan.companies.map((c) => c.id));
+    state.companies = state.companies.filter((c) => !goneCo.has(c.id));
+    state.activeCompanyId = keepId;
+    state.settings.activeCompanyId = keepId;
+    state.settings.demo = false;
+    await db.setMeta('settings', state.settings);
+    emit();
+    return plan;
 }
