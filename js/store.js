@@ -697,6 +697,7 @@ export function paymentState(payment) {
     if (payment.kind === 'refund') return 'refund';
     if (payment.kind === 'interest') return 'interest';
     if (payment.kind === 'manual') return 'matched';
+    if (payment.kind === 'outgoing') return 'outgoing';
     if (freeAmount(payment) <= 0.005) return 'matched';
     return allocatedTotal(payment) > 0 ? 'partial' : 'unmatched';
 }
@@ -837,9 +838,25 @@ export async function importAbo(text, fileName) {
     const created = [];
 
     for (const item of items) {
-        if (!item.credit) { stats.outgoing++; continue; }
         const fingerprint = fingerprintOf(item, statementAccount);
         if (known.has(fingerprint)) { stats.duplicates++; continue; }
+        if (!item.credit && item.storno) { stats.duplicates++; continue; }
+        if (!item.credit) {
+            // Odchozí platba: ukládáme kvůli zaplaceným zálohám (sociální, zdravotní, daň).
+            const out = {
+                id: uid('pay'), companyId: company.id, account: statementAccount, docNumber: item.docNumber,
+                valueDate: item.valueDate, amount: Math.abs(item.amount), vs: item.vs, ks: item.ks, ss: item.ss,
+                contraAccount: item.contraAccount, contraBank: item.contraBank, message: item.message,
+                kind: 'outgoing', levy: levyFor(item), allocations: [], fingerprint,
+                statementNo: header.statementNo, importedAt: now, sourceFile: fileName || '',
+            };
+            await db.put('payments', out);
+            state.payments.push(out);
+            known.add(fingerprint);
+            stats.outgoing++;
+            if (out.levy) stats.levies = (stats.levies || 0) + 1;
+            continue;
+        }
         const kind = classify(item, ownAccounts) === 'internal' ? 'internal' : 'invoice';
         if (kind === 'internal') stats.internal++;
         const refund = kind === 'invoice' ? refundAccountFor({ contraAccount: item.contraAccount, contraBank: item.contraBank }) : null;
@@ -1242,4 +1259,45 @@ export async function cleanupDemo(keepId) {
     await db.setMeta('settings', state.settings);
     emit();
     return plan;
+}
+
+/* ------------------------- odchozí platby: pojistné a daň ----------------- */
+
+export const LEVY_LABEL = { social: 'Sociální pojištění', health: 'Zdravotní pojištění', tax: 'Daň (finanční úřad)', paus: 'Paušální daň' };
+const accKey = (o) => normAccount(o.contraAccount) + '/' + digitsOnly(o.contraBank);
+
+/** Odhad, komu odchozí platba šla: podle dřív označeného protiúčtu, jinak podle textu zprávy. */
+export function levyFor(item) {
+    const rules = state.settings.levyAccounts || {};
+    const k = accKey(item);
+    if (rules[k] !== undefined) return rules[k] || '';
+    const t = (sv(item.message) + ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (/CSSZ|OSSZ|SOCIAL|DUCHOD/.test(t)) return 'social';
+    if (/VZP|VOZP|CPZP|OZP|ZPMV|RBP|ZPS|ZDRAV|POJISTOVN|\bZP\b/.test(t)) return 'health';
+    if (/PAUSALNI DAN/.test(t)) return 'paus';
+    if (/\bFU\b|FINANC|DAN Z PRIJ|\bDAN\b/.test(t)) return 'tax';
+    return '';
+}
+
+/** Ruční označení odchozí platby; protiúčet si zapamatujeme pro další výpisy i ostatní platby. */
+export async function setLevy(paymentId, levy) {
+    const p = state.payments.find((x) => x.id === paymentId);
+    if (!p) return;
+    const k = accKey(p);
+    state.settings.levyAccounts = { ...(state.settings.levyAccounts || {}), [k]: levy };
+    await db.setMeta('settings', state.settings);
+    for (const x of state.payments) {
+        if (x.kind === 'outgoing' && accKey(x) === k && x.levy !== levy) { x.levy = levy; await db.put('payments', x); }
+    }
+    emit('main');
+}
+
+/** Součet odchozích plateb daného typu za rok (zdravotní: za prosinec se platí do 8. ledna). */
+export function levyPaid(year, levy, companyId = state.activeCompanyId) {
+    const y = String(year);
+    const from = levy === 'health' ? y + '-01-09' : y + '-01-01';
+    const to = levy === 'health' ? (+y + 1) + '-01-08' : y + '-12-31';
+    const list = state.payments.filter((p) => p.companyId === companyId && p.kind === 'outgoing' && p.levy === levy &&
+        sv(p.valueDate).slice(0, 10) >= from && sv(p.valueDate).slice(0, 10) <= to);
+    return { sum: list.reduce((s, p) => s + num(p.amount), 0), count: list.length, list };
 }

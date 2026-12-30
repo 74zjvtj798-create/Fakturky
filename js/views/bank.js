@@ -28,7 +28,7 @@ function matches(payment, filters, search) {
 }
 
 export function renderBank(host) {
-    const all = store.companyPayments().filter((p) => p.kind !== 'manual');
+    const all = store.companyPayments().filter((p) => p.kind !== 'manual' && p.kind !== 'outgoing');
     const f = store.state.bankFilters;
     const income = all.filter((p) => p.kind === 'invoice');
     const refunds = all.filter((p) => p.kind === 'refund');
@@ -68,9 +68,36 @@ export function renderBank(host) {
         '<div class="filter-buttons"><button class="btn" data-action="clear-bank-filters">Zrušit filtry</button></div>' +
         '</div>' +
 
-        '<div id="bank-list"></div>';
+        '<div id="bank-list"></div>' +
+        outgoingCard();
 
     renderBankList(host);
+}
+
+let showAllOutgoing = false;
+
+/** Odchozí platby: zálohy na pojištění a daň (ostatní odchozí jen na požádání). */
+function outgoingCard() {
+    const out = store.companyPayments().filter((p) => p.kind === 'outgoing')
+        .sort((a, b) => sv(b.valueDate).localeCompare(sv(a.valueDate)));
+    const levies = out.filter((p) => p.levy);
+    const shown = showAllOutgoing ? out : levies;
+    const opt = (p) => '<select data-levy="' + esc(p.id) + '" aria-label="Typ platby">' +
+        [['', 'Jiná platba'], ['social', store.LEVY_LABEL.social], ['health', store.LEVY_LABEL.health], ['tax', store.LEVY_LABEL.tax], ['paus', store.LEVY_LABEL.paus]]
+            .map(([v, l]) => '<option value="' + v + '"' + ((p.levy || '') === v ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>';
+    return '<div class="card" style="margin-top:16px"><div class="view-head" style="margin:0 0 8px"><h3 style="margin:0">Odchozí platby: pojištění a daně</h3>' +
+        '<div class="view-head-actions"><label class="inline"><input type="checkbox" data-out-all' + (showAllOutgoing ? ' checked' : '') + '> Zobrazit všechny odchozí (' + out.length + ')</label></div></div>' +
+        (out.length
+            ? '<p class="muted small">Platby ČSSZ, zdravotní pojišťovně a finančnímu úřadu se poznají podle zprávy pro příjemce. Když se trefí špatně, změňte typ – ' +
+              'aplikace si protiúčet zapamatuje a podle něj označí i další platby. Součty se propíšou do „zaplacených záloh“ na stránce Daně.</p>' +
+              (shown.length
+                ? '<div class="table-wrap"><table><thead><tr><th>Datum</th><th style="text-align:right">Částka</th><th>Protiúčet</th><th>VS</th><th>Zpráva</th><th>Typ</th></tr></thead><tbody>' +
+                  shown.map((p) => '<tr><td>' + esc(fmtDate(p.valueDate)) + '</td><td style="text-align:right;white-space:nowrap">−' + fmtCZK(p.amount) + ' Kč</td>' +
+                      '<td>' + esc(sv(p.contraAccount).replace(/^0+(?=\d)/, '') + '/' + sv(p.contraBank)) + '</td><td>' + esc(sv(p.vs)) + '</td><td>' + esc(sv(p.message)) + '</td><td>' + opt(p) + '</td></tr>').join('') +
+                  '</tbody></table></div>'
+                : '<p class="muted">Mezi odchozími platbami se nenašla žádná na pojištění ani daň. Zaškrtněte „Zobrazit všechny odchozí“ a typ nastavte ručně.</p>')
+            : '<p class="muted">Zatím žádné odchozí platby. Naimportujte výpisy znovu – starší import odchozí platby přeskakoval, příchozí se nezdvojí.</p>') +
+        '</div>';
 }
 
 /** Překreslí jen seznam plateb (filtry a fulltext pak neztrácí fokus). */
@@ -91,7 +118,7 @@ export function renderBankList(host) {
     const listHost = host.querySelector('#bank-list');
     if (!listHost) return;
 
-    const all = store.companyPayments().filter((p) => p.kind !== 'manual');
+    const all = store.companyPayments().filter((p) => p.kind !== 'manual' && p.kind !== 'outgoing');
     const f = store.state.bankFilters;
     const search = sv(store.state.bankSearch).trim();
     const visible = all
@@ -365,6 +392,8 @@ export function bindBank(host) {
 
     host.addEventListener('change', (e) => {
         const t = e.target;
+        if (t.dataset.levy !== undefined) { store.setLevy(t.dataset.levy, t.value); return; }
+        if (t.dataset.outAll !== undefined) { showAllOutgoing = t.checked; renderBank(host); return; }
         if (t.dataset.select !== undefined || t.dataset.selectAll !== undefined) {
             const ids = t.dataset.select !== undefined ? [t.dataset.select] : t.dataset.selectAll.split(',').filter(Boolean);
             for (const id of ids) { if (t.checked) selected.add(id); else selected.delete(id); }
@@ -425,7 +454,7 @@ export function bindBank(host) {
                         'Automaticky spárováno: ' + s.matched + matchedByText(s.matchedBy) + '\n' +
                         'Nespárováno: ' + s.unmatched + '\n' +
                         'Interní převody: ' + s.internal + '\n' +
-                        'Odchozí (přeskočeno): ' + s.outgoing + '\n' +
+                        'Odchozí (pro pojištění a daně): ' + s.outgoing + (s.levies ? ', z toho poznaných plateb pojištění/daně: ' + s.levies : '') + '\n' +
                         'Duplicity: ' + s.duplicates);
                     store.emit();
                 } catch (err) {

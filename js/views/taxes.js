@@ -178,13 +178,19 @@ function settleCard(year, r) {
     // Výchozí odhad = minimální zálohy za 12 měsíců (pokud uživatel nezadal nic)
     const sMinZ = Math.ceil(Math.ceil(p.avgWage * 0.35) * 0.292);
     const hMinZ = Math.ceil(Math.ceil(p.avgWage * 0.5) * 0.135);
-    const soc = paid.soc === '' ? sMinZ * 12 : num(paid.soc);
-    const hel = paid.hel === '' ? hMinZ * 12 : num(paid.hel);
-    const dan = num(paid.dan);
+    // Pořadí: ručně zadaná částka → odchozí platby z výpisů → 12 × minimální záloha.
+    const fromBank = { soc: store.levyPaid(year, 'social'), hel: store.levyPaid(year, 'health'), dan: store.levyPaid(year, 'tax') };
+    const soc = paid.soc !== '' ? num(paid.soc) : fromBank.soc.count ? fromBank.soc.sum : sMinZ * 12;
+    const hel = paid.hel !== '' ? num(paid.hel) : fromBank.hel.count ? fromBank.hel.sum : hMinZ * 12;
+    const dan = paid.dan !== 0 && paid.dan !== '' ? num(paid.dan) : fromBank.dan.sum;
+    const bankNote = (k, minZ) => paid[k] !== '' && paid[k] !== 0
+        ? 'Zadáno ručně' + (fromBank[k].count ? ' (podle výpisů ' + kc(fromBank[k].sum) + ', ' + fromBank[k].count + '× – smažte pole pro jejich použití)' : '') + '.'
+        : fromBank[k].count ? 'Podle výpisů z banky: ' + fromBank[k].count + ' plateb. Zkontrolujte, že mezi nimi není doplatek za minulý rok.'
+            : minZ ? 'Předvyplněno 12 × minimální záloha ' + kc(minZ) + ' – ve výpisech jsem platby nenašel, přepište skutečně zaplacenou částku.' : '';
     const rowsD = [
-        ['Daň z příjmů', 'finančnímu úřadu', r.dan, dan, 'dan', 'Zálohy na daň OSVČ obvykle neplatí (jen když daň za předchozí rok přesáhla 30 000 Kč).'],
-        ['Sociální pojištění', 'ČSSZ (OSSZ)', r.soc, soc, 'soc', paid.soc === '' ? 'Předvyplněno 12 × minimální záloha ' + kc(sMinZ) + ' – přepište skutečně zaplacenou částku.' : ''],
-        ['Zdravotní pojištění', 'zdravotní pojišťovně', r.hel, hel, 'hel', paid.hel === '' ? 'Předvyplněno 12 × minimální záloha ' + kc(hMinZ) + ' – přepište skutečně zaplacenou částku.' : ''],
+        ['Daň z příjmů', 'finančnímu úřadu', r.dan, dan, 'dan', fromBank.dan.count ? bankNote('dan', 0) : 'Zálohy na daň OSVČ obvykle neplatí (jen když daň za předchozí rok přesáhla 30 000 Kč).'],
+        ['Sociální pojištění', 'ČSSZ (OSSZ)', r.soc, soc, 'soc', bankNote('soc', sMinZ)],
+        ['Zdravotní pojištění', 'zdravotní pojišťovně', r.hel, hel, 'hel', bankNote('hel', hMinZ)],
     ];
     let total = 0;
     const body = rowsD.map(([name, to, due, adv, key, note]) => {
@@ -203,7 +209,7 @@ function settleCard(year, r) {
         '<tr><td><strong>Celkem doplatit</strong></td><td></td><td></td><td style="text-align:right;white-space:nowrap"><strong>' +
         esc(total < 0 ? 'přeplatek ' + kc(-total) : kc(total)) + '</strong></td><td></td></tr>' +
         '</tbody></table></div>' +
-        '<p class="muted small">Zaplacené zálohy najdete ve výpisech z Monety (platby ČSSZ a pojišťovně za leden až prosinec ' + esc(year) + '). ' +
+        '<p class="muted small">Zaplacené zálohy se berou z odchozích plateb ve výpisech (Banka → Odchozí platby: pojištění a daně). Zdravotní za prosinec se počítá i s platbou do 8. ledna. ' +
         'Přeplatek na pojistném se odečte od dalších záloh nebo si o vrácení požádáte. Odhad – přesná čísla dá přiznání a přehledy.</p></div>';
 }
 

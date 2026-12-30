@@ -75,6 +75,6 @@ function lockIcon() {
 /** Platby, které ještě čekají na spárování (vratky, převody a úroky se nepárují). */
 function unmatchedCount() {
     return store.companyPayments().filter((p) =>
-        p.kind !== 'internal' && p.kind !== 'manual' && p.kind !== 'refund' && p.kind !== 'interest' &&
+        p.kind !== 'internal' && p.kind !== 'manual' && p.kind !== 'outgoing' && p.kind !== 'refund' && p.kind !== 'interest' &&
         store.freeAmount(p) > 0.005).length;
 }
