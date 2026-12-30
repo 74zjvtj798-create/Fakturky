@@ -88,11 +88,33 @@ export async function readStamp(buffer, ownIcos = []) {
         }
     }
 
+    // IČO jen u investora (IČO projektanta / zpracovatele v razítku se nebere)
     const own = ownIcos.map(digitsOnly).filter(Boolean);
-    const icos = [...text.matchAll(/IČO?\s*[:.]?\s*(\d{2}\s?\d{3}\s?\d{3})/gi)].map((m) => digitsOnly(m[1]));
+    const invIdx = lines.findIndex((l) => LABELS.investor.test(l) || cells(l).some((c) => LABELS.investor.test(c)));
+    const near = invIdx >= 0 ? lines.slice(invIdx, invIdx + 3).filter((l) => !/projektant|vypracoval|zpracoval|zpracovatel|autor/i.test(l)).join('\n') : '';
+    const icos = [...near.matchAll(/IČO?\s*[:.]?\s*(\d{2}\s?\d{3}\s?\d{3})/gi)].map((m) => digitsOnly(m[1]));
     out.ico = icos.find((i) => i.length === 8 && !own.includes(i)) || '';
+
+    // kód k. ú. v hranatých závorkách („RADĚJOV U STRÁŽNICE [737461]“)
+    const kc = out.cadastre.match(/\[(\d{6})\]|\((\d{6})\)/);
+    out.cadastreCode = kc ? (kc[1] || kc[2]) : '';
+    out.cadastre = out.cadastre.replace(/\s*[[(]\d{6}[\])]/, '').trim();
+    out.parcelNo = out.parcelNo.replace(/\bST\.\s*/g, 'st. ');
+    // VELKÁ PÍSMENA → běžný zápis jména a adresy
+    if (isCaps(out.investor)) out.investor = titleCase(out.investor);
+    if (isCaps(out.address)) out.address = titleCase(out.address);
+    out.address = out.address.replace(/,?\s*(Česko|Česká republika|CZ)$/i, '').trim();
 
     // název akce bez zbytečných uvozovek
     out.actionName = out.actionName.replace(/^[„"“]+|[“"”]+$/g, '').trim();
     return out;
+}
+
+const isCaps = (t) => /[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]{3}/.test(t) && t === t.toLocaleUpperCase('cs');
+const SMALL = new Set(['a', 'u', 'v', 'nad', 'pod', 'na', 've', 'z', 'ze', 'při', 's.r.o.', 'a.s.', 'spol.', 'r.o.']);
+function titleCase(t) {
+    return t.toLocaleLowerCase('cs').split(/(\s+)/).map((w, i) => {
+        if (!w.trim() || (i > 0 && SMALL.has(w))) return w;
+        return w.charAt(0).toLocaleUpperCase('cs') + w.slice(1);
+    }).join('');
 }

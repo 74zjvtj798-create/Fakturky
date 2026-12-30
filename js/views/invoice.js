@@ -185,8 +185,12 @@ async function applyStamp(file, host) {
     if (r.parcelNo) { inv.parcelNo = r.parcelNo; found.push('parc. č.'); }
     if (r.cadastre) {
         inv.cadastre = r.cadastre;
-        const fake = { value: r.cadastre };
-        await kuResolve(inv, host, fake);
+        await kuResolve(inv, host, null);
+        const list = await kuLoad();
+        const hit = (inv.cadastreCode && list.find((k) => String(k[1]) === inv.cadastreCode)) ||
+            (r.cadastreCode && list.find((k) => String(k[1]) === r.cadastreCode));
+        if (hit) { inv.cadastre = hit[0]; inv.cadastreCode = String(hit[1]); }
+        else if (r.cadastreCode) inv.cadastreCode = r.cadastreCode;
         found.push('k. ú.');
     }
     let customerNote = '';
