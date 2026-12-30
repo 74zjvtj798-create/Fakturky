@@ -988,3 +988,16 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 .mail-steps { margin: 0 0 14px; padding-left: 20px; }
 .mail-steps li { margin: 8px 0; }
 .mail-steps .btn { margin-left: 6px; }
+
+/* Nastavení: sbalovací skupiny */
+.set-group { border: 1px solid var(--border); border-radius: 16px; background: var(--panel); margin-bottom: 14px; }
+.set-group > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: 16px 20px 16px 52px; position: relative; }
+.set-group > summary::-webkit-details-marker { display: none; }
+.set-group > summary::before {
+    content: "▸"; position: absolute; left: 22px; top: 50%; transform: translateY(-50%); color: var(--primary); font-size: 1.1rem; transition: transform .15s;
+}
+.set-group[open] > summary::before { transform: translateY(-50%) rotate(90deg); }
+.set-title { font-weight: 700; font-size: 1.05rem; }
+.set-body { padding: 0 14px 6px; }
+.set-body > .card { box-shadow: none; }
+

@@ -47,13 +47,10 @@ export function renderBank(host) {
         '</div></div>' +
 
         '<div class="stats">' +
-        stat('Příchozích plateb', income.length + '×') +
-        stat('Příjem na faktury', fmtCZK(sum(income)) + ' Kč') +
-        stat('Vratky (mimo příjem)', refunds.length + '× · ' + fmtCZK(sum(refunds)) + ' Kč', refunds.length ? 'warn' : '') +
-        stat('Vlastní převody (mimo příjem)', internals.length + '× · ' + fmtCZK(sum(internals)) + ' Kč', internals.length ? 'warn' : '') +
-        stat('Úroky (mimo příjem)', interests.length + '× · ' + fmtCZK(sum(interests)) + ' Kč', interests.length ? 'warn' : '') +
-        stat('Přiřazeno', fmtCZK(matchedSum) + ' Kč', 'ok') +
-        stat('Nezaúčtováno', unmatched.length + '×', unmatched.length ? 'warn' : '') +
+        stat('Příjem na faktury (' + income.length + '×)', fmtCZK(sum(income)) + ' Kč', 'ok') +
+        stat('Nespárované platby', unmatched.length ? unmatched.length + '× – vyberte fakturu' : 'žádné ✓', unmatched.length ? 'warn' : '') +
+        stat('Mimo příjem', fmtCZK(sum(refunds) + sum(internals) + sum(interests)) + ' Kč',
+            '', 'vratky ' + refunds.length + '× · vlastní převody ' + internals.length + '× · úroky ' + interests.length + '×') +
         '</div>' +
 
         '<div class="filters card">' +
@@ -178,8 +175,9 @@ export function renderBankList(host) {
     }).join('');
 }
 
-function stat(label, value, kind) {
-    return '<div class="stat ' + (kind || '') + '"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value) + '</div></div>';
+function stat(label, value, kind, sub) {
+    return '<div class="stat ' + (kind || '') + '"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value) + '</div>' +
+        (sub ? '<div class="muted small" style="margin-top:4px">' + esc(sub) + '</div>' : '') + '</div>';
 }
 
 function paymentTable(list) {

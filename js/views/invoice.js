@@ -6,7 +6,7 @@ import * as store from '../store.js';
 import { esc, sv, num, fmtCZK, fmtDate } from '../util.js';
 import { VAT_RATES, totals, rowTotal, invoiceTotals, isProforma, docLabel } from '../invoice.js';
 import { printInvoice } from '../print.js';
-import { confirmDialog, toast } from '../ui.js';
+import { confirmDialog, toast, openModal } from '../ui.js';
 import { manageCustomers, manageItems, manageUnits, allocatePayment } from '../dialogs.js';
 import { aresLookup } from '../ares.js';
 import { icon } from '../icons.js';
@@ -45,8 +45,10 @@ export function renderInvoice(host) {
         (isProforma(invoice) && invoice.settledBy ? '<span class="badge paid">Vyúčtováno</span>' : '') +
         (isProforma(invoice) && saved && status === 'paid' && !invoice.settledBy
             ? '<button class="btn primary" data-action="settle-current">' + icon('receipt') + ' Vystavit vyúčtovací fakturu</button>' : '') +
-        '<button class="btn" data-action="print-invoice-current">' + icon('printer') + ' Tisk</button>' +
-        (saved ? '<button class="btn" data-action="email-invoice" data-id="' + esc(inv.id) + '">' + icon('envelope') + ' Odeslat e-mailem</button>' : '') +
+        (saved
+            ? '<button class="btn" data-action="print-invoice-current">' + icon('printer') + ' Tisk / PDF</button>'
+            : '<button class="btn primary" data-action="issue-current">' + icon('check-lg') + ' Vydat fakturu</button>') +
+        (saved ? '<button class="btn" data-action="email-invoice" data-id="' + esc(invoice.id) + '">' + icon('envelope') + ' Odeslat e-mailem</button>' : '') +
         (paid > 0.005 ? '<button class="btn ghost" data-action="unmark-current">' + icon('arrow-counterclockwise') + ' Zrušit úhradu</button>' : '') +
         '<button class="btn ghost" data-action="duplicate-current">' + icon('copy') + ' Duplikovat</button>' +
         '<button class="btn danger ghost" data-action="delete-current">' + icon('x-lg') + ' Smazat</button>' +
@@ -337,6 +339,42 @@ export function bindInvoice(host) {
             } finally {
                 el.disabled = false;
             }
+            return;
+        }
+        if (action === 'issue-current') {
+            const printable = Object.assign({}, inv, { number: store.editorNumberPreview(inv) });
+            if (!await checkBeforePrint(printable, store.companyForInvoice(printable), 'Přesto vydat')) return;
+            const { promise } = openModal({
+                title: 'Vydat fakturu ' + printable.number,
+                bodyHtml: '<p>Faktura se uloží mezi vydané. Chcete ji rovnou vytisknout, nebo uložit jako PDF?</p>' +
+                    '<p class="muted small">U volby <strong>Uložit do PDF</strong> v okně tisku vyberte jako cíl / tiskárnu <strong>Uložit jako PDF</strong> (název souboru je předvyplněný).</p>',
+                buttons: [
+                    { label: 'Zrušit', value: null },
+                    { label: 'Jen vydat', value: 'none' },
+                    { label: 'Uložit do PDF', value: 'pdf' },
+                    { label: 'Vytisknout', value: 'print', variant: 'primary' },
+                ],
+            });
+            const choice = await promise;
+            if (!choice) return;
+            await store.flushEditing();
+            const issued = store.state.editing;
+            if (!issued || !store.state.editingSaved) { toast('Fakturu nejde vydat – je prázdná.', 'err'); return; }
+            if (choice !== 'none') {
+                if (choice === 'pdf') toast('V okně tisku vyberte „Uložit jako PDF“.', 'info', 7000);
+                const done = new Promise((res) => {
+                    let fin = false;
+                    const end = () => { if (fin) return; fin = true; window.removeEventListener('afterprint', end); res(); };
+                    window.addEventListener('afterprint', end);
+                    setTimeout(() => window.addEventListener('focus', end, { once: true }), 1500);
+                    setTimeout(end, 10 * 60 * 1000);
+                });
+                printInvoice(issued, store.companyForInvoice(issued), store.paidAmount(issued.id));
+                await done;
+            }
+            toast('Faktura ' + issued.number + ' je vydaná a uložená mezi vydanými.', 'ok');
+            const back = host.querySelector('[data-action="go"][data-view="overview"]');
+            if (back) back.click();
             return;
         }
         if (action === 'print-invoice-current') {
