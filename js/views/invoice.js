@@ -28,6 +28,8 @@ export function renderInvoice(host) {
     const paid = store.paidAmount(invoice.id);
     const remaining = Math.max(0, Math.round((invoiceTotals(invoice).payable - paid) * 100) / 100);
     const units = unitOptions();
+    // Množství a slevu ukážeme jen u faktur, které je opravdu používají (jinak jen MJ, cena, celkem)
+    const extra = (invoice.rows || []).some((r) => (sv(r.quantity).trim() !== '' && num(r.quantity) !== 1) || num(r.discount) !== 0);
 
     const customerOptions = '<option value="">-- vyberte odběratele --</option>' +
         store.state.customers.map((c) =>
@@ -116,10 +118,11 @@ export function renderInvoice(host) {
         '<button class="btn ghost" data-action="manage-units">' + icon('rulers') + ' MJ…</button>' +
         '</div>' +
         '<div class="table-wrap"><table class="rows-table"><thead><tr>' +
-        '<th>Název položky</th><th>MJ</th><th class="num">Cena / MJ</th><th class="num">Množství</th>' +
-        '<th class="num">Sleva %</th>' + (platce ? '<th>DPH</th>' : '') + '<th class="num">Celkem</th><th></th>' +
+        '<th>Název akce</th><th>MJ</th><th class="num">Cena / MJ</th>' +
+        (extra ? '<th class="num">Množství</th><th class="num">Sleva %</th>' : '') +
+        (platce ? '<th>DPH</th>' : '') + '<th class="num">Celkem</th><th></th>' +
         '</tr></thead><tbody>' +
-        invoice.rows.map((row, i) => rowHtml(row, i, platce, units)).join('') +
+        invoice.rows.map((row, i) => rowHtml(row, i, platce, units, extra)).join('') +
         '</tbody></table></div>' +
         '<div class="inv-totals-row">' +
         '<label class="field grow"><span>Poznámka</span><textarea data-inv="note" rows="2">' + esc(invoice.note) + '</textarea></label>' +
@@ -135,20 +138,20 @@ function unitOptions() {
     return store.state.units.map((u) => u.name);
 }
 
-function rowHtml(row, i, platce, units) {
+function rowHtml(row, i, platce, units, extra) {
     const unitList = units.indexOf(sv(row.unit)) >= 0 ? units : units.concat([sv(row.unit) || 'ks']);
     return '<tr>' +
         '<td><div class="combo">' +
         '<input class="combo-input" data-row="' + i + '" data-col="name" autocomplete="off" spellcheck="false"' +
-        ' value="' + esc(row.name) + '" placeholder="Název položky" style="min-width:200px">' +
+        ' value="' + esc(row.name) + '" placeholder="Název akce" style="min-width:260px">' +
         '<button type="button" class="combo-toggle" tabindex="-1" title="Zobrazit všechny položky" aria-label="Zobrazit všechny položky">▾</button>' +
         '</div></td>' +
         '<td><select data-row="' + i + '" data-col="unit" style="min-width:90px">' +
         unitList.map((u) => '<option' + (sv(row.unit) === u ? ' selected' : '') + '>' + esc(u) + '</option>').join('') +
         '</select></td>' +
         '<td><input type="number" step="0.01" data-row="' + i + '" data-col="price" value="' + esc(row.price) + '" style="min-width:100px"></td>' +
-        '<td><input type="text" inputmode="text" data-row="' + i + '" data-col="quantity" value="' + esc(row.quantity) + '" style="min-width:90px"></td>' +
-        '<td><input type="number" step="1" min="0" max="100" data-row="' + i + '" data-col="discount" value="' + esc(row.discount) + '" style="min-width:80px"></td>' +
+        (extra ? '<td><input type="text" inputmode="text" data-row="' + i + '" data-col="quantity" value="' + esc(row.quantity) + '" style="min-width:90px"></td>' +
+        '<td><input type="number" step="1" min="0" max="100" data-row="' + i + '" data-col="discount" value="' + esc(row.discount) + '" style="min-width:80px"></td>' : '') +
         (platce ? '<td><select data-row="' + i + '" data-col="vat" style="min-width:90px">' +
             VAT_RATES.map((r) => '<option value="' + r + '"' + (num(row.vat) === r ? ' selected' : '') + '>' + r + ' %</option>').join('') +
             '</select></td>' : '') +

@@ -59,6 +59,7 @@ export function invoiceHtml(invoice, company, paid) {
     const paidAmount = Math.round((Number(paid) || 0) * 100) / 100;
     const remaining = Math.round((t.payable - paidAmount) * 100) / 100;
     const hasDiscount = (invoice.rows || []).some((r) => num(r.discount) > 0);
+    const hasQty = (invoice.rows || []).some((r) => sv(r.quantity).trim() !== '' && num(r.quantity) !== 1);
     const spd = buildSpd(co, invoice, t.payable);
     const iban = ibanFromAccount(co.account);
     const number = sv(invoice.number) || sv(invoice.numberDraft);
@@ -107,20 +108,20 @@ export function invoiceHtml(invoice, company, paid) {
 
         '<table class="items">' +
         '<thead><tr>' +
-        '<th>Označení dodávky</th><th class="num">Množství</th><th class="c">MJ</th><th class="num">Cena za MJ</th>' +
+        '<th>Označení dodávky</th>' + (hasQty ? '<th class="num">Množství</th>' : '') + '<th class="c">MJ</th><th class="num">Cena za MJ</th>' +
         (hasDiscount ? '<th class="num">Sleva</th>' : '') +
         '<th class="num">Celkem [Kč]</th>' +
         '</tr></thead><tbody>' +
         (rows.length
             ? rows.map((r) => '<tr>' +
                 '<td>' + esc(r.name) + '</td>' +
-                '<td class="num">' + esc(qty(r.quantity, r.unit)) + '</td>' +
+                (hasQty ? '<td class="num">' + esc(qty(r.quantity, r.unit)) + '</td>' : '') +
                 '<td class="c">' + esc(sv(r.unit)) + '</td>' +
                 '<td class="num">' + (num(r.price) ? fmtCZK(r.price) : '') + '</td>' +
                 (hasDiscount ? '<td class="num">' + (num(r.discount) ? qty(r.discount) + ' %' : '') + '</td>' : '') +
                 '<td class="num">' + fmtCZK(rowTotal(r)) + '</td>' +
                 '</tr>').join('')
-            : '<tr><td colspan="' + (hasDiscount ? 6 : 5) + '" class="muted">Faktura neobsahuje žádné položky.</td></tr>') +
+            : '<tr><td colspan="' + (4 + (hasDiscount ? 1 : 0) + (hasQty ? 1 : 0)) + '" class="muted">Faktura neobsahuje žádné položky.</td></tr>') +
         '</tbody></table>' +
 
         '<div class="inv-bottom">' +
