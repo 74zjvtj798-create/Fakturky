@@ -46,11 +46,18 @@ export function parseAbo(text) {
         statementNo: '', accountingDate: '', debitTurnover: 0, creditTurnover: 0,
     };
     const items = [];
-    const lines = sv(text).split(/\r?\n/).filter((l) => l.length >= 100);
+    const lines = sv(text).split(/\r?\n/).filter((l) => l.length >= 100 || /^07[6-9]/.test(l));
 
     for (const line of lines) {
         const type = line.slice(0, 3);
 
+        // doplňkové řádky k předchozí položce (zpráva pro příjemce, název protiúčtu)
+        if ((type === '076' || type === '078' || type === '079') && items.length) {
+            const prev = items[items.length - 1];
+            const extra = line.slice(3).replace(/\s+/g, ' ').trim();
+            if (extra) prev.av = (prev.av ? prev.av + ' ' : '') + extra;
+            continue;
+        }
         if (type === '074') {
             header.account = line.slice(3, 19).trim();
             header.owner = line.slice(19, 39).trim();

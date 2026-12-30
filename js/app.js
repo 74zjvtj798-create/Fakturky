@@ -374,6 +374,7 @@ async function boot() {
     // připomínka zálohy při pokusu o zavření aplikace
     installCloseGuard();
     autoBackup.initAutoBackup();
+    store.redetectLevies().catch(() => {});
     installAutoLock();
 
     // klávesové zkratky

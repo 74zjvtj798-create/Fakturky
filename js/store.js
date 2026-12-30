@@ -839,14 +839,25 @@ export async function importAbo(text, fileName) {
 
     for (const item of items) {
         const fingerprint = fingerprintOf(item, statementAccount);
-        if (known.has(fingerprint)) { stats.duplicates++; continue; }
+        if (known.has(fingerprint)) {
+            // odchozí platba už je uložená: doplníme text a typ, kdyby je dřív nebylo z čeho poznat
+            const old = !item.credit && state.payments.find((x) => x.kind === 'outgoing' && x.fingerprint === fingerprint);
+            if (old && !old.levy) {
+                old.av = item.av || old.av || '';
+                const lv = levyFor(old);
+                if (lv) { old.levy = lv; stats.levies = (stats.levies || 0) + 1; }
+                await db.put('payments', old);
+            }
+            stats.duplicates++;
+            continue;
+        }
         if (!item.credit && item.storno) { stats.duplicates++; continue; }
         if (!item.credit) {
             // Odchozí platba: ukládáme kvůli zaplaceným zálohám (sociální, zdravotní, daň).
             const out = {
                 id: uid('pay'), companyId: company.id, account: statementAccount, docNumber: item.docNumber,
                 valueDate: item.valueDate, amount: Math.abs(item.amount), vs: item.vs, ks: item.ks, ss: item.ss,
-                contraAccount: item.contraAccount, contraBank: item.contraBank, message: item.message,
+                contraAccount: item.contraAccount, contraBank: item.contraBank, message: item.message, av: item.av || '',
                 kind: 'outgoing', levy: levyFor(item), allocations: [], fingerprint,
                 statementNo: header.statementNo, importedAt: now, sourceFile: fileName || '',
             };
@@ -1271,12 +1282,37 @@ export function levyFor(item) {
     const rules = state.settings.levyAccounts || {};
     const k = accKey(item);
     if (rules[k] !== undefined) return rules[k] || '';
-    const t = (sv(item.message) + ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    const t = (sv(item.message) + ' ' + sv(item.av) + ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
     if (/CSSZ|OSSZ|SOCIAL|DUCHOD/.test(t)) return 'social';
     if (/VZP|VOZP|CPZP|OZP|ZPMV|RBP|ZPS|ZDRAV|POJISTOVN|\bZP\b/.test(t)) return 'health';
     if (/PAUSALNI DAN/.test(t)) return 'paus';
     if (/\bFU\b|FINANC|DAN Z PRIJ|\bDAN\b/.test(t)) return 'tax';
+    // bez textu: přesně minimální záloha (2024–2026)
+    const a = Math.round(Math.abs(num(item.amount)));
+    if ([3852, 4759, 5005].includes(a)) return 'social';
+    if ([2968, 3143, 3306].includes(a)) return 'health';
     return '';
+}
+
+/** Odchozí platby bez typu, které chodí pravidelně na stejný účet (aspoň 3 různé měsíce). */
+export function recurringOutgoing(companyId = state.activeCompanyId) {
+    const groups = new Map();
+    for (const p of state.payments) {
+        if (p.companyId !== companyId || p.kind !== 'outgoing' || p.levy) continue;
+        const k = accKey(p);
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(p);
+    }
+    const out = [];
+    for (const [k, list] of groups) {
+        const months = new Set(list.map((p) => sv(p.valueDate).slice(0, 7)));
+        if (months.size < 3) continue;
+        list.sort((a, b) => sv(b.valueDate).localeCompare(sv(a.valueDate)));
+        out.push({ key: k, id: list[0].id, account: sv(list[0].contraAccount).replace(/^0+(?=\d)/, '') + '/' + sv(list[0].contraBank),
+            text: sv(list[0].message || list[0].av), vs: sv(list[0].vs), count: list.length, months: months.size,
+            last: list[0].amount, lastDate: list[0].valueDate });
+    }
+    return out.sort((a, b) => b.months - a.months);
 }
 
 /** Ruční označení odchozí platby; protiúčet si zapamatujeme pro další výpisy i ostatní platby. */
@@ -1320,4 +1356,16 @@ export function levyMonths(year, levy, companyId = state.activeCompanyId) {
 export function advanceDay() {
     const v = state.settings.advanceDay;
     return v === undefined || v === null || v === '' ? 28 : Math.min(28, Math.max(0, +v || 0));
+}
+
+/** Po aktualizaci aplikace znovu zkusí poznat typ u dříve uložených odchozích plateb. */
+export async function redetectLevies() {
+    let n = 0;
+    for (const p of state.payments) {
+        if (p.kind !== 'outgoing' || p.levy) continue;
+        const lv = levyFor(p);
+        if (lv) { p.levy = lv; await db.put('payments', p); n++; }
+    }
+    if (n) emit();
+    return n;
 }

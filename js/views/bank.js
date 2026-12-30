@@ -85,10 +85,20 @@ function outgoingCard() {
     const opt = (p) => '<select data-levy="' + esc(p.id) + '" aria-label="Typ platby">' +
         [['', 'Jiná platba'], ['social', store.LEVY_LABEL.social], ['health', store.LEVY_LABEL.health], ['tax', store.LEVY_LABEL.tax], ['paus', store.LEVY_LABEL.paus]]
             .map(([v, l]) => '<option value="' + v + '"' + ((p.levy || '') === v ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>';
+    const rec = store.recurringOutgoing();
+    const recHtml = rec.length
+        ? '<div class="rec-box"><strong>Pravidelné odchozí platby – co to je?</strong>' +
+          '<p class="muted small" style="margin:4px 0 8px">Tyhle platby chodí každý měsíc na stejný účet, ale z výpisu nejde poznat, komu. Vyberte typ – aplikace si účet zapamatuje a označí všechny jeho platby.</p>' +
+          '<div class="table-wrap"><table><thead><tr><th>Účet příjemce</th><th>VS</th><th>Text</th><th style="text-align:right">Poslední platba</th><th>Počet</th><th>Typ</th></tr></thead><tbody>' +
+          rec.map((g) => '<tr><td>' + esc(g.account) + '</td><td>' + esc(g.vs) + '</td><td>' + esc(g.text) + '</td>' +
+              '<td style="text-align:right;white-space:nowrap">' + fmtCZK(g.last) + ' Kč<div class="muted small">' + esc(fmtDate(g.lastDate)) + '</div></td><td>' + g.count + '×</td>' +
+              '<td>' + opt({ id: g.id, levy: '' }) + '</td></tr>').join('') +
+          '</tbody></table></div></div>'
+        : '';
     return '<div class="card" style="margin-top:16px"><div class="view-head" style="margin:0 0 8px"><h3 style="margin:0">Odchozí platby: pojištění a daně</h3>' +
         '<div class="view-head-actions"><label class="inline"><input type="checkbox" data-out-all' + (showAllOutgoing ? ' checked' : '') + '> Zobrazit všechny odchozí (' + out.length + ')</label></div></div>' +
         (out.length
-            ? '<p class="muted small">Platby ČSSZ, zdravotní pojišťovně a finančnímu úřadu se poznají podle zprávy pro příjemce. Když se trefí špatně, změňte typ – ' +
+            ? recHtml + '<p class="muted small">Platby ČSSZ, zdravotní pojišťovně a finančnímu úřadu se poznají podle zprávy pro příjemce. Když se trefí špatně, změňte typ – ' +
               'aplikace si protiúčet zapamatuje a podle něj označí i další platby. Součty se propíšou do „zaplacených záloh“ na stránce Daně.</p>' +
               (shown.length
                 ? '<div class="table-wrap"><table><thead><tr><th>Datum</th><th style="text-align:right">Částka</th><th>Protiúčet</th><th>VS</th><th>Zpráva</th><th>Typ</th></tr></thead><tbody>' +
