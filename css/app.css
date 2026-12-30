@@ -1014,3 +1014,7 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 .dropzone { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 22px 16px; border: 2px dashed var(--border); border-radius: 14px; cursor: pointer; transition: border-color .15s, background .15s; }
 .dropzone:hover, .dropzone.over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, transparent); }
 .dropzone strong { font-size: 1.02rem; }
+
+.test-tag { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .04em; color: #b45309; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 1px 6px; vertical-align: middle; }
+.test-card { border: 2px solid #f59e0b; background: rgba(245, 158, 11, .10); }
+.test-card.off { border: 1px solid var(--border); background: var(--panel); }

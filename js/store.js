@@ -359,7 +359,7 @@ export function createDraft(kind) {
         customerSnapshot: firstCustomer ? snapshotCustomer(firstCustomer) : emptyCustomerSnapshot(),
         companySnapshot: snapshotCompany(company),
         rows: [emptyRow(company ? company.platceDPH : true)],
-        note: '', contractNo: '', projectNo: '', orderNo: '', actionName: '', parcelNo: '', cadastre: '', cadastreCode: '',
+        note: '', contractNo: '', projectNo: '', orderNo: '', actionName: '', parcelNo: '', cadastre: '', cadastreCode: '', test: !!state.settings.testMode,
         rounding: false,
         kind: kind === 'proforma' ? 'proforma' : undefined,
         createdAt: new Date().toISOString(),
@@ -534,6 +534,50 @@ export function createSettlement(proforma) {
 
 export async function deleteInvoice(invoiceId) {
     await removeInvoice(invoiceId);
+    emit();
+}
+
+/** Zkušební režim: faktury vystavené na zkoušku (označené, nebo vytvořené v aplikaci od zapnutí režimu). */
+export function testCandidates() {
+    return state.invoices.filter((i) => i.test).sort((a, b) => sv(a.createdAt).localeCompare(sv(b.createdAt)));
+}
+
+/** Zapne zkušební režim; faktury vytvořené v aplikaci za posledních `days` dní označí jako zkušební. */
+export async function startTestMode(days = 7) {
+    const since = new Date(Date.now() - days * 86400000).toISOString();
+    for (const i of state.invoices) {
+        if (!i.test && !i.importedFrom && sv(i.createdAt) >= since) { i.test = true; await db.put('invoices', i); }
+    }
+    if (state.editing && !state.editing.importedFrom) state.editing.test = true;
+    state.settings.testMode = true;
+    await db.setMeta('settings', state.settings);
+    emit();
+}
+
+/** Ručně zrušit / nastavit označení zkušební u jedné faktury. */
+export async function setInvoiceTest(id, on) {
+    const i = state.invoices.find((x) => x.id === id);
+    if (!i) return;
+    i.test = !!on;
+    await db.put('invoices', i);
+}
+
+/** Přechod naostro: smaže zkušební faktury a vrátí číselnou řadu tam, kde byla před nimi. */
+export async function goLive(ids) {
+    const gone = state.invoices.filter((i) => ids.includes(i.id));
+    for (const inv of gone) {
+        if (!inv.numberCommitted) continue;
+        const company = state.companies.find((c) => c.id === inv.companyId);
+        if (!company) continue;
+        const year = sv(inv.issueDate).slice(0, 4);
+        const key = isProforma(inv) ? 'Z' + year : year;
+        const cur = counterFor(company, key);
+        company.counters = Object.assign({}, company.counters, { [key]: Math.max(0, cur - 1) });
+    }
+    for (const id of ids) await removeInvoice(id);
+    for (const c of state.companies) await db.put('companies', c);
+    state.settings.testMode = false;
+    await db.setMeta('settings', state.settings);
     emit();
 }
 

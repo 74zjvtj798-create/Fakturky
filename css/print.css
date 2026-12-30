@@ -126,3 +126,6 @@ body { background: #fff; }
 .filing .fl-list td { font-size: .85rem; padding: 3px 4px; }
 .filing { color: #000; font-family: Arial, sans-serif; font-size: 10pt; }
 .filing h2 { break-after: avoid; }
+
+.invoice.is-test { position: relative; }
+.test-mark { position: absolute; top: 38%; left: 0; right: 0; text-align: center; font-size: 110px; font-weight: 800; color: rgba(220, 38, 38, .13); transform: rotate(-24deg); pointer-events: none; letter-spacing: .08em; z-index: 0; }

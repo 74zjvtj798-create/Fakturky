@@ -27,6 +27,7 @@ export function renderSettings(host) {
     host.innerHTML =
         '<div class="view-head"><h2>Nastavení</h2></div>' +
         cleanupCardHtml() +
+        testCardHtml() +
         grpOpen('firma', 'Moje údaje a faktura', 'jméno, IČO, účet, co se ukáže na faktuře', true) +
 
         '<div class="tabs">' +
@@ -311,6 +312,19 @@ function updateInstall(host) {
 
 /* --------------------------- obsluha ------------------------------------ */
 
+function testCardHtml() {
+    const on = !!store.state.settings.testMode;
+    const n = store.testCandidates().length;
+    return on
+        ? '<div class="card test-card"><h3>🧪 Zkušební režim je zapnutý</h3>' +
+          '<p>Nové faktury se označují <span class="test-tag">ZKUŠEBNÍ</span> (i na PDF). Teď jich je ' + n + '.</p>' +
+          '<p class="muted small">Až začnete naostro, zkušební faktury se smažou a číslování se vrátí tam, kde bylo před nimi.</p>' +
+          '<button class="btn primary" data-action="go-live">Přejít naostro…</button></div>'
+        : '<div class="card test-card off"><h3>Zkušební režim</h3>' +
+          '<p class="muted small">Faktury vystavené v tomto režimu jsou označené ZKUŠEBNÍ a před ostrým provozem se jedním tlačítkem smažou i s číslováním.</p>' +
+          '<button class="btn" data-action="test-on">Zapnout zkušební režim</button></div>';
+}
+
 function cleanupCardHtml() {
     const st = store.state.settings;
     if (!store.hasDemoData() && store.state.companies.length < 2) return '';
@@ -397,6 +411,35 @@ export function bindSettings(host) {
     });
 
     host.addEventListener('click', async (e) => {
+        const ta = e.target.closest && e.target.closest('[data-action="test-on"], [data-action="go-live"]');
+        if (ta && ta.dataset.action === 'test-on') {
+            await store.startTestMode(7);
+            toast('Zkušební režim zapnut. Faktury vytvořené v aplikaci za posledních 7 dní jsou označené jako zkušební.', 'ok', 6000);
+            renderSettings(host);
+            return;
+        }
+        if (ta && ta.dataset.action === 'go-live') {
+            const list = store.testCandidates();
+            const rows = list.map((i) => '<label style="display:flex;gap:8px;padding:4px 0;align-items:center"><input type="checkbox" data-golive="' + esc(i.id) + '" checked> <strong>' +
+                esc(i.number || '(koncept)') + '</strong> · ' + esc(i.issueDate || '') + ' · ' + esc((i.customerSnapshot && i.customerSnapshot.name) || '') + '</label>').join('');
+            let boxes = [];
+            const { promise } = openModal({
+                title: 'Přejít naostro',
+                bodyHtml: (list.length ? '<p>Tyto zkušební faktury se <strong>smažou</strong>. Odškrtněte tu, kterou chcete nechat jako ostrou:</p>' + rows
+                    : '<p>Žádné zkušební faktury nejsou.</p>') +
+                    '<p class="muted small">Číslování se vrátí o smazané faktury zpět. Před tím si můžete stáhnout zálohu (Záloha a zámek).</p>',
+                buttons: [{ label: 'Zrušit', value: null }, { label: 'Smazat a přejít naostro', value: 'ok', variant: 'primary' }],
+                onMount: ({ body }) => { boxes = Array.from(body.querySelectorAll('[data-golive]')); },
+            });
+            const v = await promise;
+            if (v !== 'ok') return;
+            const sel = boxes.filter((b) => b.checked).map((b) => b.dataset.golive);
+            for (const b of boxes) if (!b.checked) await store.setInvoiceTest(b.dataset.golive, false);
+            await store.goLive(sel);
+            toast('Hotovo – jste naostro. Smazáno zkušebních faktur: ' + sel.length + '.', 'ok', 6000);
+            renderSettings(host);
+            return;
+        }
         if (e.target.closest('[data-todo-show]')) { await store.setSetting('todoHidden', null); store.emit('main'); return; }
         const el = e.target.closest('[data-action]');
         if (!el) return;

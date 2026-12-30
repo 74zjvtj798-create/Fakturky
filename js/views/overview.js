@@ -427,7 +427,7 @@ function renderPreview(host, list) {
         lastPreviewHtml = '';
     }
     tools.innerHTML =
-        '<h2 class="pv-num">' + esc(inv.number || '(koncept)') + ' <span class="badge ' + status + '">' + STATUS_LABEL[status] + '</span></h2>' +
+        '<h2 class="pv-num">' + esc(inv.number || '(koncept)') + (inv.test ? ' <span class="test-tag">ZKUŠEBNÍ</span>' : '') + ' <span class="badge ' + status + '">' + STATUS_LABEL[status] + '</span></h2>' +
         '<div class="pv-actions">' +
         '<button class="btn" data-action="open-invoice" data-id="' + id + '">' + icon('pencil') + ' Upravit</button>' +
         '<button class="btn" data-action="print-invoice" data-id="' + id + '">' + icon('printer') + ' Tisk / PDF</button>' +
@@ -594,7 +594,7 @@ function invoiceTable(list) {
                 '<span class="avatar" aria-hidden="true">' + esc(initials(customer)) + '</span>' +
                 '<span class="inv-main"><span class="inv-line"><strong class="inv-title">' + esc(customer || '—') + '</strong>' +
                 '<strong class="inv-amt">' + fmtCZK(t.payable) + ' Kč</strong></span>' +
-                '<span class="inv-line inv-meta"><span><span class="inv-num">' + esc(invoice.number || '(koncept)') + '</span> · ' + esc(fmtDate(invoice.issueDate)) + '</span>' +
+                '<span class="inv-line inv-meta"><span><span class="inv-num">' + esc(invoice.number || '(koncept)') + '</span>' + (invoice.test ? ' <span class="test-tag">ZKUŠEBNÍ</span>' : '') + ' · ' + esc(fmtDate(invoice.issueDate)) + '</span>' +
                 '<span class="st-' + status + '">' + (status === 'partial' ? 'Uhrazeno ' + fmtCZK(paid) + ' Kč' : STATUS_LABEL[status]) + '</span></span></span>' +
                 '</button></div>';
         }).join('') + '</div>';

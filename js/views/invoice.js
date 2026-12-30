@@ -43,7 +43,8 @@ export function renderInvoice(host) {
         '<h2>' + (store.state.editingSaved && invoice.number ? docLabel(invoice) + ' ' + esc(invoice.number) : (isProforma(invoice) ? 'Nová zálohová faktura' : invoice.advanceOf ? 'Vyúčtovací faktura' : 'Nová faktura')) + '</h2>' +
         '</div>' +
         '<div class="view-head-actions">' +
-        '<span class="badge ' + status + '">' + STATUS_LABEL[status] + '</span>' +
+        (invoice.test ? '<span class="test-tag">ZKUŠEBNÍ</span>' : '') +
+        (saved ? '<span class="badge ' + status + '">' + STATUS_LABEL[status] + '</span>' : '<span class="badge">Koncept</span>') +
         (isProforma(invoice) && invoice.settledBy ? '<span class="badge paid">Vyúčtováno</span>' : '') +
         (isProforma(invoice) && saved && status === 'paid' && !invoice.settledBy
             ? '<button class="btn primary" data-action="settle-current">' + icon('receipt') + ' Vystavit vyúčtovací fakturu</button>' : '') +

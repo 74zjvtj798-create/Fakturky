@@ -3,7 +3,7 @@
  * Funguje jen u PDF s textovou vrstvou (export z Archicadu, AutoCADu…),
  * u naskenovaného výkresu text není.
  */
-import { pdfLines } from './pdfimport.js';
+import { pdfRows } from './pdfimport.js';
 import { digitsOnly } from './util.js';
 
 const LABELS = {
@@ -22,25 +22,41 @@ const clean = (s) => s.replace(/^[\s:.\-–]+/, '').replace(/[\s,;]+$/, '').trim
 /** Rozdělí řádek na „buňky“ (pdfLines spojuje kusy textu dvěma mezerami). */
 const cells = (line) => line.split(/\s{2,}/).map((c) => c.trim()).filter(Boolean);
 
-function valueFor(lines, re) {
-    for (let i = 0; i < lines.length; i++) {
-        const cs = cells(lines[i]);
-        for (let j = 0; j < cs.length; j++) {
-            const m = cs[j].match(re);
-            if (!m) continue;
-            // hodnota ve stejné buňce za popiskem („Investor: Jan Novák“)
-            const rest = clean(cs[j].slice(m[0].length));
-            if (rest && !isLabel(rest)) return rest;
-            // hodnota v další buňce na stejném řádku
-            if (cs[j + 1] && !isLabel(cs[j + 1])) return clean(cs[j + 1]);
-            // hodnota na dalším řádku (popisek nad hodnotou)
-            const next = lines[i + 1] ? cells(lines[i + 1]) : [];
-            const cand = next.find((c) => !isLabel(c));
-            if (cand) return clean(cand);
+// rozumná hodnota: aspoň pár písmen, ne kóta / výšková úroveň / měřítko
+const plausible = (v) => v && (v.match(/\p{L}/gu) || []).length >= 3 &&
+    !/^(úroveň|uroven|±|\+|-?\d)/i.test(v) && !/m\s?n\.\s?m|bpv|^1\s?:\s?\d/i.test(v);
+
+/**
+ * Najde hodnotu k popisku podle polohy v razítku: za popiskem ve stejném kusu textu,
+ * vpravo na stejném řádku, nebo pod popiskem ve stejném sloupci.
+ * `res` = popisky v pořadí důležitosti (nejdřív „Název stavby“, až pak obecné „Stavba“).
+ */
+function valueFor(rows, res, ok = plausible) {
+    for (const re of [].concat(res)) {
+        for (let i = 0; i < rows.length; i++) {
+            const parts = rows[i].parts;
+            for (let j = 0; j < parts.length; j++) {
+                const txt = parts[j].s.trim();
+                const m = txt.match(re);
+                if (!m) continue;
+                const cands = [];
+                cands.push(clean(txt.slice(m[0].length)));
+                const right = parts[j + 1];
+                if (right && right.x - parts[j].x < 320) cands.push(clean(right.s));
+                for (let k = i + 1; k < rows.length && k <= i + 3; k++) {
+                    if (rows[k].page !== rows[i].page || rows[i].y - rows[k].y > 45) break;
+                    const below = rows[k].parts.find((q) => Math.abs(q.x - parts[j].x) < 30);
+                    if (below) { cands.push(clean(below.s)); break; }
+                }
+                const hit = cands.find((c) => c && !isLabel(c) && ok(c));
+                if (hit) return hit;
+            }
         }
     }
     return '';
 }
+const ACTION = [/^název\s+(stavby|akce|zakázky|projektu)\b\s*[:.]?/i, /^nazev\s+(stavby|akce)\b\s*[:.]?/i, /^akce\b\s*[:.]?/i,
+    /^stavba\b\s*[:.]?/i, /^předmětný\s+objekt(\/objekty)?\s*[:.]?/i, /^(zakázka|projekt)\b\s*[:.]?/i];
 
 function parcelFrom(text) {
     const m = text.match(/(?:parc(?:elní)?\.?\s*(?:č(?:\.|íslo|ísla)?|c\.)|p\.\s*č\.|pozemk(?:y|u|ek))\s*[:.]?\s*((?:st\.\s*)?\d+(?:\/\d+)?(?:\s*(?:,|a|\+)\s*(?:st\.\s*)?\d+(?:\/\d+)?)*)/i);
@@ -56,17 +72,18 @@ function cadastreFrom(text) {
  * ownIcos = IČO vlastních firem (zpracovatel na razítku), ta se přeskočí.
  */
 export async function readStamp(buffer, ownIcos = []) {
-    const lines = await pdfLines(buffer, 2);
+    const rows = await pdfRows(buffer, 2);
+    const lines = rows.map((r) => r.parts.map((q) => q.s.trim()).join('  ').replace(/\s{3,}/g, '  ').trim());
     const text = lines.join('\n');
     const out = { investor: '', address: '', ico: '', actionName: '', parcelNo: '', cadastre: '', lines: lines.length };
     if (!lines.length) return out;
 
-    out.investor = valueFor(lines, LABELS.investor);
-    out.actionName = valueFor(lines, LABELS.action);
+    out.investor = valueFor(rows, LABELS.investor);
+    out.actionName = valueFor(rows, ACTION);
 
-    const place = valueFor(lines, LABELS.place);
-    out.parcelNo = parcelFrom(text) || parcelFrom(place) || valueFor(lines, LABELS.parcel);
-    out.cadastre = cadastreFrom(text) || cadastreFrom(place) || valueFor(lines, LABELS.cadastre);
+    const place = valueFor(rows, LABELS.place, Boolean);
+    out.parcelNo = parcelFrom(text) || parcelFrom(place) || valueFor(rows, LABELS.parcel, (v) => /\d/.test(v));
+    out.cadastre = cadastreFrom(text) || cadastreFrom(place) || valueFor(rows, LABELS.cadastre, (v) => /\p{L}{3}/u.test(v));
     if (!out.cadastre && place) {
         // „Místo stavby: Brno, Žabovřesky“ – poslední část bez čísel
         const parts = place.split(',').map((s) => s.trim()).filter((s) => s && !/\d/.test(s));

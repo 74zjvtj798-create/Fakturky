@@ -70,7 +70,8 @@ export function invoiceHtml(invoice, company, paid) {
     const rows = (invoice.rows || []).filter((r) => sv(r.name).trim() !== '' || num(r.price) !== 0);
 
     return '' +
-        '<div class="invoice">' +
+        '<div class="invoice' + (invoice.test ? ' is-test' : '') + '">' +
+        (invoice.test ? '<div class="test-mark">ZKUŠEBNÍ</div>' : '') +
         '<div class="inv-head">' +
         '<div class="inv-title">' + (isProforma(invoice) ? 'Zálohová faktura – není daňovým dokladem' : co.platceDPH ? 'Faktura – daňový doklad' : 'Faktura') + '</div>' +
         '<div class="inv-number">' + esc(number) + '</div>' +

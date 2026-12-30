@@ -68,6 +68,11 @@ function loadPdfjs() {
 
 /** Text PDF po řádcích (položky se stejnou výškou na stránce = jeden řádek). */
 export async function pdfLines(buffer, maxPages = 0) {
+    return (await pdfRows(buffer, maxPages)).map((r) => r.parts.map((q) => q.s.trim()).join('  ').replace(/\s{3,}/g, '  ').trim());
+}
+
+/** Řádky i s polohou kusů textu: [{ page, y, parts: [{ x, s }] }] (shora dolů, zleva doprava). */
+export async function pdfRows(buffer, maxPages = 0) {
     const pdfjs = await loadPdfjs();
     const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;
     const lines = [];
@@ -87,7 +92,8 @@ export async function pdfLines(buffer, maxPages = 0) {
         rows.sort((a, b) => b.y - a.y);
         for (const r of rows) {
             r.parts.sort((a, b) => a.x - b.x);
-            lines.push(r.parts.map((q) => q.s.trim()).join('  ').replace(/\s{3,}/g, '  ').trim());
+            r.page = p;
+            lines.push(r);
         }
     }
     await doc.destroy();
