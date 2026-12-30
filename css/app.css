@@ -882,3 +882,21 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 }
 
 .inv-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 16px; }
+
+/* termíny a hlídač obratu */
+.ov-watch { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; margin-bottom: 24px; }
+.ov-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ov-card-head .ov-card-title { margin: 0; }
+.dl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dl-list li { display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid var(--panel-3); }
+.dl-list li:first-child { border-top: 0; }
+.dl-date { width: 88px; flex: none; display: flex; flex-direction: column; }
+.dl-text { display: flex; flex-direction: column; min-width: 0; }
+.dl-list li.soon .dl-date strong { color: var(--danger); }
+.meter + .meter { margin-top: 16px; }
+.meter-top { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
+.meter-track { height: 10px; border-radius: 6px; background: var(--panel-3); overflow: hidden; margin: 6px 0 4px; }
+.meter-fill { height: 100%; border-radius: 6px; background: var(--success); }
+.meter.warn .meter-fill { background: #f2a600; }
+.meter.danger .meter-fill { background: var(--danger); }
+@media (max-width: 900px) { .ov-watch { grid-template-columns: minmax(0, 1fr); } }

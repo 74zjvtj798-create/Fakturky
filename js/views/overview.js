@@ -7,7 +7,10 @@ import { esc, sv, fmtCZK, fmtDate, debounce } from '../util.js';
 import { invoiceTotals } from '../invoice.js';
 import { icon } from '../icons.js';
 import { confirmDialog, toast, formDialog } from '../ui.js';
-import { invoiceHtml } from '../print.js';
+import { invoiceHtml, printInvoices } from '../print.js';
+import { deadlines, deadlinesIcs } from '../deadlines.js';
+import { receipts } from './taxes.js';
+import { openModal } from '../ui.js';
 
 /** Vybrané faktury pro hromadné akce (id). Drží se jen v paměti. */
 const selected = new Set();
@@ -76,9 +79,11 @@ export function renderOverview(host) {
         '<option value="all"' + (f.year === 'all' ? ' selected' : '') + '>Všechny roky</option>' +
         years.map((y) => '<option value="' + y + '"' + (f.year === y ? ' selected' : '') + '>' + y + '</option>').join('') +
         '</select></label>' +
+        '<button class="btn" data-ov-archive title="Vytiskne všechny faktury vybraného roku najednou – v tiskovém okně zvolte Uložit jako PDF">' + icon('printer') + ' Archiv PDF</button>' +
         '</div>' +
 
         '<section class="ov-hero" id="overview-stats"></section>' +
+        watchHtml() +
 
         '<div class="ov-split">' +
         '<section class="ov-list" aria-label="Seznam faktur">' +
@@ -102,6 +107,73 @@ export function renderOverview(host) {
 
     lastPreviewHtml = '';
     renderOverviewList(host);
+}
+
+/* --------------------- termíny a hlídač obratu -------------------------- */
+
+const LIMITS = [
+    { v: 1000000, label: '1 mil. – 1. pásmo paušální daně (obecně)' },
+    { v: 1500000, label: '1,5 mil. – 1. pásmo paušální daně při 60% paušálu' },
+    { v: 2000000, label: '2 mil. – limit pro registraci k DPH' },
+];
+
+function watchHtml() {
+    const today = new Date().toISOString().slice(0, 10);
+    const year = today.slice(0, 4);
+    const list = deadlines(today, 3).slice(0, 5);
+    const days = (d) => Math.round((new Date(d + 'T12:00:00') - new Date(today + 'T12:00:00')) / 86400000);
+    const when = (n) => n === 0 ? 'dnes' : n === 1 ? 'zítra' : 'za ' + n + ' dní';
+    const invoiced = store.companyInvoices().filter((i) => sv(i.issueDate).startsWith(year) && !sv(i.kind).includes('proforma'))
+        .reduce((s, i) => s + invoiceTotals(i).payable, 0);
+    const received = receipts().filter((r) => r.date.startsWith(year)).reduce((s, r) => s + r.amount, 0);
+    const bar = (label, value, limit, sub) => {
+        const pct = Math.min(100, value / limit * 100);
+        const lvl = pct >= 90 ? 'danger' : pct >= 75 ? 'warn' : 'ok';
+        return '<div class="meter ' + lvl + '"><div class="meter-top"><span>' + esc(label) + '</span><strong>' + kc(value) + '</strong></div>' +
+            '<div class="meter-track" role="img" aria-label="' + esc(label + ': ' + Math.round(pct) + ' % z ' + kc(limit)) + '"><div class="meter-fill" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+            '<div class="meter-sub muted small">' + esc(sub) + ' · ' + Math.round(pct) + ' %</div></div>';
+    };
+    return '<section class="ov-watch">' +
+        '<div class="ov-card"><div class="ov-card-head"><h2 class="ov-card-title">Nejbližší termíny</h2>' +
+        '<button class="btn small" data-ov-ics title="Stáhne termíny na rok dopředu pro Google Kalendář nebo iPhone">' + icon('download') + ' Do kalendáře</button></div>' +
+        '<ul class="dl-list">' + list.map((d) => {
+            const n = days(d.date);
+            return '<li class="' + (n <= 3 ? 'soon' : '') + '"><span class="dl-date"><strong>' + esc(fmtDate(d.date)) + '</strong><span class="muted small">' + when(n) + '</span></span>' +
+                '<span class="dl-text">' + esc(d.title) + '<span class="muted small">' + esc(d.note) + '</span></span></li>';
+        }).join('') + '</ul>' +
+        '<p class="muted small" style="margin:8px 0 0"><button class="link-btn" data-ov-ics-help>Jak dostávat připomínky e-mailem?</button></p></div>' +
+        '<div class="ov-card"><h2 class="ov-card-title">Hlídač obratu ' + esc(year) + '</h2>' +
+        bar('Vystavené faktury', invoiced, 2000000, 'limit DPH 2 000 000 Kč za rok') +
+        bar('Přijaté platby (příjmy)', received, 1500000, '1. pásmo paušální daně při 60% paušálu: 1 500 000 Kč') +
+        '<p class="muted small" style="margin:10px 0 0">Pozor: i bez překročení limitu se plátcem / identifikovanou osobou stanete, když nakoupíte službu od firmy z EU (reklama, software, hosting).</p></div>' +
+        '</section>';
+}
+
+function icsDownload() {
+    const today = new Date().toISOString().slice(0, 10);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([deadlinesIcs(today)], { type: 'text/calendar' }));
+    a.download = 'fakturky-terminy.ics';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function icsHelp() {
+    openModal({
+        title: 'Připomínky termínů e-mailem',
+        size: 'wide',
+        bodyHtml:
+            '<p>Fakturky běží jen ve vašem prohlížeči, samy e-mail neodešlou. Termíny proto přenesete do kalendáře, který vám připomínky pošle.</p>' +
+            '<h4>Google Kalendář (e-mailem)</h4><ol>' +
+            '<li>Klikněte na <strong>Do kalendáře</strong> – stáhne se soubor <code>fakturky-terminy.ics</code>.</li>' +
+            '<li>V Google Kalendáři na počítači: vlevo <strong>Další kalendáře → + → Vytvořit nový kalendář</strong>, pojmenujte ho „Fakturky“.</li>' +
+            '<li>V nastavení kalendáře Fakturky → <strong>Oznámení pro celodenní události</strong> přidejte <strong>E-mail, 3 dny předem v 9:00</strong> (a třeba i 1 den předem).</li>' +
+            '<li><strong>Nastavení → Import a export → Import</strong>: vyberte stažený soubor a kalendář Fakturky.</li>' +
+            '<li>Zkontrolujte u jedné události, že má e-mailové oznámení.</li></ol>' +
+            '<h4>iPhone / iCloud</h4><p>Otevřete soubor na iPhonu a přidejte události do kalendáře. Upozornění nastavíte v <strong>Nastavení → Kalendář → Výchozí upozornění → Celodenní události</strong>.</p>' +
+            '<p class="muted small">Soubor obsahuje termíny na 13 měsíců dopředu. Jednou za rok (nebo po změně režimu daně) ho stáhněte a naimportujte znovu.</p>',
+        buttons: [{ label: 'Stáhnout soubor', variant: 'primary', onClick: () => { icsDownload(); return false; } }, { label: 'Zavřít', value: null }],
+    });
 }
 
 /** Skupiny pro koláč: top 5 odběratelů podle obratu + „Ostatní“. */
@@ -293,6 +365,8 @@ function renderPreview(host, list) {
         (status === 'paid'
             ? '<button class="btn" data-action="unmark-paid" data-id="' + id + '">' + icon('arrow-counterclockwise') + ' Zrušit úhradu</button>'
             : '<button class="btn dark" data-action="mark-paid" data-id="' + id + '">' + icon('check-lg') + ' Označit jako zaplacené</button>') +
+        (status === 'overdue' || status === 'partial'
+            ? '<button class="btn" data-ov-remind="' + id + '">' + icon('broadcast') + ' Upomínka</button>' : '') +
         '<button class="btn" data-action="duplicate-invoice" data-id="' + id + '">' + icon('copy') + ' Duplikovat</button>' +
         '<button class="btn del" data-action="delete-invoice" data-id="' + id + '">' + icon('trash') + ' Smazat</button>' +
         '</div>';
@@ -305,6 +379,46 @@ function renderPreview(host, list) {
     };
     frame.srcdoc = '<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><base href="' + esc(base) + '">' +
         '<link rel="stylesheet" href="css/print.css"><style>html,body{margin:0;background:#fff}body{padding:28px 30px}</style></head><body>' + html + '</body></html>';
+}
+
+/** Upomínka k faktuře po splatnosti: text ke zkopírování nebo otevření v e-mailu. */
+function reminderDialog(invoiceId) {
+    const inv = store.state.invoices.find((i) => i.id === invoiceId);
+    if (!inv) return;
+    const co = store.companyForInvoice(inv) || {};
+    const cust = inv.customerSnapshot || {};
+    const remaining = store.remainingOf(inv);
+    const days = Math.max(0, Math.round((Date.now() - new Date(sv(inv.dueDate) + 'T12:00:00')) / 86400000));
+    const known = store.state.customers.find((c) => (cust.ico && c.ico === cust.ico) || c.name === cust.name);
+    const email = sv(cust.email) || sv(known && known.email);
+    const subject = 'Upomínka – faktura ' + sv(inv.number);
+    const text = 'Dobrý den,\n\n' +
+        'dovoluji si upozornit, že faktura č. ' + sv(inv.number) + ' vystavená ' + fmtDate(inv.issueDate) +
+        ' byla splatná ' + fmtDate(inv.dueDate) + (days ? ' (' + days + ' dní po splatnosti)' : '') + ' a dosud neevidujeme její úhradu' +
+        (remaining < invoiceTotals(inv).payable - 0.005 ? ' v plné výši' : '') + '.\n\n' +
+        'Zbývá uhradit: ' + fmtCZK(remaining) + ' Kč\n' +
+        'Číslo účtu: ' + sv(co.account) + '\n' +
+        'Variabilní symbol: ' + sv(inv.vs) + '\n\n' +
+        'Pokud jste již platbu odeslali, považujte prosím tuto zprávu za bezpředmětnou.\n\n' +
+        'Děkuji a přeji hezký den\n' + sv(co.name) + (co.phone ? '\n' + sv(co.phone) : '');
+    openModal({
+        title: subject,
+        size: 'wide',
+        bodyHtml: '<label class="field"><span>Komu</span><input data-rm-to value="' + esc(email) + '" placeholder="e-mail odběratele"></label>' +
+            '<label class="field" style="margin-top:10px"><span>Text upomínky</span><textarea data-rm-text rows="14">' + esc(text) + '</textarea></label>',
+        buttons: [
+            { label: 'Zkopírovat text', onClick: ({ body }) => {
+                navigator.clipboard.writeText(body.querySelector('[data-rm-text]').value).then(() => toast('Zkopírováno.', 'ok'));
+                return false;
+            } },
+            { label: 'Otevřít v e-mailu', variant: 'primary', onClick: ({ body }) => {
+                const to = body.querySelector('[data-rm-to]').value.trim();
+                location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) +
+                    '&body=' + encodeURIComponent(body.querySelector('[data-rm-text]').value);
+                return null;
+            } },
+        ],
+    });
 }
 
 function plural(n, one, few, many) { return n === 1 ? one : n > 1 && n < 5 ? few : many; }
@@ -398,6 +512,19 @@ export function bindOverview(host) {
     });
 
     host.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-ov-ics]')) { icsDownload(); return; }
+        if (e.target.closest('[data-ov-ics-help]')) { icsHelp(); return; }
+        if (e.target.closest('[data-ov-archive]')) {
+            const list = store.companyInvoices().filter((i) => matches(i, store.state.filters, store.state.search))
+                .sort((a, b) => sv(a.issueDate).localeCompare(sv(b.issueDate)));
+            if (!list.length) { toast('Žádné faktury k tisku.', 'info'); return; }
+            const yr = store.state.filters.year;
+            if (!await confirmDialog({ title: 'Archiv PDF – ' + list.length + ' faktur', okLabel: 'Otevřít tisk',
+                body: 'Vytisknou se všechny faktury ' + (yr === 'all' ? 'ze všech let' : 'roku ' + yr) + ', které odpovídají filtrům (každá na samostatné stránce). V tiskovém okně zvolte „Uložit jako PDF“.' })) return;
+            printInvoices(list, 'faktury-' + (yr === 'all' ? 'vse' : yr));
+            return;
+        }
+        if (e.target.closest('[data-ov-remind]')) { reminderDialog(e.target.closest('[data-ov-remind]').dataset.ovRemind); return; }
         const pick = e.target.closest('[data-preview]');
         if (pick) {
             previewId = pick.dataset.preview;

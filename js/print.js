@@ -160,6 +160,29 @@ function printTitle(invoice) {
 }
 
 /** Vykreslí fakturu do tiskové vrstvy a spustí tisk. */
+/** Vytiskne víc faktur najednou (každá na nové stránce) – „archiv“ do jednoho PDF. */
+export function printInvoices(list, title) {
+    let host = document.getElementById('print-area');
+    if (!host) { host = document.createElement('div'); host.id = 'print-area'; document.body.appendChild(host); }
+    host.innerHTML = list.map((inv) => '<div class="print-page">' +
+        invoiceHtml(inv, store.companyForInvoice(inv), store.paidAmount(inv.id)) + '</div>').join('');
+    document.body.classList.add('printing');
+    const prevTitle = document.title;
+    document.title = title || 'faktury';
+    let restored = false;
+    const cleanup = () => {
+        if (restored) return;
+        restored = true;
+        document.body.classList.remove('printing');
+        document.title = prevTitle;
+        window.removeEventListener('afterprint', cleanup);
+        window.removeEventListener('focus', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.addEventListener('focus', cleanup);
+    setTimeout(() => window.print(), 60);
+}
+
 export function printInvoice(invoice, company, paid) {
     let host = document.getElementById('print-area');
     if (!host) {

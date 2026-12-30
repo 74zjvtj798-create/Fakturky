@@ -7,6 +7,7 @@
  * ------------------------------------------------------------------------- */
 import * as store from '../store.js';
 import { esc, sv, num, fmtCZK, fmtDate, todayStr } from '../util.js';
+import { deadlines } from '../deadlines.js';
 
 /** Výchozí parametry; průměrná mzda pro rok 2026 (ověřte pro další roky). */
 const DEFAULTS = { pct: 60, avgWage: 48967, sleva: 30840 };
@@ -36,7 +37,7 @@ export function taxCalc(income, pct, avg, sleva) {
 }
 
 /** Přijaté platby k fakturám aktivní firmy: [{date, number, customer, amount}]. */
-function receipts() {
+export function receipts() {
     const invoices = new Map(store.companyInvoices().map((i) => [i.id, i]));
     const out = [];
     for (const p of store.companyPayments()) {
@@ -78,8 +79,9 @@ export function renderTaxes(host) {
         stat('Příjmy ' + year, kc(r.income)) +
         stat('Celkem odvody za rok', kc(r.sum), 'warn') +
         stat('Průměrně měsíčně', kc(r.sum / 12)) +
-        stat('Paušální daň, 2. pásmo', '16 745 Kč měsíčně') +
         '</div>' +
+
+        pausalniCard(r, p) +
 
         '<div class="card"><h3 style="margin-top:0">Výpočet pro výdajový paušál ' + esc(p.pct) + ' %</h3>' +
         '<div class="table-wrap"><table><tbody>' +
@@ -96,10 +98,12 @@ export function renderTaxes(host) {
 
         settleCard(year, r) +
 
-        '<div class="card"><h3 style="margin-top:0">Co a kdy podat</h3><ul>' +
-        '<li><strong>Daňové přiznání</strong> za rok ' + esc(year) + ': do 1. dubna na papíře, do začátku května elektronicky.</li>' +
-        '<li><strong>Přehled pro ČSSZ</strong> a <strong>přehled pro zdravotní pojišťovnu</strong>: do měsíce po termínu přiznání.</li>' +
-        '<li>Doplatky daně i pojištění zaplaťte ve stejných termínech.</li></ul></div>' +
+        '<div class="card"><h3 style="margin-top:0">Termíny na rok dopředu</h3>' +
+        '<div class="table-wrap"><table><tbody>' +
+        deadlines(todayStr(), 13).filter((d) => d.kind === 'tax').map((d) => '<tr><td style="white-space:nowrap"><strong>' + esc(fmtDate(d.date)) + '</strong></td><td>' + esc(d.title) +
+            '<div class="muted small">' + esc(d.note) + '</div></td></tr>').join('') +
+        '</tbody></table></div>' +
+        '<p class="muted small">Měsíční zálohy a všechny termíny si můžete stáhnout do kalendáře v Přehledu (karta Nejbližší termíny → Do kalendáře).</p></div>' +
 
         '<div class="card"><h3 style="margin-top:0">Parametry výpočtu</h3>' +
         '<div class="filters" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">' +
@@ -117,6 +121,52 @@ export function renderTaxes(host) {
               '</tbody></table></div>'
             : '<p class="muted">V tomto roce zatím nejsou žádné přijaté platby přiřazené k fakturám.</p>') +
         '</div>';
+}
+
+/**
+ * Pásmo paušální daně podle příjmů a výdajového paušálu (předpoklad: všechny
+ * příjmy jsou z činnosti s tímto paušálem, tj. podmínka 75 % je splněna).
+ */
+function pausalBand(income, pct) {
+    if (income <= 1000000 || (income <= 1500000 && pct >= 60) || (income <= 2000000 && pct >= 80)) return 1;
+    if (income <= 1500000 || (income <= 2000000 && pct >= 60)) return 2;
+    if (income <= 2000000) return 3;
+    return 0;
+}
+
+/** Měsíční částka 1. pásma: 100 Kč daň + min. zdravotní + sociální z minima navýšeného o 15 %. */
+function band1Amount(avg) {
+    const hel = Math.ceil(Math.ceil(avg * 0.5) * 0.135);
+    const soc = Math.ceil(Math.ceil(Math.ceil(avg * 0.35) * 1.15) * 0.292);
+    return 100 + hel + soc;
+}
+
+function pausalniCard(r, p) {
+    const band = pausalBand(r.income, +p.pct);
+    const st = store.state.settings;
+    const amounts = { 1: band1Amount(p.avgWage), 2: 16745, 3: 27139, ...(st.pausalAmounts || {}) };
+    const regime = st.taxRegime === 'pausalni-dan' ? 'pausalni-dan' : 'pausal';
+    const monthly = band ? num(amounts[band]) : 0;
+    const yearly = monthly * 12;
+    const diff = r.sum - yearly;
+    return '<div class="card"><h3 style="margin-top:0">Vyplatí se paušální daň?</h3>' +
+        (band
+            ? '<p>Podle příjmů <strong>' + esc(kc(r.income)) + '</strong> a paušálu ' + esc(p.pct) + ' % byste spadal do <strong>' + band + '. pásma</strong>.</p>' +
+              '<div class="table-wrap"><table><tbody>' +
+              '<tr><td>Současný režim (daň + sociální + zdravotní za rok)</td><td style="text-align:right;white-space:nowrap">' + esc(kc(r.sum)) + '</td></tr>' +
+              '<tr><td>Paušální daň ' + band + '. pásmo: <input data-pausal-amount="' + band + '" inputmode="numeric" style="max-width:110px;text-align:right" value="' + esc(monthly) + '"> Kč × 12</td>' +
+              '<td style="text-align:right;white-space:nowrap">' + esc(kc(yearly)) + '</td></tr>' +
+              '<tr><td><strong>' + (diff > 0 ? 'Paušální daň by vyšla levněji o' : 'Současný režim vychází levněji o') + '</strong></td>' +
+              '<td style="text-align:right;white-space:nowrap"><strong style="color:' + (diff > 0 ? 'var(--success)' : 'var(--text)') + '">' + esc(kc(Math.abs(diff))) + '</strong></td></tr>' +
+              '</tbody></table></div>' +
+              '<p class="muted small">Výhoda paušální daně: žádné přiznání ani přehledy, jedna platba do 20. dne v měsíci. Nevýhoda: nižší budoucí důchod a nemáte nárok na slevy (např. na děti). ' +
+              'Přihláška se podává finančnímu úřadu <strong>do 10. ledna</strong> (posouvá se na nejbližší pracovní den). Měsíční částku pásma ' +
+              (band === 1 ? 'jsem dopočítal z průměrné mzdy (orientačně)' : 'jsem předvyplnil podle roku 2025') + ' – <strong>ověřte ji na financnisprava.cz</strong> a případně přepište.</p>'
+            : '<p>S příjmy nad 2 mil. Kč se paušální daň použít nedá.</p>') +
+        '<label class="field" style="max-width:440px;margin-top:8px"><span>Jak teď platíte (podle toho se počítají termíny)</span><select data-tax-regime>' +
+        '<option value="pausal"' + (regime === 'pausal' ? ' selected' : '') + '>Výdajový paušál – přiznání, přehledy, zálohy</option>' +
+        '<option value="pausalni-dan"' + (regime === 'pausalni-dan' ? ' selected' : '') + '>Paušální daň – jedna měsíční platba</option>' +
+        '</select></label></div>';
 }
 
 /** Zálohy zaplacené za daný rok (zadává uživatel) → doplatky po podání. */
@@ -171,6 +221,13 @@ export function bindTaxes(host) {
             const all = { ...(store.state.settings.taxPaid || {}) };
             all[year] = { ...paidFor(year), [t.dataset.taxPaid]: t.value.trim() === '' ? '' : num(t.value.replace(/\s/g, '').replace(',', '.')) };
             await store.setSetting('taxPaid', all);
+            renderTaxes(host);
+            return;
+        }
+        if (t.matches('[data-tax-regime]')) { await store.setSetting('taxRegime', t.value); renderTaxes(host); return; }
+        if (t.matches('[data-pausal-amount]')) {
+            const all = { ...(store.state.settings.pausalAmounts || {}), [t.dataset.pausalAmount]: num(t.value.replace(/\s/g, '')) };
+            await store.setSetting('pausalAmounts', all);
             renderTaxes(host);
             return;
         }
