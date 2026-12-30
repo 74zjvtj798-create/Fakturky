@@ -80,10 +80,11 @@ let showAllOutgoing = false;
 function outgoingCard() {
     const out = store.companyPayments().filter((p) => p.kind === 'outgoing')
         .sort((a, b) => sv(b.valueDate).localeCompare(sv(a.valueDate)));
-    const levies = out.filter((p) => p.levy);
+    const levies = out.filter((p) => p.levy && p.levy !== 'own');
+    const ownCount = out.filter((p) => p.levy === 'own').length;
     const shown = showAllOutgoing ? out : levies;
     const opt = (p) => '<select data-levy="' + esc(p.id) + '" aria-label="Typ platby">' +
-        [['', 'Jiná platba'], ['social', store.LEVY_LABEL.social], ['health', store.LEVY_LABEL.health], ['tax', store.LEVY_LABEL.tax], ['paus', store.LEVY_LABEL.paus]]
+        [['', 'Jiná platba'], ['social', store.LEVY_LABEL.social], ['health', store.LEVY_LABEL.health], ['tax', store.LEVY_LABEL.tax], ['paus', store.LEVY_LABEL.paus], ['own', store.LEVY_LABEL.own]]
             .map(([v, l]) => '<option value="' + v + '"' + ((p.levy || '') === v ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>';
     const rec = store.recurringOutgoing();
     const recHtml = rec.length
@@ -95,10 +96,15 @@ function outgoingCard() {
               '<td>' + opt({ id: g.id, levy: '' }) + '</td></tr>').join('') +
           '</tbody></table></div></div>'
         : '';
+    const personalHtml = '<details class="personal-box"' + (store.personalAccounts().length ? '' : ' open') + '><summary><strong>Moje osobní účty</strong> ' +
+        '<span class="muted small">' + (store.personalAccounts().length ? store.personalAccounts().length + ' účty · převody na ně se nepočítají (' + ownCount + ' plateb)' : 'domácnost, osobní spotřeba – převody na ně se vyřadí') + '</span></summary>' +
+        '<p class="muted small" style="margin:6px 0">Zadejte čísla účtů ve tvaru <code>číslo/kód banky</code>, každé na nový řádek. Platby na tyto účty i z nich se neukážou mezi pojištěním a nebudou se brát jako příjem. Uloží se jen v tomto prohlížeči.</p>' +
+        '<textarea data-personal-accounts rows="3" placeholder="123456789/5500">' + esc((store.state.settings.personalAccounts || []).join('\n')) + '</textarea>' +
+        '<div class="dialog-toolbar" style="margin-top:6px"><button class="btn primary small" data-personal-save>Uložit a přetřídit platby</button></div></details>';
     return '<div class="card" style="margin-top:16px"><div class="view-head" style="margin:0 0 8px"><h3 style="margin:0">Odchozí platby: pojištění a daně</h3>' +
         '<div class="view-head-actions"><label class="inline"><input type="checkbox" data-out-all' + (showAllOutgoing ? ' checked' : '') + '> Zobrazit všechny odchozí (' + out.length + ')</label></div></div>' +
         (out.length
-            ? recHtml + '<p class="muted small">Platby ČSSZ, zdravotní pojišťovně a finančnímu úřadu se poznají podle zprávy pro příjemce. Když se trefí špatně, změňte typ – ' +
+            ? personalHtml + recHtml + '<p class="muted small">Platby ČSSZ, zdravotní pojišťovně a finančnímu úřadu se poznají podle zprávy pro příjemce. Když se trefí špatně, změňte typ – ' +
               'aplikace si protiúčet zapamatuje a podle něj označí i další platby. Součty se propíšou do „zaplacených záloh“ na stránce Daně.</p>' +
               (shown.length
                 ? '<div class="table-wrap"><table><thead><tr><th>Datum</th><th style="text-align:right">Částka</th><th>Protiúčet</th><th>VS</th><th>Zpráva</th><th>Typ</th></tr></thead><tbody>' +
@@ -430,6 +436,12 @@ export function bindBank(host) {
     });
 
     host.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-personal-save]')) {
+            const r = await store.setPersonalAccounts(host.querySelector('[data-personal-accounts]').value);
+            toast('Osobní účty uloženy, přetříděno plateb: ' + r.n + (r.bad.length ? '. Nerozpoznáno: ' + r.bad.join(', ') + ' (zadejte jako číslo/kód banky)' : '.'), r.bad.length ? 'info' : 'ok');
+            renderBank(host);
+            return;
+        }
         const el = e.target.closest('[data-action], [data-bulk]');
         if (!el) return;
         const action = el.dataset.action || '';

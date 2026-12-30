@@ -868,7 +868,7 @@ export async function importAbo(text, fileName) {
             if (out.levy) stats.levies = (stats.levies || 0) + 1;
             continue;
         }
-        const kind = classify(item, ownAccounts) === 'internal' ? 'internal' : 'invoice';
+        const kind = classify(item, ownAccounts) === 'internal' || isPersonal(item) ? 'internal' : 'invoice';
         if (kind === 'internal') stats.internal++;
         const refund = kind === 'invoice' ? refundAccountFor({ contraAccount: item.contraAccount, contraBank: item.contraBank }) : null;
         if (refund) stats.refunds++;
@@ -899,6 +899,7 @@ export async function importAbo(text, fileName) {
     }
 
     stats.levies = (stats.levies || 0) + await redetectLevies();
+    await applyPersonal();
 
     // automatické párování – i starších nespárovaných plateb (faktury mohly přibýt po importu výpisu)
     const auto = await autoMatchAll({ silent: true });
@@ -1276,11 +1277,47 @@ export async function cleanupDemo(keepId) {
 
 /* ------------------------- odchozí platby: pojistné a daň ----------------- */
 
-export const LEVY_LABEL = { social: 'Sociální pojištění', health: 'Zdravotní pojištění', tax: 'Daň (finanční úřad)', paus: 'Paušální daň' };
+export const LEVY_LABEL = { social: 'Sociální pojištění', health: 'Zdravotní pojištění', tax: 'Daň (finanční úřad)', paus: 'Paušální daň', own: 'Osobní (vlastní účet)' };
+
+/* Osobní účty uživatele (domácnost, osobní spotřeba) – zadává je sám v Bance,
+ * ukládají se jen v prohlížeči. Převody na ně / z nich nejsou příjem ani odvod. */
+const parseAcc = (s) => {
+    const m = sv(s).replace(/\s/g, '').match(/^([\d-]+)\/(\d{4})$/);
+    return m ? normAccount(m[1]) + '/' + m[2] : '';
+};
+export function personalAccounts() {
+    return (state.settings.personalAccounts || []).map(parseAcc).filter(Boolean);
+}
+export const isPersonal = (p) => personalAccounts().includes(accKey(p));
+
+/** Uloží seznam osobních účtů a přetřídí podle něj už nahrané platby. */
+export async function setPersonalAccounts(text) {
+    const list = sv(text).split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+    const bad = list.filter((x) => !parseAcc(x));
+    state.settings.personalAccounts = list.filter((x) => parseAcc(x));
+    await db.setMeta('settings', state.settings);
+    const n = await applyPersonal();
+    emit();
+    return { n, bad };
+}
+
+/** Odchozí na osobní účet → „osobní“, příchozí z osobního účtu (nespárované) → vlastní převod. */
+export async function applyPersonal() {
+    const own = new Set(personalAccounts());
+    if (!own.size) return 0;
+    let n = 0;
+    for (const p of state.payments) {
+        if (!own.has(accKey(p))) continue;
+        if (p.kind === 'outgoing' && p.levy !== 'own') { p.levy = 'own'; await db.put('payments', p); n++; }
+        else if (p.kind === 'invoice' && !(p.allocations || []).length) { p.kind = 'internal'; await db.put('payments', p); n++; }
+    }
+    return n;
+}
 const accKey = (o) => normAccount(o.contraAccount) + '/' + digitsOnly(o.contraBank);
 
 /** Odhad, komu odchozí platba šla: podle dřív označeného protiúčtu, jinak podle textu zprávy. */
 export function levyFor(item) {
+    if (isPersonal(item)) return 'own';
     const rules = state.settings.levyAccounts || {};
     const k = accKey(item);
     if (rules[k] !== undefined) return rules[k] || '';

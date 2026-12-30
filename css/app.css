@@ -960,3 +960,6 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 .home-fab:hover { filter: brightness(1.06); }
 .home-fab[hidden] { display: none; }
 @media print { .home-fab { display: none !important; } }
+.personal-box { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; background: var(--panel-2); }
+.personal-box summary { cursor: pointer; }
+.personal-box textarea { width: 100%; font-family: ui-monospace, monospace; }
