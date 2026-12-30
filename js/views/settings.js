@@ -10,6 +10,7 @@ import { buildDemoAbo } from '../demo-abo.js';
 import { downloadBackup, backupText, backupWarnDays, backupStale } from '../backup.js';
 import { allThemes, THEME_DEFAULTS, normalizeTheme, resolveTheme } from '../themes.js';
 import { icon } from '../icons.js';
+import { INVOICE_FIELDS } from '../print.js';
 import { APP_NAME, APP_BASED_ON, APP_URL, APP_VERSION, APP_AUTHOR, APP_AUTHOR_URL, APP_LICENSE, APP_YEAR } from '../appinfo.js';
 
 let versionRetryDone = false;
@@ -59,6 +60,7 @@ export function renderSettings(host) {
         ' (prefix + rok + kód firmy + pořadí). Variabilní symbol = posledních 10 číslic. Pořadí se resetuje každý rok.</p>' +
         '</div>' +
 
+        invoiceFieldsCard() +
         lockCardHtml() +
         '<div class="card"><h3>Záloha dat</h3>' +
         '<p class="muted small">Vše je uloženo v tomto prohlížeči (IndexedDB). Zálohu si stáhněte jako soubor JSON – ' +
@@ -287,6 +289,20 @@ function updateInstall(host) {
 
 /* --------------------------- obsluha ------------------------------------ */
 
+function invoiceFieldsCard() {
+    const st = store.state.settings;
+    const hidden = st.invoiceHidden || [];
+    return '<div class="card"><h3>Co se zobrazí na faktuře</h3>' +
+        '<p class="muted small">Odškrtnuté údaje se na faktuře (v náhledu, tisku i PDF) nezobrazí. Platí pro všechny faktury.</p>' +
+        '<div class="inv-fields">' +
+        INVOICE_FIELDS.map(([k, label]) => '<label class="inline"><input type="checkbox" data-inv-show="' + k + '"' +
+            (hidden.includes(k) ? '' : ' checked') + '> ' + esc(label) + '</label>').join('') +
+        '</div>' +
+        '<label class="inline" style="margin-top:12px"><input type="checkbox" data-setting="invoiceHideEmpty"' +
+        (st.invoiceHideEmpty === false ? '' : ' checked') + '> Nevyplněné údaje skrýt automaticky (např. WWW, BIC)</label>' +
+        '</div>';
+}
+
 export function bindSettings(host) {
     if (host.dataset.settingsBound) return;
     host.dataset.settingsBound = '1';
@@ -326,6 +342,12 @@ export function bindSettings(host) {
         if (key === 'platceDPH' && company) {
             company.platceDPH = e.target.checked;
             save();
+        }
+        if (e.target.dataset.invShow) {
+            const set = new Set(store.state.settings.invoiceHidden || []);
+            if (e.target.checked) set.delete(e.target.dataset.invShow); else set.add(e.target.dataset.invShow);
+            store.setSetting('invoiceHidden', [...set]);
+            return;
         }
         // obecné nastavení aplikace (připomínka zálohy)
         const setting = e.target.dataset.setting;

@@ -4,6 +4,30 @@
 import { esc, sv, num, fmtCZK, fmtDate } from './util.js';
 import { totals, rowTotal, buildSpd, ibanFromAccount, STATUS_LABEL, statusOf, isHourUnit, isProforma } from './invoice.js';
 import { qrSvg } from './qr.js';
+import * as store from './store.js';
+
+/** Řádky faktury, které jdou v Nastavení skrýt (klíč → popisek). */
+export const INVOICE_FIELDS = [
+    ['phone', 'Telefon'], ['email', 'E-mail'], ['web', 'WWW'],
+    ['bank', 'Banka'], ['account', 'Bankovní účet'], ['iban', 'IBAN'], ['bic', 'BIC'],
+    ['vs', 'Variabilní symbol'], ['ks', 'Konstantní symbol'], ['ss', 'Specifický symbol'], ['qr', 'QR platba'],
+    ['contractNo', 'Číslo smlouvy'], ['projectNo', 'Zakázka'], ['orderNo', 'Objednávka'], ['payment', 'Forma úhrady'],
+];
+
+/** Má se řádek na faktuře ukázat? (skrytý v Nastavení, nebo prázdný a prázdné se skrývají) */
+function shown(key, value) {
+    const st = store.state.settings || {};
+    if ((st.invoiceHidden || []).includes(key)) return false;
+    if (st.invoiceHideEmpty !== false && !String(value ?? '').trim()) return false;
+    return true;
+}
+
+/** Tabulka jen z řádků, které se mají ukázat: [klíč, popisek, hodnota, html?]. */
+function rowsTable(cls, rows) {
+    const out = rows.filter(([k, , v]) => shown(k, v))
+        .map(([, label, v, html]) => '<tr><th>' + esc(label) + '</th><td>' + (html || esc(v)) + '</td></tr>').join('');
+    return out ? '<table class="' + cls + '">' + out + '</table>' : '';
+}
 import { APP_NAME, APP_URL, APP_CREDIT } from './appinfo.js';
 
 const qty = (v, unit) => {
@@ -54,36 +78,27 @@ export function invoiceHtml(invoice, company, paid) {
         '<div class="inv-grid">' +
         '<div class="col-left">' +
         partyBlock('Dodavatel:', co) +
-        '<div class="contact-block">' +
-        '<table class="contact-table">' +
-        '<tr><th>Telefon:</th><td>' + esc(co.phone || '') + '</td></tr>' +
-        '<tr><th>E-mail:</th><td>' + esc(co.email || '') + '</td></tr>' +
-        '<tr><th>WWW:</th><td>' + esc(co.web || '') + '</td></tr>' +
-        '</table>' +
-        '</div>' +
-        '<div class="bank-block">' +
-        '<table class="bank-table">' +
-        '<tr><th>Banka:</th><td>' + esc(co.bank || '') + '</td></tr>' +
-        '<tr><th>Bankovní účet:</th><td><span class="boxed">' + esc(co.account || '') + '</span></td></tr>' +
-        '<tr><th>IBAN:</th><td>' + esc(iban || '') + '</td></tr>' +
-        '<tr><th>BIC:</th><td>' + esc('') + '</td></tr>' +
-        '<tr><th>Var. sym.:</th><td>' + esc(sv(invoice.vs)) + '</td></tr>' +
-        '<tr><th>Konst. sym.:</th><td>' + esc(ks) + '</td></tr>' +
-        '<tr><th>Spec. sym.:</th><td>' + esc(ss) + '</td></tr>' +
-        '</table>' +
-        (spd ? '<div class="inv-qr">' + qrSvg(spd, 132) + '<div class="qr-caption">QR platba</div></div>' : '') +
-        '</div>' +
+        (() => {
+            const contact = rowsTable('contact-table', [
+                ['phone', 'Telefon:', co.phone], ['email', 'E-mail:', co.email], ['web', 'WWW:', co.web]]);
+            const bank = rowsTable('bank-table', [
+                ['bank', 'Banka:', co.bank],
+                ['account', 'Bankovní účet:', co.account, co.account ? '<span class="boxed">' + esc(co.account) + '</span>' : ''],
+                ['iban', 'IBAN:', iban], ['bic', 'BIC:', co.bic || ''],
+                ['vs', 'Var. sym.:', sv(invoice.vs)], ['ks', 'Konst. sym.:', ks], ['ss', 'Spec. sym.:', ss]]);
+            const qr = spd && shown('qr', 'x') ? '<div class="inv-qr">' + qrSvg(spd, 132) + '<div class="qr-caption">QR platba</div></div>' : '';
+            return (contact ? '<div class="contact-block">' + contact + '</div>' : '') +
+                (bank || qr ? '<div class="bank-block">' + bank + qr + '</div>' : '');
+        })() +
         '</div>' +
 
         '<div class="col-right">' +
         partyBlock('Odběratel – sídlo:', cust) +
+        rowsTable('meta-table', [
+            ['contractNo', 'Číslo smlouvy:', invoice.contractNo || ''], ['projectNo', 'Zakázka:', invoice.projectNo || ''],
+            ['orderNo', 'Objednávka:', invoice.orderNo || '']]) +
         '<table class="meta-table">' +
-        '<tr><th>Číslo smlouvy:</th><td>' + esc(invoice.contractNo || '') + '</td></tr>' +
-        '<tr><th>Zakázka:</th><td>' + esc(invoice.projectNo || '') + '</td></tr>' +
-        '<tr><th>Objednávka:</th><td>' + esc(invoice.orderNo || '') + '</td></tr>' +
-        '</table>' +
-        '<table class="meta-table">' +
-        '<tr><th>Forma úhrady:</th><td>Převodem</td></tr>' +
+        (shown('payment', 'x') ? '<tr><th>Forma úhrady:</th><td>Převodem</td></tr>' : '') +
         '<tr><th>Vystaveno:</th><td>' + esc(fmtDate(invoice.issueDate)) + '</td></tr>' +
         '<tr><th>Datum splatnosti:</th><td><span class="boxed">' + esc(fmtDate(invoice.dueDate)) + '</span></td></tr>' +
         '</table>' +
