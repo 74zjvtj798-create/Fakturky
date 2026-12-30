@@ -232,7 +232,7 @@ function advancesCard(year) {
             ? '<p class="small" style="background:var(--warn-weak);color:var(--warn);padding:8px 10px;border-radius:10px">Ve výpisech jsem zatím žádné platby na OSSZ ani zdravotní pojišťovnu nenašel. ' +
               'Naimportujte výpisy (i znovu – nic se nezdvojí) a v <button class="link-btn" data-action="go" data-view="bank">Bance</button> u „Odchozí platby: pojištění a daně“ označte, které platby to jsou. Nebo částky napište sem ručně.</p>'
             : '') +
-        '<p class="muted small">Zelené částky se načetly z výpisů z banky, ostatní doplňte ručně. Zdravotní záloha zaplacená do 8. dne se počítá k předchozímu měsíci. Součty se propíšou do doplatků níže.</p>' +
+        '<p class="muted small">Zelené částky se načetly z výpisů z banky, ostatní doplňte ručně. Zdravotní záloha zaplacená do 8. dne a sociální zaplacená 1.–7. dne (trvalý příkaz posunutý kvůli víkendu) se počítají k předchozímu měsíci. Součty se propíšou do doplatků níže.</p>' +
         '<div class="table-wrap"><table class="adv-table"><thead><tr><th>Měsíc</th><th style="text-align:right">Sociální (OSSZ)</th><th style="text-align:right">Zdravotní (VZP)</th></tr></thead><tbody>' +
         MONTH_NAMES.map((n, i) => '<tr><td>' + n + '</td>' + cell('soc', i) + cell('hel', i) + '</tr>').join('') +
         '<tr><td><strong>Celkem</strong></td><td style="text-align:right"><strong>' + esc(kc(a.soc.total)) + '</strong></td><td style="text-align:right"><strong>' + esc(kc(a.hel.total)) + '</strong></td></tr>' +

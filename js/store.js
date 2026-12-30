@@ -1370,8 +1370,11 @@ export async function setLevy(paymentId, levy) {
 /** Součet odchozích plateb daného typu za rok (zdravotní: za prosinec se platí do 8. ledna). */
 export function levyPaid(year, levy, companyId = state.activeCompanyId) {
     const y = String(year);
-    const from = levy === 'health' ? y + '-01-09' : y + '-01-01';
-    const to = levy === 'health' ? (+y + 1) + '-01-08' : y + '-12-31';
+    // Zdravotní za prosinec se platí do 8. ledna. Sociální placená trvalým příkazem
+    // koncem měsíce může kvůli víkendu odejít až 1.–7. dalšího měsíce.
+    const socShift = levy === 'social' && advanceDay() >= 20;
+    const from = levy === 'health' ? y + '-01-09' : socShift ? y + '-01-08' : y + '-01-01';
+    const to = levy === 'health' ? (+y + 1) + '-01-08' : socShift ? (+y + 1) + '-01-07' : y + '-12-31';
     const list = state.payments.filter((p) => p.companyId === companyId && p.kind === 'outgoing' && p.levy === levy &&
         sv(p.valueDate).slice(0, 10) >= from && sv(p.valueDate).slice(0, 10) <= to);
     return { sum: list.reduce((s, p) => s + num(p.amount), 0), count: list.length, list };
@@ -1383,7 +1386,8 @@ export function levyMonths(year, levy, companyId = state.activeCompanyId) {
     for (const p of levyPaid(year, levy, companyId).list) {
         const d = sv(p.valueDate).slice(0, 10);
         let y = +d.slice(0, 4), m = +d.slice(5, 7);
-        if (levy === 'health' && +d.slice(8, 10) <= 8) { m -= 1; if (m === 0) { m = 12; y -= 1; } }
+        const day = +d.slice(8, 10);
+        if ((levy === 'health' && day <= 8) || (levy === 'social' && day <= 7 && advanceDay() >= 20)) { m -= 1; if (m === 0) { m = 12; y -= 1; } }
         if (y !== +year) continue;
         months[m - 1].sum += num(p.amount);
         months[m - 1].count++;
