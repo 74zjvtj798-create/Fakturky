@@ -949,3 +949,14 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 
 /* horní lišta vždy viditelná (i na mobilu, kde se posouvá celá stránka) */
 @media (min-width: 701px) { .topbar { position: sticky; top: 0; } }
+
+/* plovoucí návrat na úvodní přehled */
+.home-fab {
+    position: fixed; right: 20px; bottom: 20px; z-index: 2000;
+    border: 0; border-radius: 999px; padding: 12px 18px;
+    background: var(--primary); color: #fff; font: inherit; font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .18); cursor: pointer;
+}
+.home-fab:hover { filter: brightness(1.06); }
+.home-fab[hidden] { display: none; }
+@media print { .home-fab { display: none !important; } }

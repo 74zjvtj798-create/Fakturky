@@ -140,6 +140,14 @@ function updateVersionLabels() {
 
 /* --------------------------- navigace ----------------------------------- */
 
+function scrollHome() {
+    const main = document.getElementById('main');
+    if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const shell = document.querySelector('.shell');
+    if (shell) shell.scrollTop = 0;
+}
+
 async function navigate(view) {
     if (store.state.view === 'invoice' && view !== 'invoice') {
         await store.flushEditing();
@@ -171,7 +179,12 @@ document.addEventListener('click', async (e) => {
 
     switch (action) {
         case 'go':
+            // Logo / Faktury / „Domů“ = úvodní přehled: zrušit filtr stavu a vyjet nahoru
+            if (el.dataset.view === 'overview' && (store.state.view === 'overview' || el.dataset.home !== undefined)) {
+                store.state.filters.status = 'all';
+            }
             await navigate(el.dataset.view);
+            if (el.dataset.view === 'overview') scrollHome();
             return;
         case 'demo-quick-clean': {
             // Jediná firma → smažeme ukázková data rovnou; víc firem → výběr v Nastavení.
@@ -517,3 +530,19 @@ window.checkForUpdate = async () => {
 };
 
 document.addEventListener('DOMContentLoaded', boot);
+
+/* Plovoucí tlačítko „Domů“: ukáže se, když je přehled posunutý dolů nebo vyfiltrovaný. */
+(function homeFab() {
+    const update = () => {
+        const fab = document.querySelector('.home-fab');
+        if (!fab) return;
+        const main = document.getElementById('main');
+        const scrolled = Math.max(main ? main.scrollTop : 0, window.scrollY) > 300;
+        const filtered = store.state.view === 'overview' && store.state.filters && store.state.filters.status && store.state.filters.status !== 'all';
+        fab.hidden = !(store.state.view === 'overview' ? (scrolled || filtered) : scrolled);
+    };
+    document.addEventListener('scroll', update, true);
+    document.addEventListener('click', () => setTimeout(update, 50), true);
+    document.addEventListener('change', () => setTimeout(update, 50), true);
+    setInterval(update, 1500);
+})();
