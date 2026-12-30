@@ -11,6 +11,7 @@ import { deadlines } from '../deadlines.js';
 import { icon } from '../icons.js';
 import { openModal } from '../ui.js';
 import { printHtml } from '../print.js';
+import { isPausYear, pausBand, pausAmount, pausMonths, pausCheck, MONTHS } from '../pausal.js';
 
 /** Výchozí parametry; průměrná mzda pro rok 2026 (ověřte pro další roky). */
 const DEFAULTS = { pct: 60, avgWage: 48967, sleva: 30840 };
@@ -83,10 +84,13 @@ const kc = (v) => fmtCZK(Math.round(v || 0)).replace(/,00$/, '') + '\u00a0Kč';
 
 export function renderTaxes(host) {
     const all = receipts();
-    const years = [...new Set([todayStr().slice(0, 4), ...all.map((r) => r.date.slice(0, 4))])].filter(Boolean).sort().reverse();
-    const year = years.includes(selectedYear) ? selectedYear : years[0];
+    const thisY = todayStr().slice(0, 4);
+    const nextY = String(+thisY + 1);
+    const years = [...new Set([thisY, ...(isPausYear(nextY) ? [nextY] : []), ...all.map((r) => r.date.slice(0, 4))])].filter(Boolean).sort().reverse();
+    const year = years.includes(selectedYear) ? selectedYear : thisY;
     const rows = all.filter((r) => r.date.startsWith(year));
     const income = rows.reduce((s, r) => s + r.amount, 0);
+    if (isPausYear(year)) { host.innerHTML = pausYearHtml(year, years, rows, income); return; }
     const p = params(year);
     const r = taxCalc(income, p.pct, p.avgWage, p.sleva, p.socPct);
     const line = (k, v, note) => '<tr><td>' + k + '</td><td style="text-align:right;white-space:nowrap">' + esc(kc(v)) + '</td><td class="muted small">' + (note || '') + '</td></tr>';
@@ -399,6 +403,71 @@ function settleCard(year, r) {
         'Přeplatek na pojistném se odečte od dalších záloh nebo si o vrácení požádáte. Odhad – přesná čísla dá přiznání a přehledy.</p></div>';
 }
 
+/** Stránka Daně pro rok s paušální daní: jedna měsíční platba a její kontrola. */
+function pausYearHtml(year, years, rows, income) {
+    const p = params(year);
+    const band = pausBand(year);
+    const amount = pausAmount(year, band);
+    const months = pausMonths(year);
+    const paid = months.reduce((s, x) => s + x.paid, 0);
+    const chk = pausCheck();
+    const problems = chk.problems.filter((x) => String(x.y) === String(year));
+    const limit = band === 1 ? (+p.pct >= 60 ? 1500000 : 1000000) : band === 2 ? (+p.pct >= 60 ? 2000000 : 1500000) : 2000000;
+    const pctL = Math.min(100, income / limit * 100);
+    const lvl = pctL >= 90 ? 'danger' : pctL >= 75 ? 'warn' : 'ok';
+    const ST = {
+        paid: ['Zaplaceno', 'var(--success)'], over: ['Zaplaceno (víc)', 'var(--success)'],
+        short: ['Chybí část', 'var(--danger)'], late: ['Nezaplaceno!', 'var(--danger)'],
+        wait: ['Čeká', 'var(--muted)'], unknown: ['Nahrajte výpis', 'var(--warn)'],
+    };
+    const prev = String(+year - 1);
+    const prevHas = years.includes(prev) && !isPausYear(prev);
+    return '<div class="view-head"><h2>Daně ' + esc(year) + ' – paušální daň</h2>' +
+        '<div class="view-head-actions"><label class="field"><span>Rok</span><select data-tax-year>' +
+        years.map((y) => '<option' + (y === year ? ' selected' : '') + '>' + esc(y) + '</option>').join('') +
+        '</select></label></div></div>' +
+        (prevHas ? '<p class="small" style="background:var(--primary-weak);padding:8px 12px;border-radius:10px">Za rok ' + esc(prev) + ' ještě podáváte přiznání (do 4. 5.) a přehledy (do 3. 6.) – přepněte rok nahoře na <strong>' + esc(prev) + '</strong>.</p>' : '') +
+        (problems.length
+            ? '<div class="pd-alert"><strong>Kontrola plateb našla problém:</strong><ul>' + problems.slice(0, 5).map((x) => '<li>' + esc(x.text) + '</li>').join('') + (problems.length > 5 ? '<li>… a další ' + (problems.length - 5) + '</li>' : '') + '</ul>' +
+              '<span class="small">Pokud jste zaplatil, nahrajte výpis v Bance, nebo částku zapište do tabulky ručně.</span></div>'
+            : '') +
+        '<div class="stats">' +
+        stat('Měsíčně (' + band + '. pásmo)', kc(amount)) +
+        stat('Zaplaceno ' + year, kc(paid)) +
+        stat('Zbývá za rok', kc(Math.max(0, amount * 12 - paid)), amount * 12 - paid > 0 ? 'warn' : '') +
+        stat('Příjmy ' + year, kc(income)) +
+        '</div>' +
+        '<div class="card"><h3 style="margin-top:0">Platby paušální daně ' + esc(year) + '</h3>' +
+        '<div class="form-grid" style="max-width:520px;margin-bottom:8px">' +
+        '<label class="field"><span>Pásmo</span><select data-paus-band>' + [1, 2, 3].map((b) => '<option value="' + b + '"' + (b === band ? ' selected' : '') + '>' + b + '. pásmo</option>').join('') + '</select></label>' +
+        '<label class="field"><span>Měsíční částka (Kč)</span><input data-pausal-amount="' + esc(year) + '-' + band + '" inputmode="numeric" value="' + esc(amount) + '"></label></div>' +
+        '<p class="muted small">Jedna platba za měsíc na účet finančního úřadu, <strong>připsaná do 20. dne</strong> (jinak nejbližší pracovní den). Číslo účtu a variabilní symbol najdete v MOJE daně. ' +
+        'Aplikace platby kontroluje sama podle nahraných výpisů – platbu pozná podle částky nebo textu „paušální daň“; když ne, v Bance u ní vyberte typ „Paušální daň“.</p>' +
+        '<div class="table-wrap"><table class="adv-table"><thead><tr><th>Měsíc</th><th>Termín</th><th style="text-align:right">Má být</th><th style="text-align:right">Zaplaceno</th><th>Stav</th></tr></thead><tbody>' +
+        months.map((x) => '<tr><td>' + MONTHS[x.m - 1] + '</td><td>' + esc(fmtDate(x.due)) + '</td><td style="text-align:right;white-space:nowrap">' + esc(kc(x.amount)) + '</td>' +
+            '<td style="text-align:right"><input data-paus-paid="' + x.m + '" inputmode="decimal" style="max-width:120px;text-align:right' + (x.manual === null && x.bankCount ? ';color:var(--success)' : '') + '" value="' + (x.paid ? esc(String(x.paid)) : '') + '" placeholder="—"' +
+            ' title="' + (x.manual !== null ? 'Zadáno ručně – smažte pro hodnotu z výpisu' : x.bankCount ? 'Z výpisu: ' + x.dates.map(fmtDate).join(', ') : 'Zatím žádná platba') + '"></td>' +
+            '<td style="color:' + ST[x.state][1] + ';font-weight:600;white-space:nowrap">' + ST[x.state][0] + (x.state === 'short' ? ' (' + esc(kc(x.amount - x.paid)) + ')' : '') + '</td></tr>').join('') +
+        '<tr><td colspan="2"><strong>Celkem</strong></td><td style="text-align:right"><strong>' + esc(kc(amount * 12)) + '</strong></td><td style="text-align:right"><strong>' + esc(kc(paid)) + '</strong></td><td></td></tr>' +
+        '</tbody></table></div></div>' +
+        '<div class="card"><h3 style="margin-top:0">Hlídání limitu ' + band + '. pásma</h3>' +
+        '<div class="meter ' + lvl + '"><div class="meter-top"><span>Příjmy ' + esc(year) + ' (přijaté platby)</span><strong>' + esc(kc(income)) + '</strong></div>' +
+        '<div class="meter-track"><div class="meter-fill" style="width:' + pctL.toFixed(1) + '%"></div></div>' +
+        '<div class="meter-sub muted small">limit ' + esc(kc(limit)) + ' · ' + Math.round(pctL) + ' %</div></div>' +
+        '<p class="muted small">Když příjmy za rok limit pásma přesáhnou, paušální režim za ten rok končí: podáte přiznání a přehledy a zaplacené platby se započtou. ' +
+        'Zůstanete-li do 2 mil. Kč, stačí jen přejít do vyššího pásma (oznámení do 10. 1.). Paušální daň také nesmíte kombinovat s plátcovstvím DPH.</p></div>' +
+        '<div class="card"><h3 style="margin-top:0">Co v roce ' + esc(year) + ' odpadá</h3>' +
+        '<p class="small" style="margin:0">Když zůstanete v limitu: <strong>žádné daňové přiznání, žádné přehledy pro ČSSZ a pojišťovnu, žádné zálohy OSSZ a VZP</strong>. ' +
+        'Evidujte jen příjmy (to dělají Fakturky – seznam přijatých plateb níže) a zálohy na pojištění zrušte, aby neodcházely dál.</p></div>' +
+        '<div class="card"><h3 style="margin-top:0">Přijaté platby ' + esc(year) + ' <button class="btn small" data-tax-csv>Export CSV</button></h3>' +
+        (rows.length
+            ? '<div class="table-wrap"><table><thead><tr><th>Datum</th><th>Faktura</th><th>Odběratel</th><th style="text-align:right">Částka</th></tr></thead><tbody>' +
+              rows.map((x) => '<tr><td>' + esc(fmtDate(x.date)) + '</td><td>' + esc(x.number) + '</td><td>' + esc(x.customer) + '</td><td style="text-align:right;white-space:nowrap">' + esc(fmtCZK(x.amount)) + '\u00a0Kč</td></tr>').join('') +
+              '</tbody></table></div>'
+            : '<p class="muted">V tomto roce zatím nejsou žádné přijaté platby přiřazené k fakturám.</p>') +
+        '</div>';
+}
+
 function stat(label, value, kind) {
     return '<div class="stat ' + (kind || '') + '"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value) + '</div></div>';
 }
@@ -413,6 +482,25 @@ export function bindTaxes(host) {
             const all = { ...(store.state.settings.taxPaid || {}) };
             all[year] = { ...paidFor(year), [t.dataset.taxPaid]: t.value.trim() === '' ? '' : num(t.value.replace(/\s/g, '').replace(',', '.')) };
             await store.setSetting('taxPaid', all);
+            renderTaxes(host);
+            return;
+        }
+        if (t.matches('[data-paus-band]')) {
+            const year = host.querySelector('[data-tax-year]').value;
+            await store.setSetting('pausalBandByYear', { ...(store.state.settings.pausalBandByYear || {}), [year]: +t.value });
+            renderTaxes(host);
+            return;
+        }
+        if (t.matches('[data-paus-paid]')) {
+            const year = host.querySelector('[data-tax-year]').value;
+            const all = { ...(store.state.settings.pausManual || {}) };
+            const y = { ...(all[year] || {}) };
+            const raw = t.value.replace(/\s/g, '').replace(',', '.').replace(/kč$/i, '');
+            const x = pausMonths(year)[t.dataset.pausPaid - 1];
+            if (raw === '' || (x.bankCount && num(raw) === x.bank)) delete y[t.dataset.pausPaid];
+            else y[t.dataset.pausPaid] = num(raw);
+            all[year] = y;
+            await store.setSetting('pausManual', all);
             renderTaxes(host);
             return;
         }

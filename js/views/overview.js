@@ -3,7 +3,7 @@
  * Filtry se překreslují zvlášť od seznamu, aby neztrácely fokus.
  * ------------------------------------------------------------------------- */
 import * as store from '../store.js';
-import { esc, sv, fmtCZK, fmtDate, debounce } from '../util.js';
+import { esc, sv, fmtCZK, fmtDate, debounce, todayStr } from '../util.js';
 import { invoiceTotals } from '../invoice.js';
 import { icon } from '../icons.js';
 import { confirmDialog, toast, formDialog } from '../ui.js';
@@ -12,6 +12,7 @@ import { deadlines, deadlinesIcs } from '../deadlines.js';
 import { receipts } from './taxes.js';
 import { openModal } from '../ui.js';
 import { todoHtml, toggleTodo } from '../todo.js';
+import { pausCheck, MONTHS as PD_MONTHS } from '../pausal.js';
 
 /** Vybrané faktury pro hromadné akce (id). Drží se jen v paměti. */
 const selected = new Set();
@@ -85,6 +86,7 @@ export function renderOverview(host) {
         '</div>' +
 
         '<section class="ov-hero" id="overview-stats"></section>' +
+        pausAlertHtml() +
         todoHtml() +
         watchHtml() +
 
@@ -480,6 +482,23 @@ function scrollToEl(el) {
         const top = el.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 12;
         window.scrollTo({ top, behavior: 'smooth' });
     }
+}
+
+/** Kontrola paušální daně: chybějící platby, případně připomínka nejbližší platby. */
+function pausAlertHtml() {
+    const c = pausCheck();
+    if (c.problems.length) {
+        return '<div class="pd-alert"><strong>Paušální daň – kontrola plateb:</strong><ul>' + c.problems.slice(0, 5).map((x) => '<li>' + esc(x.text) + '</li>').join('') + (c.problems.length > 5 ? '<li>… a další ' + (c.problems.length - 5) + '</li>' : '') + '</ul>' +
+            '<button class="btn small" data-action="go" data-view="taxes">Otevřít Daně</button></div>';
+    }
+    if (c.next) {
+        const days = Math.round((new Date(c.next.due) - new Date(todayStr())) / 86400000);
+        if (days <= 7) {
+            return '<div class="pd-alert pd-info">Paušální daň za ' + MONTHS[c.next.m - 1] + ': <strong>' + esc(kc(c.next.amount)) + '</strong> musí být na účtu finančního úřadu do <strong>' +
+                esc(fmtDate(c.next.due)) + '</strong>' + (days <= 0 ? ' (dnes)' : ' (za ' + days + (days === 1 ? ' den' : days < 5 ? ' dny' : ' dní') + ')') + '.</div>';
+        }
+    }
+    return '';
 }
 
 function stat(label, value, kind, filterTo) {

@@ -963,3 +963,9 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 .personal-box { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; background: var(--panel-2); }
 .personal-box summary { cursor: pointer; }
 .personal-box textarea { width: 100%; font-family: ui-monospace, monospace; }
+
+/* kontrola paušální daně */
+.pd-alert { background: var(--danger-weak); color: var(--text); border-left: 4px solid var(--danger); border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; }
+.pd-alert ul { margin: 6px 0 8px; padding-left: 20px; }
+.pd-alert.pd-info { background: var(--primary-weak); border-left-color: var(--primary); }
+.demo-chip.pd-chip { border-color: var(--danger); color: var(--danger); background: var(--danger-weak); border-style: solid; }

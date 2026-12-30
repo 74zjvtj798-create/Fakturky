@@ -8,6 +8,7 @@ import { hasKey } from '../crypto.js';
 import { esc, sv } from '../util.js';
 import { icon } from '../icons.js';
 import { backupNudgeHtml } from '../backup.js';
+import { pausCheck } from '../pausal.js';
 import { needsPermission } from '../autobackup.js';
 
 let menuBound = false;
@@ -38,6 +39,7 @@ export function renderSidebar() {
             ? '<button class="demo-chip" data-action="demo-quick-clean"' +
               ' title="Máte načtená ukázková data – klikněte a smažte je">' + icon('beaker') + ' Ukázková data</button>'
             : '') +
+        (() => { const n = pausCheck().problems.length; return n ? '<button class="demo-chip pd-chip" data-action="go" data-view="taxes" title="Kontrola plateb paušální daně našla problém">⚠ Paušální daň: chybí ' + n + (n === 1 ? ' platba' : n < 5 ? ' platby' : ' plateb') + '</button>' : ''; })() +
         (needsPermission() ? '<button class="demo-chip" data-action="autobackup-reconnect" title="Prohlížeč potřebuje znovu potvrdit zápis zálohy do složky">' + icon('download') + ' Povolit zálohu do složky</button>' : backupNudgeHtml()) +
         '<label class="company-picker"><span class="sr-only">Firma</span>' +
         '<select id="companySelect" title="Firma">' +
