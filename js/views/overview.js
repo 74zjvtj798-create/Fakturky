@@ -431,6 +431,7 @@ function renderPreview(host, list) {
         '<div class="pv-actions">' +
         '<button class="btn" data-action="open-invoice" data-id="' + id + '">' + icon('pencil') + ' Upravit</button>' +
         '<button class="btn" data-action="print-invoice" data-id="' + id + '">' + icon('printer') + ' Tisk / PDF</button>' +
+        '<button class="btn" data-action="email-invoice" data-id="' + id + '" title="' + (inv.sentAt ? 'Odesláno ' + esc(fmtDate(inv.sentAt)) : 'Odeslat e-mailem') + '">' + icon('envelope') + (inv.sentAt ? ' Odesláno ' + esc(fmtDate(inv.sentAt)).slice(0, 6) : ' Odeslat e-mailem') + '</button>' +
         (status === 'paid'
             ? '<button class="btn" data-action="unmark-paid" data-id="' + id + '">' + icon('arrow-counterclockwise') + ' Zrušit úhradu</button>'
             : '<button class="btn dark" data-action="mark-paid" data-id="' + id + '">' + icon('check-lg') + ' Označit jako zaplacené</button>') +

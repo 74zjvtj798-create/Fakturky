@@ -80,7 +80,7 @@ export function invoiceIssues(inv, company) {
  * Před tiskem: když je vše v pořádku, jen to oznámí a pokračuje.
  * Jinak ukáže seznam a nechá vybrat „Opravit“ nebo „Přesto vytisknout“.
  */
-export async function checkBeforePrint(inv, company) {
+export async function checkBeforePrint(inv, company, okLabel = 'Přesto vytisknout') {
     const issues = invoiceIssues(inv, company);
     if (!issues.length) { toast('Faktura zkontrolována – vše v pořádku.', 'ok'); return true; }
     const errs = issues.filter((x) => x.level === 'err'), warns = issues.filter((x) => x.level === 'warn');
@@ -92,7 +92,7 @@ export async function checkBeforePrint(inv, company) {
             '<p class="muted small">Opravit můžete tlačítkem Upravit u faktury, údaje o sobě v Nastavení.</p>',
         buttons: [
             { label: 'Opravit', value: false, variant: 'primary' },
-            { label: 'Přesto vytisknout', value: true },
+            { label: okLabel, value: true },
         ],
     });
     return (await promise) === true;

@@ -46,6 +46,7 @@ export function renderInvoice(host) {
         (isProforma(invoice) && saved && status === 'paid' && !invoice.settledBy
             ? '<button class="btn primary" data-action="settle-current">' + icon('receipt') + ' Vystavit vyúčtovací fakturu</button>' : '') +
         '<button class="btn" data-action="print-invoice-current">' + icon('printer') + ' Tisk</button>' +
+        (saved ? '<button class="btn" data-action="email-invoice" data-id="' + esc(inv.id) + '">' + icon('envelope') + ' Odeslat e-mailem</button>' : '') +
         (paid > 0.005 ? '<button class="btn ghost" data-action="unmark-current">' + icon('arrow-counterclockwise') + ' Zrušit úhradu</button>' : '') +
         '<button class="btn ghost" data-action="duplicate-current">' + icon('copy') + ' Duplikovat</button>' +
         '<button class="btn danger ghost" data-action="delete-current">' + icon('x-lg') + ' Smazat</button>' +

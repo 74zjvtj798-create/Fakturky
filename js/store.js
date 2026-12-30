@@ -1446,3 +1446,23 @@ export async function redetectLevies() {
     if (n) emit();
     return n;
 }
+
+/** Poznamená, že faktura byla odeslána e-mailem (datum + adresa); u odběratele doplní e-mail, pokud chyběl. */
+export async function markInvoiceSent(id, to) {
+    const inv = state.invoices.find((i) => i.id === id);
+    if (!inv) return;
+    inv.sentAt = todayLocal();
+    inv.sentTo = sv(to);
+    await db.put('invoices', inv);
+    if (to && inv.customerSnapshot && !sv(inv.customerSnapshot.email)) {
+        inv.customerSnapshot.email = sv(to);
+        await db.put('invoices', inv);
+        const cust = state.customers.find((c) => c.id === inv.customerId);
+        if (cust && !sv(cust.email)) { cust.email = sv(to); await db.put('customers', cust); }
+    }
+    emit();
+}
+function todayLocal() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}

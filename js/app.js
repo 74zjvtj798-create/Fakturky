@@ -2,6 +2,7 @@
  * Fakturky – vstupní bod aplikace.
  * ------------------------------------------------------------------------- */
 import { checkBeforePrint } from './invcheck.js';
+import { emailDialog } from './invmail.js';
 import * as store from './store.js';
 import { renderSidebar } from './views/sidebar.js';
 import { renderOverview, bindOverview } from './views/overview.js';
@@ -302,6 +303,11 @@ document.addEventListener('click', async (e) => {
         case 'print-invoice': {
             const invoice = store.state.invoices.find((i) => i.id === el.dataset.id);
             if (invoice && await checkBeforePrint(invoice, store.companyForInvoice(invoice))) printInvoice(invoice, store.companyForInvoice(invoice), store.paidAmount(invoice.id));
+            return;
+        }
+        case 'email-invoice': {
+            const invoice = store.state.invoices.find((i) => i.id === el.dataset.id);
+            if (invoice && await checkBeforePrint(invoice, store.companyForInvoice(invoice), 'Přesto pokračovat')) emailDialog(invoice, store.companyForInvoice(invoice), store.paidAmount(invoice.id));
             return;
         }
         case 'duplicate-invoice': {
