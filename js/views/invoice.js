@@ -95,6 +95,16 @@ export function renderInvoice(host) {
 
         '<label class="field"><span>Objednávka</span>' +
         '<input data-inv="orderNo" value="' + esc(invoice.orderNo) + '"></label>' +
+
+        '<p class="muted small" style="grid-column:1/-1;margin:6px 0 -4px">Název akce, parcelní číslo a katastrální území se samy složí do textu první položky (Označení dodávky).</p>' +
+        '<label class="field"><span>Název akce</span>' +
+        '<input data-inv="actionName" value="' + esc(invoice.actionName) + '"></label>' +
+
+        '<label class="field"><span>Parcelní číslo</span>' +
+        '<input data-inv="parcelNo" value="' + esc(invoice.parcelNo) + '"></label>' +
+
+        '<label class="field"><span>Katastrální území</span>' +
+        '<input data-inv="cadastre" value="' + esc(invoice.cadastre) + '"></label>' +
         '</div></div>' +
 
         '<div class="card">' +
@@ -206,6 +216,18 @@ export function bindInvoice(host) {
         if (field) {
             if (field === 'rounding') inv.rounding = e.target.checked;
             else inv[field] = e.target.value;
+            if (field === 'actionName' || field === 'parcelNo' || field === 'cadastre') {
+                // složený text do první položky – jen když je prázdná nebo v ní je předchozí složený text
+                const text = [sv(inv.actionName).trim(), sv(inv.parcelNo).trim() && 'parc. č. ' + sv(inv.parcelNo).trim(),
+                    sv(inv.cadastre).trim() && 'k. ú. ' + sv(inv.cadastre).trim()].filter(Boolean).join(', ');
+                const row = inv.rows && inv.rows[0];
+                if (row && (!sv(row.name).trim() || row.name === inv.autoName)) {
+                    row.name = text;
+                    inv.autoName = text;
+                    const el = host.querySelector('[data-row="0"][data-col="name"]');
+                    if (el) el.value = text;
+                }
+            }
             if (field === 'issueDate') {
                 if (!inv.dueDate || inv.dueDate < inv.issueDate) {
                     const company = store.activeCompany();

@@ -358,8 +358,8 @@ export function createDraft(kind) {
         customerId: firstCustomer ? firstCustomer.id : '',
         customerSnapshot: firstCustomer ? snapshotCustomer(firstCustomer) : emptyCustomerSnapshot(),
         companySnapshot: snapshotCompany(company),
-        rows: [defaultRow(company)],
-        note: invoiceDefaults(company).note, contractNo: '', projectNo: '', orderNo: '',
+        rows: [emptyRow(company ? company.platceDPH : true)],
+        note: '', contractNo: '', projectNo: '', orderNo: '', actionName: '', parcelNo: '', cadastre: '',
         rounding: false,
         kind: kind === 'proforma' ? 'proforma' : undefined,
         createdAt: new Date().toISOString(),
@@ -372,30 +372,6 @@ function addDaysLocal(iso, days) {
     d.setDate(d.getDate() + (Number(days) || 0));
     const p = (n) => String(n).padStart(2, '0');
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-}
-
-/**
- * Předvyplněný text nových faktur: z Nastavení, jinak z poslední vystavené faktury.
- * Prázdné pole v Nastavení („“) znamená vědomě nic nepředvyplňovat.
- */
-export function invoiceDefaults(company) {
-    const c = company || {};
-    const set = (k) => c[k] !== undefined && c[k] !== null;
-    const last = state.invoices.filter((i) => c.id && i.companyId === c.id && sv(i.kind) !== 'proforma')
-        .sort((a, b) => sv(b.issueDate).localeCompare(sv(a.issueDate)) || sv(b.number).localeCompare(sv(a.number)))[0];
-    const lr = last && (last.rows || []).find((r) => sv(r.name).trim()) || {};
-    return {
-        note: set('defaultNote') ? sv(c.defaultNote) : sv(last && last.note),
-        rowName: set('defaultRowName') ? sv(c.defaultRowName) : sv(lr.name),
-        rowUnit: set('defaultRowUnit') && sv(c.defaultRowUnit) ? sv(c.defaultRowUnit) : sv(lr.unit) || 'ks',
-        rowPrice: set('defaultRowPrice') ? sv(c.defaultRowPrice) : sv(lr.price),
-        fromLast: !!last,
-    };
-}
-function defaultRow(company) {
-    const r = emptyRow(company ? company.platceDPH : true);
-    const d = invoiceDefaults(company);
-    return Object.assign(r, { name: d.rowName, unit: d.rowUnit, price: d.rowPrice });
 }
 
 export const emptyRow = (platce = true) => ({ name: '', unit: 'ks', quantity: '1', price: '', discount: '0', vat: platce ? '21' : '0' });
@@ -1214,6 +1190,7 @@ export async function importInvoices(drafts, options = {}) {
             contractNo: sv(draft.contractNo),
             projectNo: '',
             orderNo: sv(draft.orderNo),
+            actionName: sv(draft.actionName), parcelNo: sv(draft.parcelNo), cadastre: sv(draft.cadastre),
             rounding: false,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
