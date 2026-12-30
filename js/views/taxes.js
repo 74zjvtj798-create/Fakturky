@@ -100,10 +100,10 @@ export function renderTaxes(host) {
 
         '<div class="card"><h3 style="margin-top:0">Termíny na rok dopředu</h3>' +
         '<div class="table-wrap"><table><tbody>' +
-        deadlines(todayStr(), 13).filter((d) => d.kind === 'tax').map((d) => '<tr><td style="white-space:nowrap"><strong>' + esc(fmtDate(d.date)) + '</strong></td><td>' + esc(d.title) +
+        deadlines(todayStr(), 13, store.state.settings.taxRegime).filter((d) => d.kind === 'tax').map((d) => '<tr><td style="white-space:nowrap"><strong>' + esc(fmtDate(d.date)) + '</strong></td><td>' + esc(d.title) +
             '<div class="muted small">' + esc(d.note) + '</div></td></tr>').join('') +
         '</tbody></table></div>' +
-        '<p class="muted small">Měsíční zálohy a všechny termíny si můžete stáhnout do kalendáře v Přehledu (karta Nejbližší termíny → Do kalendáře).</p></div>' +
+        '<p class="muted small">Měsíční zálohy a všechny termíny si můžete propojit s Apple nebo Google kalendářem v Přehledu (karta Nejbližší termíny → Do kalendáře).</p></div>' +
 
         '<div class="card"><h3 style="margin-top:0">Parametry výpočtu</h3>' +
         '<div class="filters" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">' +

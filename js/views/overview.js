@@ -120,7 +120,7 @@ const LIMITS = [
 function watchHtml() {
     const today = new Date().toISOString().slice(0, 10);
     const year = today.slice(0, 4);
-    const list = deadlines(today, 3).slice(0, 5);
+    const list = deadlines(today, 3, store.state.settings.taxRegime).slice(0, 5);
     const days = (d) => Math.round((new Date(d + 'T12:00:00') - new Date(today + 'T12:00:00')) / 86400000);
     const when = (n) => n === 0 ? 'dnes' : n === 1 ? 'zítra' : 'za ' + n + ' dní';
     const invoiced = store.companyInvoices().filter((i) => sv(i.issueDate).startsWith(year) && !sv(i.kind).includes('proforma'))
@@ -135,13 +135,13 @@ function watchHtml() {
     };
     return '<section class="ov-watch">' +
         '<div class="ov-card"><div class="ov-card-head"><h2 class="ov-card-title">Nejbližší termíny</h2>' +
-        '<button class="btn small" data-ov-ics title="Stáhne termíny na rok dopředu pro Google Kalendář nebo iPhone">' + icon('download') + ' Do kalendáře</button></div>' +
+        '<button class="btn small" data-ov-ics-help title="Propojit termíny s Apple nebo Google kalendářem">' + icon('download') + ' Do kalendáře</button></div>' +
         '<ul class="dl-list">' + list.map((d) => {
             const n = days(d.date);
             return '<li class="' + (n <= 3 ? 'soon' : '') + '"><span class="dl-date"><strong>' + esc(fmtDate(d.date)) + '</strong><span class="muted small">' + when(n) + '</span></span>' +
                 '<span class="dl-text">' + esc(d.title) + '<span class="muted small">' + esc(d.note) + '</span></span></li>';
         }).join('') + '</ul>' +
-        '<p class="muted small" style="margin:8px 0 0"><button class="link-btn" data-ov-ics-help>Jak dostávat připomínky e-mailem?</button></p></div>' +
+        '<p class="muted small" style="margin:8px 0 0"><button class="link-btn" data-ov-ics-help>Připomínky v Apple / Google kalendáři</button> · <button class="link-btn" data-ov-ics>stáhnout soubor .ics</button></p></div>' +
         '<div class="ov-card"><h2 class="ov-card-title">Hlídač obratu ' + esc(year) + '</h2>' +
         bar('Vystavené faktury', invoiced, 2000000, 'limit DPH 2 000 000 Kč za rok') +
         bar('Přijaté platby (příjmy)', received, 1500000, '1. pásmo paušální daně při 60% paušálu: 1 500 000 Kč') +
@@ -152,27 +152,38 @@ function watchHtml() {
 function icsDownload() {
     const today = new Date().toISOString().slice(0, 10);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([deadlinesIcs(today)], { type: 'text/calendar' }));
+    a.href = URL.createObjectURL(new Blob([deadlinesIcs(today, store.state.settings.taxRegime)], { type: 'text/calendar' }));
     a.download = 'fakturky-terminy.ics';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function icsHelp() {
+    const file = store.state.settings.taxRegime === 'pausalni-dan' ? 'kalendar/terminy-pausalni-dan.ics' : 'kalendar/terminy.ics';
+    const url = new URL(file, document.baseURI).href;
+    const webcal = url.replace(/^https?:/, 'webcal:');
     openModal({
-        title: 'Připomínky termínů e-mailem',
+        title: 'Připomínky termínů v kalendáři',
         size: 'wide',
         bodyHtml:
-            '<p>Fakturky běží jen ve vašem prohlížeči, samy e-mail neodešlou. Termíny proto přenesete do kalendáře, který vám připomínky pošle.</p>' +
-            '<h4>Google Kalendář (e-mailem)</h4><ol>' +
-            '<li>Klikněte na <strong>Do kalendáře</strong> – stáhne se soubor <code>fakturky-terminy.ics</code>.</li>' +
-            '<li>V Google Kalendáři na počítači: vlevo <strong>Další kalendáře → + → Vytvořit nový kalendář</strong>, pojmenujte ho „Fakturky“.</li>' +
-            '<li>V nastavení kalendáře Fakturky → <strong>Oznámení pro celodenní události</strong> přidejte <strong>E-mail, 3 dny předem v 9:00</strong> (a třeba i 1 den předem).</li>' +
-            '<li><strong>Nastavení → Import a export → Import</strong>: vyberte stažený soubor a kalendář Fakturky.</li>' +
-            '<li>Zkontrolujte u jedné události, že má e-mailové oznámení.</li></ol>' +
-            '<h4>iPhone / iCloud</h4><p>Otevřete soubor na iPhonu a přidejte události do kalendáře. Upozornění nastavíte v <strong>Nastavení → Kalendář → Výchozí upozornění → Celodenní události</strong>.</p>' +
-            '<p class="muted small">Soubor obsahuje termíny na 13 měsíců dopředu. Jednou za rok (nebo po změně režimu daně) ho stáhněte a naimportujte znovu.</p>',
-        buttons: [{ label: 'Stáhnout soubor', variant: 'primary', onClick: () => { icsDownload(); return false; } }, { label: 'Zavřít', value: null }],
+            '<p>Fakturky běží jen ve vašem prohlížeči, samy upozornění neposílají. Termíny (zálohy, přiznání, přehledy, doplatky) proto ' +
+            'odebírá váš kalendář – obsahují jen obecné zákonné lhůty, žádné vaše údaje.</p>' +
+            '<h4>Apple Kalendář (iPhone, Mac) – doporučeno, aktualizuje se samo</h4>' +
+            '<p><strong>Na iPhonu:</strong> klepněte na <a href="' + esc(webcal) + '">Odebírat kalendář</a> a potvrďte. ' +
+            'Nebo ručně: <strong>Nastavení → Aplikace → Kalendář → Účty → Přidat účet → Jiný → Přidat odebíraný kalendář</strong> a vložte adresu níže.</p>' +
+            '<p><strong>Na Macu:</strong> v Kalendáři <strong>Soubor → Nový odebíraný kalendář…</strong>, vložte adresu, ' +
+            'jako umístění zvolte <strong>iCloud</strong> (pak ho uvidíte i na iPhonu) a nechte <strong>odškrtnuté „Odstranit upozornění“</strong>.</p>' +
+            '<div class="input-row"><input readonly data-ics-url value="' + esc(url) + '"><button type="button" class="btn" data-ics-copy>Zkopírovat</button></div>' +
+            '<p class="muted small">Každá událost má upozornění 3 dny předem v 9:00 a v den termínu v 9:00. Apple Kalendář posílá upozornění na iPhone/Mac, ne e-mailem.</p>' +
+            '<h4>Google Kalendář (i e-mailem)</h4><ol>' +
+            '<li>Google Kalendář na počítači → vlevo <strong>Další kalendáře → + → Přihlásit se k odběru kalendáře podle adresy URL</strong> a vložte adresu výše.</li>' +
+            '<li>V nastavení přidaného kalendáře → <strong>Oznámení pro celodenní události</strong> → přidejte <strong>E-mail</strong>, např. 3 dny předem v 9:00.</li></ol>' +
+            '<p class="muted small">Odebíraný kalendář si Google obnovuje sám, jen s několikahodinovým zpožděním.</p>',
+        buttons: [{ label: 'Zavřít', value: null }],
+        onMount: ({ body }) => {
+            body.querySelector('[data-ics-copy]').addEventListener('click', () =>
+                navigator.clipboard.writeText(url).then(() => toast('Adresa zkopírována.', 'ok')));
+        },
     });
 }
 

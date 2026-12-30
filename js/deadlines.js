@@ -6,7 +6,6 @@
  * Export do kalendáře (.ics): soubor se jednou naimportuje do Google
  * Kalendáře / iCloudu a ten pak posílá připomínky (i e-mailem).
  * ------------------------------------------------------------------------- */
-import * as store from './store.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -48,10 +47,10 @@ const MONTH_GEN = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', '
  * Termíny v rozsahu [od, od + months měsíců).
  * @returns {{date:string, title:string, note:string, kind:'tax'|'advance'}[]}
  */
-export function deadlines(fromIso, months = 13) {
+export function deadlines(fromIso, months = 13, regimeIn = 'pausal') {
     const from = new Date(fromIso + 'T12:00:00');
     const to = new Date(from); to.setMonth(to.getMonth() + months);
-    const regime = store.state.settings.taxRegime === 'pausalni-dan' ? 'pausalni-dan' : 'pausal';
+    const regime = regimeIn === 'pausalni-dan' ? 'pausalni-dan' : 'pausal';
     const out = [];
     const add = (d, title, note, kind) => { if (d >= from && d < to) out.push({ date: iso(d), title, note, kind }); };
 
@@ -85,25 +84,29 @@ export function deadlines(fromIso, months = 13) {
 }
 
 /** Soubor .ics s termíny na rok dopředu (celodenní události). */
-export function deadlinesIcs(fromIso) {
+export function deadlinesIcs(fromIso, regime = 'pausal', months = 13, name = 'Fakturky – termíny') {
     const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
     const fold = (line) => {
         const parts = [];
         let rest = line;
-        while (rest.length > 70) { parts.push(rest.slice(0, 70)); rest = ' ' + rest.slice(70); }
+        while (rest.length > 36) { parts.push(rest.slice(0, 36)); rest = " " + rest.slice(36); }
         parts.push(rest);
         return parts.join('\r\n');
     };
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fakturky//Terminy OSVC//CS', 'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH', 'X-WR-CALNAME:Fakturky – termíny'];
-    for (const d of deadlines(fromIso, 13)) {
+        'METHOD:PUBLISH', 'X-WR-CALNAME:' + name, 'REFRESH-INTERVAL;VALUE=DURATION:P1D', 'X-PUBLISHED-TTL:P1D'];
+    for (const d of deadlines(fromIso, months, regime)) {
         const day = d.date.replace(/-/g, '');
         const next = new Date(d.date + 'T12:00:00'); next.setDate(next.getDate() + 1);
-        const uidKey = (d.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '-' + day).slice(0, 90);
+        const uidKey = (d.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '-' + day).slice(0, 58);
         lines.push('BEGIN:VEVENT', 'UID:' + uidKey + '@fakturky', 'DTSTAMP:' + stamp,
             'DTSTART;VALUE=DATE:' + day, 'DTEND;VALUE=DATE:' + iso(next).replace(/-/g, ''),
-            fold('SUMMARY:' + esc(d.title)), fold('DESCRIPTION:' + esc(d.note)), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+            fold('SUMMARY:' + esc(d.title)), fold('DESCRIPTION:' + esc(d.note)), 'TRANSP:TRANSPARENT',
+            // připomínky: 3 dny předem v 9:00 a v den termínu v 9:00
+            'BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:' + esc(d.title)), 'TRIGGER:-P2DT15H', 'END:VALARM',
+            'BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:' + esc(d.title)), 'TRIGGER:PT9H', 'END:VALARM',
+            'END:VEVENT');
     }
     lines.push('END:VCALENDAR');
     return lines.join('\r\n') + '\r\n';
