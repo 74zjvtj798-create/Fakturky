@@ -11,7 +11,7 @@ import { invoiceHtml, printInvoices } from '../print.js';
 import { deadlines, deadlinesIcs } from '../deadlines.js';
 import { receipts } from './taxes.js';
 import { openModal } from '../ui.js';
-import { todoHtml, toggleTodo } from '../todo.js';
+import { todoItems, toggleTodo } from '../todo.js';
 import { pausCheck, MONTHS as PD_MONTHS } from '../pausal.js';
 
 /** Vybrané faktury pro hromadné akce (id). Drží se jen v paměti. */
@@ -86,9 +86,7 @@ export function renderOverview(host) {
         '</div>' +
 
         '<section class="ov-hero" id="overview-stats"></section>' +
-        pausAlertHtml() +
-        todoHtml() +
-        watchHtml() +
+        nextHtml() +
 
         '<div class="ov-split">' +
         '<section class="ov-list" aria-label="Seznam faktur">' +
@@ -121,6 +119,55 @@ const LIMITS = [
     { v: 1500000, label: '1,5 mil. – 1. pásmo paušální daně při 60% paušálu' },
     { v: 2000000, label: '2 mil. – limit pro registraci k DPH' },
 ];
+
+/**
+ * Jedna karta „Co mě čeká“: upozornění, termíny a úkoly v jednom seznamu
+ * podle data (nejbližší 4, zbytek po rozbalení) a dole stručně hlídač obratu.
+ */
+function nextHtml() {
+    const today = todayStr();
+    const year = today.slice(0, 4);
+    const days = (d) => Math.round((new Date(d + 'T12:00:00') - new Date(today + 'T12:00:00')) / 86400000);
+    const when = (n) => n < 0 ? 'po termínu' : n === 0 ? 'dnes' : n === 1 ? 'zítra' : 'za ' + n + (n < 5 ? ' dny' : ' dní');
+    const { items } = todoItems();
+    const todos = items.filter((i) => !i.done);
+    const todoDates = new Set(todos.map((i) => i.due).filter(Boolean));
+    const dls = deadlines(today, 3, store.state.settings.taxRegime, store.advanceDay()).filter((d) => !todoDates.has(d.date));
+    const rows = [
+        ...todos.map((i) => ({ date: i.due || '', todo: i })),
+        ...dls.map((d) => ({ date: d.date, dl: d })),
+    ].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+    const row = (r) => {
+        const n = r.date ? days(r.date) : null;
+        const cls = n !== null && n <= 3 ? ' soon' : '';
+        const date = r.date ? '<span class="dl-date"><strong>' + esc(fmtDate(r.date)) + '</strong><span class="muted small">' + when(n) + '</span></span>' : '<span class="dl-date"><span class="muted small">kdykoli</span></span>';
+        if (r.dl) return '<li class="' + cls + '">' + date + '<span class="dl-text">' + esc(r.dl.title) + '<span class="muted small">' + esc(r.dl.note) + '</span></span></li>';
+        const i = r.todo;
+        return '<li class="' + cls + '">' + date + '<label class="dl-text nx-todo"><input type="checkbox" data-todo="' + esc(i.id) + '"' +
+            (i.auto !== undefined ? ' disabled title="Odškrtne se samo, až to aplikace pozná z dat"' : ' title="Hotovo"') + '><span>' + esc(i.text) + '</span></label>' +
+            (i.go ? '<button class="link-btn" data-action="go" data-view="' + i.go + '">otevřít</button>' : '') +
+            (i.action ? '<button class="link-btn" data-action="' + i.action + '">zálohovat</button>' : '') + '</li>';
+    };
+    const first = rows.slice(0, 4), rest = rows.slice(4);
+    const invoiced = store.companyInvoices().filter((i) => sv(i.issueDate).startsWith(year) && !sv(i.kind).includes('proforma'))
+        .reduce((s, i) => s + invoiceTotals(i).payable, 0);
+    const received = receipts().filter((r) => r.date.startsWith(year)).reduce((s, r) => s + r.amount, 0);
+    const mini = (label, value, limit) => {
+        const pct = Math.min(100, value / limit * 100);
+        const lvl = pct >= 90 ? 'danger' : pct >= 75 ? 'warn' : 'ok';
+        return '<div class="meter ' + lvl + '"><div class="meter-top"><span>' + esc(label) + '</span><strong>' + kc(value) + ' <span class="muted small">/ ' + kc(limit) + '</span></strong></div>' +
+            '<div class="meter-track" role="img" aria-label="' + esc(label + ': ' + Math.round(pct) + ' %') + '"><div class="meter-fill" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+    };
+    return '<section class="ov-card ov-next"><div class="ov-card-head"><h2 class="ov-card-title">Co mě čeká</h2>' +
+        '<button class="btn small" data-ov-ics-help title="Propojit termíny s Apple nebo Google kalendářem">' + icon('download') + ' Do kalendáře</button></div>' +
+        pausAlertHtml() +
+        '<ul class="dl-list">' + first.map(row).join('') + '</ul>' +
+        (rest.length ? '<details class="nx-more"><summary>Zobrazit další (' + rest.length + ')</summary><ul class="dl-list">' + rest.map(row).join('') + '</ul></details>' : '') +
+        '<div class="nx-meters">' +
+        mini('Obrat ' + year + ' – limit DPH', invoiced, 2000000) +
+        mini('Příjmy ' + year + ' – limit 1. pásma', received, 1500000) +
+        '</div></section>';
+}
 
 function watchHtml() {
     const today = new Date().toISOString().slice(0, 10);

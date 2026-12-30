@@ -182,7 +182,10 @@ function pausalniCard(r, p) {
     const monthly = band ? num(amounts[band]) : 0;
     const yearly = monthly * 12;
     const diff = r.sum - yearly;
-    return '<div class="card"><h3 style="margin-top:0">Vyplatí se paušální daň?</h3>' +
+    const decided = regime.startsWith('pausalni-dan');
+    return '<div class="card">' + (decided
+        ? '<h3 style="margin-top:0">Paušální daň ' + (regime === 'pausalni-dan' ? '' : 'od ledna ' + esc(switchY)) + ' ✓</h3><details class="nx-more"><summary>Porovnání s výdajovým paušálem</summary>'
+        : '<h3 style="margin-top:0">Vyplatí se paušální daň?</h3>') +
         (band
             ? '<p>Podle příjmů <strong>' + esc(kc(r.income)) + '</strong> a paušálu ' + esc(p.pct) + ' % byste spadal do <strong>' + band + '. pásma</strong>.</p>' +
               '<div class="table-wrap"><table><tbody>' +
@@ -196,6 +199,7 @@ function pausalniCard(r, p) {
               'Přihláška se podává finančnímu úřadu <strong>do 10. ledna</strong> (posouvá se na nejbližší pracovní den). Měsíční částku pásma ' +
               (band === 1 ? 'jsem dopočítal z průměrné mzdy pro rok ' + esc(switchY) + ' (100 Kč daň + minimální zdravotní + sociální z minima navýšeného o 15 %)' : 'jsem předvyplnil podle zákona (2. a 3. pásmo se pro rok 2027 nemění)') + ' – <strong>ověřte ji na financnisprava.cz</strong> a případně přepište.</p>'
             : '<p>S příjmy nad 2 mil. Kč se paušální daň použít nedá.</p>') +
+        (decided ? '</details>' : '') +
         '<label class="field" style="max-width:440px;margin-top:8px"><span>Jak teď platíte (podle toho se počítají termíny)</span><select data-tax-regime>' +
         '<option value="pausal"' + (regime === 'pausal' ? ' selected' : '') + '>Výdajový paušál – přiznání, přehledy, zálohy</option>' +
         '<option value="pausalni-dan-' + switchY + '"' + (regime === 'pausalni-dan-' + switchY ? ' selected' : '') + '>Výdajový paušál, od ledna ' + switchY + ' přecházím na paušální daň</option>' +

@@ -973,3 +973,15 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 .ic-list li { margin: 4px 0; }
 .ic-err { color: var(--danger); }
 .ic-warn { color: var(--warn); }
+
+/* Co mě čeká */
+.ov-next { margin-bottom: 24px; }
+.ov-next .pd-alert { margin: 4px 0 12px; }
+.nx-todo { display: flex !important; flex-direction: row; gap: 10px; align-items: flex-start; margin: 0; font-weight: 400; cursor: pointer; }
+.nx-todo input { width: auto; flex: none; margin: 3px 0 0; }
+.ov-next .dl-list li { align-items: flex-start; }
+.ov-next .dl-list li .link-btn { margin-left: auto; white-space: nowrap; }
+.nx-more summary { cursor: pointer; color: var(--primary); font-weight: 600; padding: 8px 0; }
+.nx-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--panel-3); }
+.nx-meters .meter + .meter { margin-top: 0; }
+@media (max-width: 700px) { .nx-meters { grid-template-columns: 1fr; } }
