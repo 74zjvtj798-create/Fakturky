@@ -109,7 +109,9 @@ export function renderInvoice(host) {
         '<input data-inv="parcelNo" value="' + esc(invoice.parcelNo) + '"></label>' +
 
         '<label class="field"><span>Katastrální území</span>' +
-        '<input data-inv="cadastre" value="' + esc(invoice.cadastre) + '"></label>' +
+        '<input data-inv="cadastre" list="ku-list" autocomplete="off" value="' + esc(invoice.cadastre) + '" placeholder="začněte psát název">' +
+        '<datalist id="ku-list"></datalist>' +
+        '<small class="muted" data-ku-hint>' + (invoice.cadastreCode ? 'kód k. ú. ' + esc(invoice.cadastreCode) : '') + '</small></label>' +
         '</div>' +
         '</div></div>' +
 
@@ -138,6 +140,29 @@ export function renderInvoice(host) {
 
 function unitOptions() {
     return store.state.units.map((u) => u.name);
+}
+
+// Číselník katastrálních území ČÚZK (název → kód), načte se až při psaní
+let kuData = null;
+async function kuLoad() {
+    if (!kuData) {
+        try { kuData = await (await fetch('data/katastr.json')).json(); } catch (_) { kuData = []; }
+    }
+    return kuData;
+}
+async function kuResolve(inv, host, input) {
+    const list = await kuLoad();
+    const q = sv(inv.cadastre).trim().toLocaleLowerCase('cs');
+    const hit = q ? list.find((k) => k[0].toLocaleLowerCase('cs') === q) : null;
+    inv.cadastreCode = hit ? String(hit[1]) : '';
+    const hint = host.querySelector('[data-ku-hint]');
+    if (hint) hint.textContent = hit ? 'kód k. ú. ' + hit[1] + (hit[2] && hit[2] !== hit[0] ? ' · obec ' + hit[2] : '') : (q ? 'vyberte z nabídky' : '');
+    const dl = host.querySelector('#ku-list');
+    if (dl && q.length >= 2 && !hit) {
+        const starts = list.filter((k) => k[0].toLocaleLowerCase('cs').startsWith(q));
+        const more = starts.length < 30 ? list.filter((k) => !k[0].toLocaleLowerCase('cs').startsWith(q) && k[0].toLocaleLowerCase('cs').includes(q)) : [];
+        dl.innerHTML = starts.concat(more).slice(0, 30).map((k) => '<option value="' + esc(k[0]) + '">' + esc(k[1] + (k[2] && k[2] !== k[0] ? ' – ' + k[2] : '')) + '</option>').join('');
+    }
 }
 
 function rowHtml(row, i, platce, units, extra) {
@@ -215,7 +240,7 @@ function paymentsCard(invoice, paid, remaining) {
 export function bindInvoice(host) {
     const invoice = () => store.state.editing;
 
-    host.addEventListener('input', (e) => {
+    host.addEventListener('input', async (e) => {
         const inv = invoice();
         if (!inv) return;
 
@@ -223,10 +248,11 @@ export function bindInvoice(host) {
         if (field) {
             if (field === 'rounding') inv.rounding = e.target.checked;
             else inv[field] = e.target.value;
+            if (field === 'cadastre') await kuResolve(inv, host, e.target);
             if (field === 'actionName' || field === 'parcelNo' || field === 'cadastre') {
                 // složený text do první položky – jen když je prázdná nebo v ní je předchozí složený text
                 const text = [sv(inv.actionName).trim(), sv(inv.parcelNo).trim() && 'parc. č. ' + sv(inv.parcelNo).trim(),
-                    sv(inv.cadastre).trim() && 'k. ú. ' + sv(inv.cadastre).trim()].filter(Boolean).join(', ');
+                    sv(inv.cadastre).trim() && 'k. ú. ' + sv(inv.cadastre).trim() + (inv.cadastreCode ? ' (' + inv.cadastreCode + ')' : '')].filter(Boolean).join(', ');
                 const row = inv.rows && inv.rows[0];
                 if (row && (!sv(row.name).trim() || row.name === inv.autoName)) {
                     row.name = text;
