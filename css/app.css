@@ -900,3 +900,18 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 .meter.warn .meter-fill { background: #f2a600; }
 .meter.danger .meter-fill { background: var(--danger); }
 @media (max-width: 900px) { .ov-watch { grid-template-columns: minmax(0, 1fr); } }
+
+/* Na co nezapomenout */
+.ov-todo { margin-bottom: 20px; }
+.todo-list { list-style: none; margin: 0; padding: 0; }
+.todo-list li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--panel-3); flex-wrap: wrap; }
+.todo-list li:first-child { border-top: 0; }
+.todo-list label { display: flex; gap: 10px; align-items: flex-start; flex: 1 1 320px; min-width: 0; cursor: pointer; }
+.todo-list input { margin-top: 3px; }
+.todo-list li.done span { color: var(--muted); text-decoration: line-through; }
+.todo-due { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+.todo-due.soon { color: var(--warn); font-weight: 600; }
+.todo-due.late { color: var(--danger); font-weight: 600; }
+.todo-list label { display: flex !important; flex-direction: row; justify-content: flex-start; text-align: left; margin: 0; font-weight: 400; }
+.todo-list label input { width: auto; flex: none; margin: 3px 0 0; }
+.todo-list label span { flex: 1; text-align: left; }

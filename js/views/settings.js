@@ -126,6 +126,7 @@ export function renderSettings(host) {
 
         '<div class="card"><h3>Aplikace</h3>' +
         '<p class="muted small">' + esc(APP_NAME) + ' · hlavní ajťák a správce: <strong>' + esc(sv((store.activeCompany() || {}).name) || 'vy') + '</strong> 😃</p>' +
+        (store.state.settings.todoHidden ? '<p class="muted small"><button class="link-btn" data-todo-show>Znovu zobrazit seznam „Na co nezapomenout“ v Přehledu</button></p>' : '') +
         '<p class="muted small" data-appinfo>…</p>' +
         '<div class="dialog-toolbar">' +
         '<button class="btn" data-action="check-update">' + icon('arrow-clockwise') + ' Zkontrolovat aktualizace</button>' +
@@ -372,6 +373,7 @@ export function bindSettings(host) {
     });
 
     host.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-todo-show]')) { await store.setSetting('todoHidden', null); store.emit('main'); return; }
         const el = e.target.closest('[data-action]');
         if (!el) return;
         const action = el.dataset.action;

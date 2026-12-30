@@ -11,6 +11,7 @@ import { invoiceHtml, printInvoices } from '../print.js';
 import { deadlines, deadlinesIcs } from '../deadlines.js';
 import { receipts } from './taxes.js';
 import { openModal } from '../ui.js';
+import { todoHtml, toggleTodo } from '../todo.js';
 
 /** Vybrané faktury pro hromadné akce (id). Drží se jen v paměti. */
 const selected = new Set();
@@ -83,6 +84,7 @@ export function renderOverview(host) {
         '</div>' +
 
         '<section class="ov-hero" id="overview-stats"></section>' +
+        todoHtml() +
         watchHtml() +
 
         '<div class="ov-split">' +
@@ -512,6 +514,7 @@ export function bindOverview(host) {
     host.dataset.overviewBound = '1';
 
     host.addEventListener('change', (e) => {
+        if (e.target.matches('[data-todo]')) { toggleTodo(e.target.dataset.todo, e.target.checked).then(() => renderOverview(host)); return; }
         const t = e.target;
         if (t.dataset.select !== undefined || t.dataset.selectAll !== undefined) {
             const ids = t.dataset.select !== undefined ? [t.dataset.select] : t.dataset.selectAll.split(',').filter(Boolean);
@@ -529,6 +532,8 @@ export function bindOverview(host) {
     });
 
     host.addEventListener('click', async (e) => {
+        const hide = e.target.closest('[data-todo-hide]');
+        if (hide) { await store.setSetting('todoHidden', +hide.dataset.todoHide); renderOverview(host); toast('Seznam skrytý – vrátíte ho v Nastavení → Aplikace.', 'info'); return; }
         if (e.target.closest('[data-ov-ics]')) { icsDownload(); return; }
         if (e.target.closest('[data-ov-ics-help]')) { icsHelp(); return; }
         if (e.target.closest('[data-ov-archive]')) {
@@ -539,6 +544,10 @@ export function bindOverview(host) {
             if (!await confirmDialog({ title: 'Archiv PDF – ' + list.length + ' faktur', okLabel: 'Otevřít tisk',
                 body: 'Vytisknou se všechny faktury ' + (yr === 'all' ? 'ze všech let' : 'roku ' + yr) + ', které odpovídají filtrům (každá na samostatné stránce). V tiskovém okně zvolte „Uložit jako PDF“.' })) return;
             printInvoices(list, 'faktury-' + (yr === 'all' ? 'vse' : yr));
+            const years = new Set(list.map((i) => sv(i.issueDate).slice(0, 4)));
+            const done = new Set(store.state.settings.archivedYears || []);
+            for (const y of years) done.add(y);
+            await store.setSetting('archivedYears', [...done]);
             return;
         }
         if (e.target.closest('[data-ov-remind]')) { reminderDialog(e.target.closest('[data-ov-remind]').dataset.ovRemind); return; }

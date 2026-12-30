@@ -6,7 +6,7 @@
 // Technická verze cache – zvýšit při KAŽDÉ změně JS/CSS (i ikon, ty se předkešují).
 // Držíme ji oddělenou od verze aplikace (ta je v `js/appinfo.js`, např. 0.3).
 // U vydání se obě čísla sejdou (aplikace 0.3 = cache 0.3.1).
-const CACHE_VERSION = '0.6.7';
+const CACHE_VERSION = '0.6.8';
 
 // Cache je vázaná na cestu, ze které aplikace běží. Kdyby na stejném serveru
 // (stejný původ) běžely dvě kopie aplikace, např. /fa/ a /faktfree/,
@@ -67,6 +67,7 @@ const ASSETS = [
     'js/lock.js',
     'js/pdfimport.js',
     'js/deadlines.js',
+    'js/todo.js',
     'icons/icon-192.png',
     'icons/icon-512.png',
     'icons/icon-maskable-512.png',
