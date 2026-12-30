@@ -15,7 +15,7 @@ export const APP_NAME = 'Fakturky';
  * Verze aplikace. Při dalším vydání vždy +0,1 (0.1 → 0.2 → … → 1.0).
  * Technická verze cache v `sw.js` je od téhle oddělená (mění se při každé úpravě souborů).
  */
-export const APP_VERSION = '0.7.6';
+export const APP_VERSION = '0.7.7';
 
 
 /** Patička faktury. */
