@@ -11,4 +11,7 @@ writeFileSync(new URL('../kalendar/terminy-zakonne.ics', import.meta.url),
     deadlinesIcs(from, 'pausal', 49, 'Fakturky – termíny OSVČ', 0));
 writeFileSync(new URL('../kalendar/terminy-pausalni-dan.ics', import.meta.url),
     deadlinesIcs(from, 'pausalni-dan', 49, 'Fakturky – paušální daň'));
+const next = d.getFullYear() + 1;
+writeFileSync(new URL('../kalendar/terminy-pausalni-dan-' + next + '.ics', import.meta.url),
+    deadlinesIcs(from, 'pausalni-dan-' + next, 49, 'Fakturky – termíny OSVČ', 28));
 console.log('kalendar/*.ics od', from);

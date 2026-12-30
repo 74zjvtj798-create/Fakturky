@@ -146,7 +146,9 @@ function pausalniCard(r, p) {
     const band = pausalBand(r.income, +p.pct);
     const st = store.state.settings;
     const amounts = { 1: band1Amount(p.avgWage), 2: 16745, 3: 27139, ...(st.pausalAmounts || {}) };
-    const regime = st.taxRegime === 'pausalni-dan' ? 'pausalni-dan' : 'pausal';
+    const regime = st.taxRegime || 'pausal';
+    const nextY = new Date().getFullYear() + 1;
+    const switchY = regime.startsWith('pausalni-dan-') ? regime.slice(-4) : String(nextY);
     const monthly = band ? num(amounts[band]) : 0;
     const yearly = monthly * 12;
     const diff = r.sum - yearly;
@@ -166,8 +168,25 @@ function pausalniCard(r, p) {
             : '<p>S příjmy nad 2 mil. Kč se paušální daň použít nedá.</p>') +
         '<label class="field" style="max-width:440px;margin-top:8px"><span>Jak teď platíte (podle toho se počítají termíny)</span><select data-tax-regime>' +
         '<option value="pausal"' + (regime === 'pausal' ? ' selected' : '') + '>Výdajový paušál – přiznání, přehledy, zálohy</option>' +
-        '<option value="pausalni-dan"' + (regime === 'pausalni-dan' ? ' selected' : '') + '>Paušální daň – jedna měsíční platba</option>' +
-        '</select></label></div>';
+        '<option value="pausalni-dan-' + switchY + '"' + (regime === 'pausalni-dan-' + switchY ? ' selected' : '') + '>Výdajový paušál, od ledna ' + switchY + ' přecházím na paušální daň</option>' +
+        '<option value="pausalni-dan"' + (regime === 'pausalni-dan' ? ' selected' : '') + '>Paušální daň – už ji platím (jedna měsíční platba)</option>' +
+        '</select></label>' +
+        (regime.startsWith('pausalni-dan-') ? switchChecklist(+switchY) : '') + '</div>';
+}
+
+function switchChecklist(y) {
+    const last = deadlines((y - 1) + '-12-01', 2, 'pausalni-dan-' + y, 0).find((d) => d.title.startsWith('POSLEDNÍ DEN'));
+    const tax = deadlines(y + '-01-01', 13, 'pausalni-dan-' + y, 0).filter((d) => d.kind === 'tax' && /za rok \d+/.test(d.title));
+    return '<div class="switch-box"><h4 style="margin:12px 0 6px">Přechod na paušální daň od 1. 1. ' + y + ' – co udělat</h4><ol>' +
+        '<li><strong>Do ' + esc(fmtDate(last ? last.date : y + '-01-10')) + '</strong> podejte finančnímu úřadu <strong>oznámení o vstupu do paušálního režimu</strong> ' +
+        '(přes MOJE daně nebo datovou schránku) a zvolte pásmo – při příjmech do 1,5 mil. Kč a 60% paušálu je to <strong>1. pásmo</strong>. Po termínu už to na rok ' + y + ' nejde.</li>' +
+        '<li>Zálohy za <strong>prosinec ' + (y - 1) + '</strong> ještě zaplaťte postaru (sociální do konce prosince, zdravotní do 8. ledna).</li>' +
+        '<li>Po prosincové platbě <strong>zrušte trvalé příkazy na OSSZ a zdravotní pojišťovnu</strong> – od ledna se zálohy zvlášť neplatí.</li>' +
+        '<li>Nastavte <strong>trvalý příkaz na paušální daň</strong> finančnímu úřadu, splatný <strong>nejpozději 20. dne</strong> v měsíci (první platba do 20. 1. ' + y + '). ' +
+        'Číslo účtu a variabilní symbol pro paušální daň najdete na financnisprava.cz nebo v MOJE daně – ověřte je tam.</li>' +
+        '<li>Za rok ' + (y - 1) + ' se ještě vše vyřizuje postaru: ' + tax.map((d) => esc(d.title.replace(/ za rok \d+.*$/, '')) + ' do ' + esc(fmtDate(d.date))).join(', ') + '.</li>' +
+        '<li>Po celý rok ' + y + ' nesmíte být plátce DPH a příjmy musí zůstat v limitu pásma – hlídač obratu v Přehledu to ukazuje.</li>' +
+        '</ol><p class="muted small">Postup je orientační, podmínky si ověřte na financnisprava.cz (Paušální daň).</p></div>';
 }
 
 /** Zálohy zaplacené za daný rok (zadává uživatel) → doplatky po podání. */

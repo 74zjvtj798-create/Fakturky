@@ -52,14 +52,21 @@ export function deadlines(fromIso, months = 13, regimeIn = 'pausal', payDayIn = 
     const payDay = Math.min(28, Math.max(0, parseInt(payDayIn, 10) || 0));
     const from = new Date(fromIso + 'T12:00:00');
     const to = new Date(from); to.setMonth(to.getMonth() + months);
-    const regime = regimeIn === 'pausalni-dan' ? 'pausalni-dan' : 'pausal';
+    // 'pausal' | 'pausalni-dan' (už ji platím) | 'pausalni-dan-2027' (přechod od daného roku)
+    const pdFrom = regimeIn === 'pausalni-dan' ? -Infinity : /^pausalni-dan-\d{4}$/.test(regimeIn || '') ? +regimeIn.slice(-4) : Infinity;
+    const regimeOf = (y) => (y >= pdFrom ? 'pausalni-dan' : 'pausal');
     const out = [];
     const add = (d, title, note, kind) => { if (d >= from && d < to) out.push({ date: iso(d), title, note, kind }); };
 
     for (let y = from.getFullYear(); y <= to.getFullYear() + 1; y++) {
-        add(nextWorkday(mk(y, 1, 10)), 'Přihláška / odhláška paušální daně na rok ' + y,
-            'Kdo chce od ledna platit paušální daň (nebo z ní odejít), oznámí to finančnímu úřadu.', 'tax');
-        if (regime === 'pausal') {
+        if (y === pdFrom) {
+            add(nextWorkday(mk(y, 1, 10)), 'POSLEDNÍ DEN: oznámení o vstupu do paušálního režimu na rok ' + y,
+                'Podejte finančnímu úřadu (MOJE daně nebo datová schránka) a zvolte pásmo. Bez toho od ledna paušální daň platit nemůžete.', 'tax');
+        } else {
+            add(nextWorkday(mk(y, 1, 10)), 'Přihláška / odhláška paušální daně na rok ' + y,
+                'Kdo chce od ledna platit paušální daň (nebo z ní odejít), oznámí to finančnímu úřadu.', 'tax');
+        }
+        if (regimeOf(y - 1) === 'pausal') {
             const dp = nextWorkday(mk(y, 5, 1));
             const dpPaper = nextWorkday(mk(y, 4, 1));
             add(dp, 'Daňové přiznání za rok ' + (y - 1) + ' + doplatek daně',
@@ -72,8 +79,9 @@ export function deadlines(fromIso, months = 13, regimeIn = 'pausal', payDayIn = 
                 'Nejpozději do 8 dnů od podání přehledů (při podání v poslední den lhůty).', 'tax');
         }
         for (let m = 1; m <= 12; m++) {
-            if (regime === 'pausalni-dan') {
-                add(nextWorkday(mk(y, m, 20)), 'Paušální daň za ' + MONTH_GEN[m - 1], 'Jedna platba finančnímu úřadu (daň + obě pojištění).', 'advance');
+            if (regimeOf(y) === 'pausalni-dan') {
+                add(nextWorkday(mk(y, m, 20)), 'Paušální daň za ' + MONTH_GEN[m - 1],
+                    'Jedna platba finančnímu úřadu (daň + sociální + zdravotní), musí být připsaná do 20. dne. Trvalý příkaz nastavte nejpozději na 20.', 'advance');
             } else if (payDay) {
                 let d = mk(y, m, payDay);
                 const exec = nextWorkday(d);

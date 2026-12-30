@@ -1,0 +1,1312 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fakturky//Terminy OSVC//CS
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Fakturky – termíny OSVČ
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:P1D
+BEGIN:VEVENT
+UID:zalohy-ossz-zdravotni-za-prosinec-20261228@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:Zálohy OSSZ + zdravotní za p
+ rosinec
+DESCRIPTION:Platba sociálního i zdra
+ votního pojištění (trvalý příkaz 28
+ . dne). Zákonné lhůty: sociální do 
+ konce měsíce\, zdravotní do 8. dne 
+ dalšího měsíce. Mějte na účtu dost 
+ peněz.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Zálohy OSSZ + zdravotní 
+ za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Zálohy OSSZ + zdravotní 
+ za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:posledni-den-oznameni-o-vstupu-do-pausalniho-rezimu-na-rok@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:POSLEDNÍ DEN: oznámení o vst
+ upu do paušálního režimu na rok 202
+ 7
+DESCRIPTION:Podejte finančnímu úřadu
+  (MOJE daně nebo datová schránka) a
+  zvolte pásmo. Bez toho od ledna pa
+ ušální daň platit nemůžete.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:POSLEDNÍ DEN: oznámení o
+  vstupu do paušálního režimu na rok
+  2027
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:POSLEDNÍ DEN: oznámení o
+  vstupu do paušálního režimu na rok
+  2027
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-leden-20270120@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Paušální daň za leden
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-unor-20270222@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:Paušální daň za únor
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-brezen-20270322@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:Paušální daň za březen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-duben-20270420@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:Paušální daň za duben
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:danove-priznani-za-rok-2026-doplatek-dane-20270503@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Daňové přiznání za rok 2026 
+ + doplatek daně
+DESCRIPTION:Elektronicky (na papíře 
+ do 1. 4.). Doplatek daně ve stejném
+  termínu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 026 + doplatek daně
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daňové přiznání za rok 2
+ 026 + doplatek daně
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-kveten-20270520@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:Paušální daň za květen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prehledy-pro-cssz-a-zdravotni-pojistovnu-za-rok-2026-20270@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270603
+DTEND;VALUE=DATE:20270604
+SUMMARY:Přehledy pro ČSSZ a zdravotn
+ í pojišťovnu za rok 2026
+DESCRIPTION:Do měsíce po termínu při
+ znání. Od dalšího měsíce platí nové
+  zálohy.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2026
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přehledy pro ČSSZ a zdra
+ votní pojišťovnu za rok 2026
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:doplatky-socialniho-a-zdravotniho-pojisteni-za-rok-2026-20@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270611
+DTEND;VALUE=DATE:20270612
+SUMMARY:Doplatky sociálního a zdravo
+ tního pojištění za rok 2026
+DESCRIPTION:Nejpozději do 8 dnů od p
+ odání přehledů (při podání v posled
+ ní den lhůty).
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2026
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Doplatky sociálního a zd
+ ravotního pojištění za rok 2026
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-cerven-20270621@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270621
+DTEND;VALUE=DATE:20270622
+SUMMARY:Paušální daň za červen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-cervenec-20270720@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270721
+SUMMARY:Paušální daň za červenec
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-srpen-20270820@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270820
+DTEND;VALUE=DATE:20270821
+SUMMARY:Paušální daň za srpen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-zari-20270920@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20270920
+DTEND;VALUE=DATE:20270921
+SUMMARY:Paušální daň za září
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-rijen-20271020@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20271020
+DTEND;VALUE=DATE:20271021
+SUMMARY:Paušální daň za říjen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-listopad-20271122@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20271122
+DTEND;VALUE=DATE:20271123
+SUMMARY:Paušální daň za listopad
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-prosinec-20271220@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20271220
+DTEND;VALUE=DATE:20271221
+SUMMARY:Paušální daň za prosinec
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prihlaska-odhlaska-pausalni-dane-na-rok-2028-20280110@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280110
+DTEND;VALUE=DATE:20280111
+SUMMARY:Přihláška / odhláška paušáln
+ í daně na rok 2028
+DESCRIPTION:Kdo chce od ledna platit
+  paušální daň (nebo z ní odejít)\, 
+ oznámí to finančnímu úřadu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2028
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2028
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-leden-20280120@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280120
+DTEND;VALUE=DATE:20280121
+SUMMARY:Paušální daň za leden
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-unor-20280221@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280221
+DTEND;VALUE=DATE:20280222
+SUMMARY:Paušální daň za únor
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-brezen-20280320@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280320
+DTEND;VALUE=DATE:20280321
+SUMMARY:Paušální daň za březen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-duben-20280420@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280420
+DTEND;VALUE=DATE:20280421
+SUMMARY:Paušální daň za duben
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-kveten-20280522@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280522
+DTEND;VALUE=DATE:20280523
+SUMMARY:Paušální daň za květen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-cerven-20280620@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280620
+DTEND;VALUE=DATE:20280621
+SUMMARY:Paušální daň za červen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-cervenec-20280720@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280720
+DTEND;VALUE=DATE:20280721
+SUMMARY:Paušální daň za červenec
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-srpen-20280821@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280821
+DTEND;VALUE=DATE:20280822
+SUMMARY:Paušální daň za srpen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-zari-20280920@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20280920
+DTEND;VALUE=DATE:20280921
+SUMMARY:Paušální daň za září
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-rijen-20281020@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20281020
+DTEND;VALUE=DATE:20281021
+SUMMARY:Paušální daň za říjen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-listopad-20281120@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20281120
+DTEND;VALUE=DATE:20281121
+SUMMARY:Paušální daň za listopad
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-prosinec-20281220@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20281220
+DTEND;VALUE=DATE:20281221
+SUMMARY:Paušální daň za prosinec
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prihlaska-odhlaska-pausalni-dane-na-rok-2029-20290110@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290110
+DTEND;VALUE=DATE:20290111
+SUMMARY:Přihláška / odhláška paušáln
+ í daně na rok 2029
+DESCRIPTION:Kdo chce od ledna platit
+  paušální daň (nebo z ní odejít)\, 
+ oznámí to finančnímu úřadu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2029
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2029
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-leden-20290122@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290122
+DTEND;VALUE=DATE:20290123
+SUMMARY:Paušální daň za leden
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-unor-20290220@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290220
+DTEND;VALUE=DATE:20290221
+SUMMARY:Paušální daň za únor
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-brezen-20290320@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290320
+DTEND;VALUE=DATE:20290321
+SUMMARY:Paušální daň za březen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-duben-20290420@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290420
+DTEND;VALUE=DATE:20290421
+SUMMARY:Paušální daň za duben
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-kveten-20290521@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290521
+DTEND;VALUE=DATE:20290522
+SUMMARY:Paušální daň za květen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-cerven-20290620@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290620
+DTEND;VALUE=DATE:20290621
+SUMMARY:Paušální daň za červen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-cervenec-20290720@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290720
+DTEND;VALUE=DATE:20290721
+SUMMARY:Paušální daň za červenec
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-srpen-20290820@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290820
+DTEND;VALUE=DATE:20290821
+SUMMARY:Paušální daň za srpen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-zari-20290920@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20290920
+DTEND;VALUE=DATE:20290921
+SUMMARY:Paušální daň za září
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-rijen-20291022@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20291022
+DTEND;VALUE=DATE:20291023
+SUMMARY:Paušální daň za říjen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-listopad-20291120@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20291120
+DTEND;VALUE=DATE:20291121
+SUMMARY:Paušální daň za listopad
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-prosinec-20291220@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20291220
+DTEND;VALUE=DATE:20291221
+SUMMARY:Paušální daň za prosinec
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:prihlaska-odhlaska-pausalni-dane-na-rok-2030-20300110@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300110
+DTEND;VALUE=DATE:20300111
+SUMMARY:Přihláška / odhláška paušáln
+ í daně na rok 2030
+DESCRIPTION:Kdo chce od ledna platit
+  paušální daň (nebo z ní odejít)\, 
+ oznámí to finančnímu úřadu.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2030
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Přihláška / odhláška pau
+ šální daně na rok 2030
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-leden-20300121@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300121
+DTEND;VALUE=DATE:20300122
+SUMMARY:Paušální daň za leden
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za leden
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za leden
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-unor-20300220@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300220
+DTEND;VALUE=DATE:20300221
+SUMMARY:Paušální daň za únor
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za únor
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za únor
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-brezen-20300320@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300320
+DTEND;VALUE=DATE:20300321
+SUMMARY:Paušální daň za březen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za březen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za březen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-duben-20300423@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300423
+DTEND;VALUE=DATE:20300424
+SUMMARY:Paušální daň za duben
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za duben
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za duben
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-kveten-20300520@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300520
+DTEND;VALUE=DATE:20300521
+SUMMARY:Paušální daň za květen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za květen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za květen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-cerven-20300620@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300620
+DTEND;VALUE=DATE:20300621
+SUMMARY:Paušální daň za červen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-cervenec-20300722@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300722
+DTEND;VALUE=DATE:20300723
+SUMMARY:Paušální daň za červenec
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červenec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za červenec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-srpen-20300820@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300820
+DTEND;VALUE=DATE:20300821
+SUMMARY:Paušální daň za srpen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za srpen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za srpen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-zari-20300920@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20300920
+DTEND;VALUE=DATE:20300921
+SUMMARY:Paušální daň za září
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za září
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za září
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-rijen-20301021@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20301021
+DTEND;VALUE=DATE:20301022
+SUMMARY:Paušální daň za říjen
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za říjen
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za říjen
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-listopad-20301120@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20301120
+DTEND;VALUE=DATE:20301121
+SUMMARY:Paušální daň za listopad
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za listopad
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za listopad
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pausalni-dan-za-prosinec-20301220@fakturky
+DTSTAMP:20261230T092824Z
+DTSTART;VALUE=DATE:20301220
+DTEND;VALUE=DATE:20301221
+SUMMARY:Paušální daň za prosinec
+DESCRIPTION:Jedna platba finančnímu 
+ úřadu (daň + sociální + zdravotní)\
+ , musí být připsaná do 20. dne. Trv
+ alý příkaz nastavte nejpozději na 2
+ 0.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za prosinec
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paušální daň za prosinec
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

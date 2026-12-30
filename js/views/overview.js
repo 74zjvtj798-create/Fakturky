@@ -160,7 +160,8 @@ function icsDownload() {
 
 function icsHelp() {
     const pd = store.advanceDay();
-    const file = store.state.settings.taxRegime === 'pausalni-dan' ? 'kalendar/terminy-pausalni-dan.ics' : pd === 28 ? 'kalendar/terminy.ics' : pd === 0 ? 'kalendar/terminy-zakonne.ics' : null;
+    const reg = store.state.settings.taxRegime || 'pausal';
+    const file = reg === 'pausalni-dan' ? 'kalendar/terminy-pausalni-dan.ics' : reg.startsWith('pausalni-dan-') ? 'kalendar/terminy-' + reg + '.ics' : pd === 28 ? 'kalendar/terminy.ics' : pd === 0 ? 'kalendar/terminy-zakonne.ics' : null;
     const url = file ? new URL(file, document.baseURI).href : '';
     const webcal = url.replace(/^https?:/, 'webcal:');
     openModal({
