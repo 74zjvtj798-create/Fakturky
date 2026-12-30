@@ -14,7 +14,7 @@ const LABELS = {
     cadastre: /^(k\.?\s*ú\.?|katastrální\s+území|katastr|kat\.\s*úz\.)/i,
 };
 // popisky, které v razítku bývají, ale nejsou to hledané údaje – nesmí být brány jako hodnota
-const OTHER = /^(vypracoval|zpracoval|projektant|zodp(\.|ovědný)|kontroloval|hip|gip|datum|měřítko|meritko|formát|format|stupeň|stupen|č\.\s*výkresu|číslo\s+výkresu|výkres|obsah|paré|pare|zakázkové|změna|revize|ič|ičo|dič|tel|e-?mail|autorizace|č\.\s*zak)\b/i;
+const OTHER = /^(stavební\s+objekt|název\s+výkresu|souřadnicový|výškový|systém|vypracoval|zpracoval|projektant|zodp(\.|ovědný)|kontroloval|hip|gip|datum|měřítko|meritko|formát|format|stupeň|stupen|č\.\s*výkresu|číslo\s+výkresu|výkres|obsah|paré|pare|zakázkové|změna|revize|ič|ičo|dič|tel|e-?mail|autorizace|č\.\s*zak)\b/i;
 
 const isLabel = (s) => Object.values(LABELS).some((re) => re.test(s)) || OTHER.test(s);
 const clean = (s) => s.replace(/^[\s:.\-–]+/, '').replace(/[\s,;]+$/, '').trim();
@@ -39,17 +39,27 @@ function valueFor(rows, res, ok = plausible) {
                 const txt = parts[j].s.trim();
                 const m = txt.match(re);
                 if (!m) continue;
-                const cands = [];
-                cands.push(clean(txt.slice(m[0].length)));
-                const right = parts[j + 1];
-                if (right && right.x - parts[j].x < 320) cands.push(clean(right.s));
-                for (let k = i + 1; k < rows.length && k <= i + 3; k++) {
-                    if (rows[k].page !== rows[i].page || rows[i].y - rows[k].y > 45) break;
-                    const below = rows[k].parts.find((q) => Math.abs(q.x - parts[j].x) < 30);
-                    if (below) { cands.push(clean(below.s)); break; }
+                const own = clean(txt.slice(m[0].length));
+                if (own && !isLabel(own) && ok(own)) return own;
+                // okolní kusy textu: vpravo na stejném řádku nebo kousek níž (razítko: popisek vlevo, hodnota vpravo / pod ním)
+                const lx = parts[j].x, ly = rows[i].y;
+                const near = [];
+                for (let k = Math.max(0, i - 2); k < rows.length && k <= i + 6; k++) {
+                    const r = rows[k];
+                    if (r.page !== rows[i].page) continue;
+                    const dy = ly - r.y;               // kladné = níž
+                    if (dy < -4 || dy > 40) continue;
+                    for (const q of r.parts) {
+                        if (q === parts[j]) continue;
+                        const dx = q.x - lx;
+                        if (dx < -15 || dx > 450) continue;
+                        if (Math.abs(dy) <= 4 && dx <= 0) continue;
+                        near.push({ s: clean(q.s), d: Math.max(0, dy) * 4 + Math.abs(dx) });
+                    }
                 }
-                const hit = cands.find((c) => c && !isLabel(c) && ok(c));
-                if (hit) return hit;
+                near.sort((a, b) => a.d - b.d);
+                const hit = near.find((c) => c.s && !isLabel(c.s) && ok(c.s));
+                if (hit) return hit.s;
             }
         }
     }
@@ -72,7 +82,10 @@ function cadastreFrom(text) {
  * ownIcos = IČO vlastních firem (zpracovatel na razítku), ta se přeskočí.
  */
 export async function readStamp(buffer, ownIcos = []) {
-    const rows = await pdfRows(buffer, 2);
+    return readStampRows(await pdfRows(buffer, 2), ownIcos);
+}
+
+export function readStampRows(rows, ownIcos = []) {
     const lines = rows.map((r) => r.parts.map((q) => q.s.trim()).join('  ').replace(/\s{3,}/g, '  ').trim());
     const text = lines.join('\n');
     const out = { investor: '', address: '', ico: '', actionName: '', parcelNo: '', cadastre: '', lines: lines.length };
@@ -81,9 +94,9 @@ export async function readStamp(buffer, ownIcos = []) {
     out.investor = valueFor(rows, LABELS.investor);
     out.actionName = valueFor(rows, ACTION);
 
-    const place = valueFor(rows, LABELS.place, Boolean);
-    out.parcelNo = parcelFrom(text) || parcelFrom(place) || valueFor(rows, LABELS.parcel, (v) => /\d/.test(v));
-    out.cadastre = cadastreFrom(text) || cadastreFrom(place) || valueFor(rows, LABELS.cadastre, (v) => /\p{L}{3}/u.test(v));
+    const place = valueFor(rows, LABELS.place, (v) => /\d|k\.\s*ú/i.test(v));
+    out.parcelNo = parcelFrom(place) || parcelFrom(text) || valueFor(rows, LABELS.parcel, (v) => /\d/.test(v));
+    out.cadastre = cadastreFrom(place) || cadastreFrom(text) || valueFor(rows, LABELS.cadastre, (v) => /\p{L}{3}/u.test(v));
     if (!out.cadastre && place) {
         // „Místo stavby: Brno, Žabovřesky“ – poslední část bez čísel
         const parts = place.split(',').map((s) => s.trim()).filter((s) => s && !/\d/.test(s));
