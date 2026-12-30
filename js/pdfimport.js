@@ -67,11 +67,12 @@ function loadPdfjs() {
 }
 
 /** Text PDF po řádcích (položky se stejnou výškou na stránce = jeden řádek). */
-export async function pdfLines(buffer) {
+export async function pdfLines(buffer, maxPages = 0) {
     const pdfjs = await loadPdfjs();
     const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;
     const lines = [];
-    for (let p = 1; p <= doc.numPages; p++) {
+    const last = maxPages ? Math.min(maxPages, doc.numPages) : doc.numPages;
+    for (let p = 1; p <= last; p++) {
         const page = await doc.getPage(p);
         const content = await page.getTextContent();
         const rows = [];

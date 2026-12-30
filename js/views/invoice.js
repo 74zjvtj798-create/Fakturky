@@ -100,6 +100,7 @@ export function renderInvoice(host) {
         '<label class="field"><span>Objednávka</span>' +
         '<input data-inv="orderNo" value="' + esc(invoice.orderNo) + '"></label>' +
 
+        stampHtml() +
         '<p class="muted small" style="grid-column:1/-1;margin:6px 0 -4px">Název akce, parcelní číslo a katastrální území se samy složí do textu první položky (Označení dodávky).</p>' +
         '<label class="field akce-field"><span>Název akce</span>' +
         '<input data-inv="actionName" value="' + esc(invoice.actionName) + '" placeholder="např. Rodinný dům Novákovi"></label>' +
@@ -140,6 +141,84 @@ export function renderInvoice(host) {
 
 function unitOptions() {
     return store.state.units.map((u) => u.name);
+}
+
+// Údaje o akci: načíst z razítka výkresu (PDF), nebo vyplnit ručně
+const akceMode = () => localStorage.getItem('fk-akce-mode') || 'pdf';
+function stampHtml() {
+    const pdf = akceMode() === 'pdf';
+    return '<div class="akce-mode" style="grid-column:1/-1">' +
+        '<div class="seg" role="radiogroup" aria-label="Údaje o akci">' +
+        '<label><input type="radio" name="akce-mode" value="pdf" data-akce-mode' + (pdf ? ' checked' : '') + '> Načíst z výkresu (PDF)</label>' +
+        '<label><input type="radio" name="akce-mode" value="manual" data-akce-mode' + (!pdf ? ' checked' : '') + '> Vyplnit ručně</label>' +
+        '</div>' +
+        (pdf ? '<label class="dropzone" data-stamp-drop>' +
+            '<input type="file" accept="application/pdf,.pdf" data-stamp-file hidden>' +
+            '<strong>Přetáhněte sem výkres v PDF</strong><span>nebo klikněte a vyberte soubor z počítače</span>' +
+            '<small class="muted">Z razítka se načte investor, název akce, parcelní číslo a katastrální území. Soubor zůstane jen ve vašem prohlížeči.</small>' +
+            '</label><div class="muted small" data-stamp-result></div>' : '') +
+        '</div>';
+}
+
+async function applyStamp(file, host) {
+    const inv = store.state.editing;
+    const out = host.querySelector('[data-stamp-result]');
+    if (!inv || !file) return;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('Vyberte soubor PDF.', 'err'); return; }
+    if (out) out.textContent = 'Načítám „' + file.name + '“…';
+    let r;
+    try {
+        const { readStamp } = await import('../stamp.js');
+        const own = store.state.companies.map((c) => c.ico);
+        r = await readStamp(await file.arrayBuffer(), own);
+    } catch (err) {
+        if (out) out.textContent = '';
+        toast('PDF se nepodařilo přečíst: ' + err.message, 'err');
+        return;
+    }
+    if (!r.lines) {
+        if (out) out.innerHTML = '<span class="ic-warn">Ve výkresu není text (nejspíš je naskenovaný). Vyplňte údaje ručně.</span>';
+        return;
+    }
+    const found = [];
+    if (r.actionName) { inv.actionName = r.actionName; found.push('akce'); }
+    if (r.parcelNo) { inv.parcelNo = r.parcelNo; found.push('parc. č.'); }
+    if (r.cadastre) {
+        inv.cadastre = r.cadastre;
+        const fake = { value: r.cadastre };
+        await kuResolve(inv, host, fake);
+        found.push('k. ú.');
+    }
+    let customerNote = '';
+    if (r.investor || r.ico) {
+        let customer = null;
+        if (r.ico) {
+            try { customer = await store.upsertCustomerFromAres(await aresLookup(r.ico)); } catch (_) { customer = null; }
+        }
+        if (!customer && r.investor) {
+            customer = store.state.customers.find((c) => c.name.toLowerCase() === r.investor.toLowerCase()) || null;
+            if (!customer) customer = await store.saveCustomer({ name: r.investor, ico: '', dic: '', address: r.address || '', account: '', email: '', phone: '' });
+            else customerNote = ' (už v adresáři)';
+        }
+        if (customer) {
+            inv.customerId = customer.id;
+            inv.customerSnapshot = store.snapshotCustomer(customer);
+            found.push('investor ' + customer.name + customerNote);
+        }
+    }
+    // složený text položky
+    const text = [sv(inv.actionName).trim(), sv(inv.parcelNo).trim() && 'parc. č. ' + sv(inv.parcelNo).trim(),
+        sv(inv.cadastre).trim() && 'k. ú. ' + sv(inv.cadastre).trim() + (inv.cadastreCode ? ' (' + inv.cadastreCode + ')' : '')].filter(Boolean).join(', ');
+    const row = inv.rows && inv.rows[0];
+    if (row && text && (!sv(row.name).trim() || row.name === inv.autoName)) { row.name = text; inv.autoName = text; }
+    store.touchInvoice();
+    renderInvoice(host);
+    const res = host.querySelector('[data-stamp-result]');
+    if (res) {
+        res.innerHTML = found.length
+            ? '✓ Z výkresu „' + esc(file.name) + '“ načteno: ' + esc(found.join(', ')) + '. Zkontrolujte prosím údaje níže.'
+            : '<span class="ic-warn">V razítku jsem nenašel investora ani údaje o akci. Vyplňte je ručně.</span>';
+    }
 }
 
 // Číselník katastrálních území ČÚZK (název → kód), načte se až při psaní
@@ -285,9 +364,39 @@ export function bindInvoice(host) {
         }
     });
 
+    host.addEventListener('dragover', (e) => {
+        const z = e.target.closest && e.target.closest('[data-stamp-drop]');
+        if (!z) return;
+        e.preventDefault();
+        z.classList.add('over');
+    });
+    host.addEventListener('dragleave', (e) => {
+        const z = e.target.closest && e.target.closest('[data-stamp-drop]');
+        if (z) z.classList.remove('over');
+    });
+    host.addEventListener('drop', (e) => {
+        const z = e.target.closest && e.target.closest('[data-stamp-drop]');
+        if (!z) return;
+        e.preventDefault();
+        z.classList.remove('over');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) applyStamp(f, host);
+    });
+
     host.addEventListener('change', (e) => {
         const inv = invoice();
         if (!inv) return;
+
+        if (e.target.matches('[data-akce-mode]')) {
+            localStorage.setItem('fk-akce-mode', e.target.value);
+            renderInvoice(host);
+            return;
+        }
+        if (e.target.matches('[data-stamp-file]')) {
+            const f = e.target.files && e.target.files[0];
+            if (f) applyStamp(f, host);
+            return;
+        }
 
         if (e.target.dataset.inv === 'issueDate') { renderInvoice(host); return; }
 
