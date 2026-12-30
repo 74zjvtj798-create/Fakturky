@@ -1301,3 +1301,17 @@ export function levyPaid(year, levy, companyId = state.activeCompanyId) {
         sv(p.valueDate).slice(0, 10) >= from && sv(p.valueDate).slice(0, 10) <= to);
     return { sum: list.reduce((s, p) => s + num(p.amount), 0), count: list.length, list };
 }
+
+/** Platby pojištění po měsících (1–12), za které záloha je: zdravotní zaplacená do 8. dne patří k předchozímu měsíci. */
+export function levyMonths(year, levy, companyId = state.activeCompanyId) {
+    const months = Array.from({ length: 12 }, () => ({ sum: 0, count: 0 }));
+    for (const p of levyPaid(year, levy, companyId).list) {
+        const d = sv(p.valueDate).slice(0, 10);
+        let y = +d.slice(0, 4), m = +d.slice(5, 7);
+        if (levy === 'health' && +d.slice(8, 10) <= 8) { m -= 1; if (m === 0) { m = 12; y -= 1; } }
+        if (y !== +year) continue;
+        months[m - 1].sum += num(p.amount);
+        months[m - 1].count++;
+    }
+    return months;
+}

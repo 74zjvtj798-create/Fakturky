@@ -96,6 +96,7 @@ export function renderTaxes(host) {
         '<p class="muted small">Zálohy zaplacené během roku se od výsledku odečtou. Nové měsíční zálohy po podání přehledů: ' +
         'sociální asi ' + esc(kc(r.zs)) + ', zdravotní asi ' + esc(kc(r.zh)) + '. Jde o odhad pro hlavní činnost po celý rok, nenahrazuje daňové přiznání.</p></div>' +
 
+        advancesCard(year) +
         settleCard(year, r) +
 
         '<div class="card"><h3 style="margin-top:0">Termíny na rok dopředu</h3>' +
@@ -172,6 +173,41 @@ function pausalniCard(r, p) {
 /** Zálohy zaplacené za daný rok (zadává uživatel) → doplatky po podání. */
 const paidFor = (year) => ({ dan: 0, soc: '', hel: '', ...((store.state.settings.taxPaid || {})[year] || {}) });
 
+const MONTH_NAMES = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+
+/** Měsíční zálohy OSSZ / zdravotní: ruční hodnota má přednost, jinak platba z výpisu. */
+function advanceMonths(year) {
+    const manual = (store.state.settings.levyManual || {})[year] || {};
+    const out = {};
+    for (const [k, levy] of [['soc', 'social'], ['hel', 'health']]) {
+        const bank = store.levyMonths(year, levy);
+        out[k] = bank.map((b, i) => {
+            const m = (manual[k] || {})[i + 1];
+            const has = m !== undefined && m !== '';
+            return { bank: b.sum, bankCount: b.count, manual: has ? num(m) : null, value: has ? num(m) : b.sum };
+        });
+        out[k].total = out[k].reduce((s, x) => s + x.value, 0);
+        out[k].filled = out[k].some((x) => x.manual !== null || x.bankCount);
+    }
+    return out;
+}
+
+function advancesCard(year) {
+    const a = advanceMonths(year);
+    const cell = (k, i) => {
+        const x = a[k][i];
+        return '<td style="text-align:right"><input data-adv="' + k + '" data-adv-month="' + (i + 1) + '" inputmode="decimal" style="max-width:120px;text-align:right' +
+            (x.manual === null && x.bankCount ? ';color:var(--success)' : '') + '" value="' + (x.value ? esc(String(x.value)) : '') + '" placeholder="—"' +
+            ' title="' + (x.manual !== null ? 'Zadáno ručně' + (x.bankCount ? ' (ve výpisu ' + kc(x.bank) + ')' : '') + ' – smažte pro hodnotu z výpisu' : x.bankCount ? 'Z výpisu z banky' : 'Doplňte zaplacenou částku') + '"></td>';
+    };
+    return '<div class="card"><h3 style="margin-top:0">Zaplacené zálohy ' + esc(year) + ' – OSSZ a zdravotní pojišťovna</h3>' +
+        '<p class="muted small">Zelené částky se načetly z výpisů z banky, ostatní doplňte ručně. Zdravotní záloha zaplacená do 8. dne se počítá k předchozímu měsíci. Součty se propíšou do doplatků níže.</p>' +
+        '<div class="table-wrap"><table class="adv-table"><thead><tr><th>Měsíc</th><th style="text-align:right">Sociální (OSSZ)</th><th style="text-align:right">Zdravotní (VZP)</th></tr></thead><tbody>' +
+        MONTH_NAMES.map((n, i) => '<tr><td>' + n + '</td>' + cell('soc', i) + cell('hel', i) + '</tr>').join('') +
+        '<tr><td><strong>Celkem</strong></td><td style="text-align:right"><strong>' + esc(kc(a.soc.total)) + '</strong></td><td style="text-align:right"><strong>' + esc(kc(a.hel.total)) + '</strong></td></tr>' +
+        '</tbody></table></div></div>';
+}
+
 function settleCard(year, r) {
     const paid = paidFor(year);
     const p = params();
@@ -179,14 +215,16 @@ function settleCard(year, r) {
     const sMinZ = Math.ceil(Math.ceil(p.avgWage * 0.35) * 0.292);
     const hMinZ = Math.ceil(Math.ceil(p.avgWage * 0.5) * 0.135);
     // Pořadí: ručně zadaná částka → odchozí platby z výpisů → 12 × minimální záloha.
-    const fromBank = { soc: store.levyPaid(year, 'social'), hel: store.levyPaid(year, 'health'), dan: store.levyPaid(year, 'tax') };
+    const adv = advanceMonths(year);
+    const fromBank = { soc: { sum: adv.soc.total, count: adv.soc.filled ? 1 : 0 }, hel: { sum: adv.hel.total, count: adv.hel.filled ? 1 : 0 }, dan: store.levyPaid(year, 'tax') };
     const soc = paid.soc !== '' ? num(paid.soc) : fromBank.soc.count ? fromBank.soc.sum : sMinZ * 12;
     const hel = paid.hel !== '' ? num(paid.hel) : fromBank.hel.count ? fromBank.hel.sum : hMinZ * 12;
     const dan = paid.dan !== 0 && paid.dan !== '' ? num(paid.dan) : fromBank.dan.sum;
     const bankNote = (k, minZ) => paid[k] !== '' && paid[k] !== 0
-        ? 'Zadáno ručně' + (fromBank[k].count ? ' (podle výpisů ' + kc(fromBank[k].sum) + ', ' + fromBank[k].count + '× – smažte pole pro jejich použití)' : '') + '.'
-        : fromBank[k].count ? 'Podle výpisů z banky: ' + fromBank[k].count + ' plateb. Zkontrolujte, že mezi nimi není doplatek za minulý rok.'
-            : minZ ? 'Předvyplněno 12 × minimální záloha ' + kc(minZ) + ' – ve výpisech jsem platby nenašel, přepište skutečně zaplacenou částku.' : '';
+        ? 'Zadáno ručně' + (fromBank[k].count ? ' (podle tabulky záloh ' + kc(fromBank[k].sum) + ' – smažte pole pro její použití)' : '') + '.'
+        : k === 'dan' && fromBank.dan.count ? 'Podle výpisů z banky: ' + fromBank.dan.count + ' plateb.'
+            : fromBank[k].count ? 'Součet z tabulky zaplacených záloh výše. Zkontrolujte, že tam není doplatek za minulý rok.'
+            : minZ ? 'Předvyplněno 12 × minimální záloha ' + kc(minZ) + ' – vyplňte tabulku zaplacených záloh výše.' : '';
     const rowsD = [
         ['Daň z příjmů', 'finančnímu úřadu', r.dan, dan, 'dan', fromBank.dan.count ? bankNote('dan', 0) : 'Zálohy na daň OSVČ obvykle neplatí (jen když daň za předchozí rok přesáhla 30 000 Kč).'],
         ['Sociální pojištění', 'ČSSZ (OSSZ)', r.soc, soc, 'soc', bankNote('soc', sMinZ)],
@@ -227,6 +265,21 @@ export function bindTaxes(host) {
             const all = { ...(store.state.settings.taxPaid || {}) };
             all[year] = { ...paidFor(year), [t.dataset.taxPaid]: t.value.trim() === '' ? '' : num(t.value.replace(/\s/g, '').replace(',', '.')) };
             await store.setSetting('taxPaid', all);
+            renderTaxes(host);
+            return;
+        }
+        if (t.matches('[data-adv]')) {
+            const year = host.querySelector('[data-tax-year]').value;
+            const all = { ...(store.state.settings.levyManual || {}) };
+            const y = { ...(all[year] || {}) };
+            const k = t.dataset.adv;
+            const m = { ...(y[k] || {}) };
+            const raw = t.value.replace(/\s/g, '').replace(',', '.').replace(/kč$/i, '');
+            const bank = store.levyMonths(year, k === 'soc' ? 'social' : 'health')[t.dataset.advMonth - 1];
+            if (raw === '' || (bank.count && num(raw) === bank.sum)) delete m[t.dataset.advMonth];
+            else m[t.dataset.advMonth] = num(raw);
+            y[k] = m; all[year] = y;
+            await store.setSetting('levyManual', all);
             renderTaxes(host);
             return;
         }
