@@ -60,8 +60,8 @@ let animateNext = false;
 let previewId = null;
 let lastPreviewHtml = '';
 /** Pevné pořadí barev výsečí (top 5 odběratelů) + šedá pro „Ostatní“. */
-const SLICE_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac'];
-const OTHER_COLOR = '#9aa3b2';
+const SLICE_COLORS = ['#e8403f', '#2b2b2b', '#8e8e8e', '#f2a19a', '#c4c4c4'];
+const OTHER_COLOR = '#dcdcdc';
 /** Celé koruny pro souhrnná čísla nahoře (v seznamu zůstávají haléře). */
 const kc = (v) => Math.round(Number(v) || 0).toLocaleString('cs-CZ') + '\u00a0Kč';
 const MONTHS = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
