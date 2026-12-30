@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------------------
  * Editor faktury.
  * ------------------------------------------------------------------------- */
+import { checkBeforePrint } from '../invcheck.js';
 import * as store from '../store.js';
 import { esc, sv, num, fmtCZK, fmtDate } from '../util.js';
 import { VAT_RATES, totals, rowTotal, invoiceTotals, isProforma, docLabel } from '../invoice.js';
@@ -317,7 +318,7 @@ export function bindInvoice(host) {
         }
         if (action === 'print-invoice-current') {
             const printable = Object.assign({}, inv, { number: store.editorNumberPreview(inv) });
-            printInvoice(printable, store.companyForInvoice(printable), store.paidAmount(inv.id));
+            if (await checkBeforePrint(printable, store.companyForInvoice(printable))) printInvoice(printable, store.companyForInvoice(printable), store.paidAmount(inv.id));
             return;
         }
         if (action === 'settle-current') {
