@@ -22,6 +22,9 @@ export function renderSidebar() {
         '<button class="tab-link' + (view === id || (also && also.includes(view)) ? ' active' : '') + '" data-action="go" data-view="' + id + '"' +
         (view === id ? ' aria-current="page"' : '') + '>' + label + (extra || '') + '</button>';
 
+    // Ukázková data už nejsou (např. smazaná ručně) → příznak potichu zrušíme.
+    if (store.state.settings.demo && !store.hasDemoData()) store.setSetting('demo', false);
+
     host.innerHTML =
         '<nav class="topnav" aria-label="Sekce">' +
         tab('overview', 'Faktury', '', ['invoice']) +
@@ -30,7 +33,7 @@ export function renderSidebar() {
         '</nav>' +
 
         '<div class="topbar-tools">' +
-        (store.state.settings.demo
+        (store.state.settings.demo && store.hasDemoData()
             ? '<button class="demo-chip" data-action="go" data-view="settings"' +
               ' title="Máte načtená ukázková data – klikněte pro správu">' + icon('beaker') + ' Ukázková data</button>'
             : '') +

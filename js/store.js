@@ -1206,6 +1206,13 @@ export function demoCleanupPlan(keepId) {
     return { companies, invoices, payments, customers, items };
 }
 
+/** Jsou v aplikaci ještě nějaká ukázková data? */
+export function hasDemoData() {
+    return state.invoices.some(isDemoInvoice) || state.payments.some(isDemoPayment) ||
+        state.customers.some((c) => DEMO_ICOS.has(sv(c.ico))) ||
+        state.items.some((i) => DEMO_ITEMS.has(i.name + '|' + i.unit + '|' + i.price));
+}
+
 /** Firma, kterou je nejrozumnější ponechat: ta s nejvíc vlastními (ne ukázkovými) fakturami. */
 export function suggestedKeepCompany() {
     const own = (c) => state.invoices.filter((i) => i.companyId === c.id && !isDemoInvoice(i)).length;

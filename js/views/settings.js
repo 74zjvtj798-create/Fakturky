@@ -292,7 +292,7 @@ function updateInstall(host) {
 
 function cleanupCardHtml() {
     const st = store.state.settings;
-    if (!st.demo && store.state.companies.length < 2) return '';
+    if (!store.hasDemoData() && store.state.companies.length < 2) return '';
     const keep = store.suggestedKeepCompany();
     return '<div class="card cleanup-card"><h3>Uklidit ukázková data</h3>' +
         '<p class="muted small">Ponechá jen vybranou firmu s jejími fakturami a platbami. Ostatní firmy a všechna ukázková data ' +
