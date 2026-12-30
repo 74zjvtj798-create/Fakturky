@@ -94,6 +94,8 @@ export function renderTaxes(host) {
         '<p class="muted small">Zálohy zaplacené během roku se od výsledku odečtou. Nové měsíční zálohy po podání přehledů: ' +
         'sociální asi ' + esc(kc(r.zs)) + ', zdravotní asi ' + esc(kc(r.zh)) + '. Jde o odhad pro hlavní činnost po celý rok, nenahrazuje daňové přiznání.</p></div>' +
 
+        settleCard(year, r) +
+
         '<div class="card"><h3 style="margin-top:0">Co a kdy podat</h3><ul>' +
         '<li><strong>Daňové přiznání</strong> za rok ' + esc(year) + ': do 1. dubna na papíře, do začátku května elektronicky.</li>' +
         '<li><strong>Přehled pro ČSSZ</strong> a <strong>přehled pro zdravotní pojišťovnu</strong>: do měsíce po termínu přiznání.</li>' +
@@ -117,6 +119,44 @@ export function renderTaxes(host) {
         '</div>';
 }
 
+/** Zálohy zaplacené za daný rok (zadává uživatel) → doplatky po podání. */
+const paidFor = (year) => ({ dan: 0, soc: '', hel: '', ...((store.state.settings.taxPaid || {})[year] || {}) });
+
+function settleCard(year, r) {
+    const paid = paidFor(year);
+    const p = params();
+    // Výchozí odhad = minimální zálohy za 12 měsíců (pokud uživatel nezadal nic)
+    const sMinZ = Math.ceil(Math.ceil(p.avgWage * 0.35) * 0.292);
+    const hMinZ = Math.ceil(Math.ceil(p.avgWage * 0.5) * 0.135);
+    const soc = paid.soc === '' ? sMinZ * 12 : num(paid.soc);
+    const hel = paid.hel === '' ? hMinZ * 12 : num(paid.hel);
+    const dan = num(paid.dan);
+    const rowsD = [
+        ['Daň z příjmů', 'finančnímu úřadu', r.dan, dan, 'dan', 'Zálohy na daň OSVČ obvykle neplatí (jen když daň za předchozí rok přesáhla 30 000 Kč).'],
+        ['Sociální pojištění', 'ČSSZ (OSSZ)', r.soc, soc, 'soc', paid.soc === '' ? 'Předvyplněno 12 × minimální záloha ' + kc(sMinZ) + ' – přepište skutečně zaplacenou částku.' : ''],
+        ['Zdravotní pojištění', 'zdravotní pojišťovně', r.hel, hel, 'hel', paid.hel === '' ? 'Předvyplněno 12 × minimální záloha ' + kc(hMinZ) + ' – přepište skutečně zaplacenou částku.' : ''],
+    ];
+    let total = 0;
+    const body = rowsD.map(([name, to, due, adv, key, note]) => {
+        const diff = due - adv;
+        total += diff;
+        return '<tr><td><strong>' + name + '</strong><div class="muted small">' + to + '</div></td>' +
+            '<td style="text-align:right;white-space:nowrap">' + esc(kc(due)) + '</td>' +
+            '<td><input data-tax-paid="' + key + '" inputmode="numeric" style="max-width:130px;text-align:right" value="' + esc(adv) + '"></td>' +
+            '<td style="text-align:right;white-space:nowrap"><strong' + (diff < 0 ? ' style="color:var(--ok,#16a34a)"' : '') + '>' +
+            esc(diff < 0 ? 'přeplatek ' + kc(-diff) : kc(diff)) + '</strong></td>' +
+            '<td class="muted small">' + esc(note) + '</td></tr>';
+    }).join('');
+    return '<div class="card"><h3 style="margin-top:0">Doplatky po podání přiznání za rok ' + esc(year) + '</h3>' +
+        '<div class="table-wrap"><table><thead><tr><th></th><th style="text-align:right">Za celý rok</th>' +
+        '<th>Zaplacené zálohy ' + esc(year) + ' (Kč)</th><th style="text-align:right">Doplatit</th><th></th></tr></thead><tbody>' + body +
+        '<tr><td><strong>Celkem doplatit</strong></td><td></td><td></td><td style="text-align:right;white-space:nowrap"><strong>' +
+        esc(total < 0 ? 'přeplatek ' + kc(-total) : kc(total)) + '</strong></td><td></td></tr>' +
+        '</tbody></table></div>' +
+        '<p class="muted small">Zaplacené zálohy najdete ve výpisech z Monety (platby ČSSZ a pojišťovně za leden až prosinec ' + esc(year) + '). ' +
+        'Přeplatek na pojistném se odečte od dalších záloh nebo si o vrácení požádáte. Odhad – přesná čísla dá přiznání a přehledy.</p></div>';
+}
+
 function stat(label, value, kind) {
     return '<div class="stat ' + (kind || '') + '"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value) + '</div></div>';
 }
@@ -126,6 +166,14 @@ export function bindTaxes(host) {
         if (store.state.view !== 'taxes') return;
         const t = e.target;
         if (t.matches('[data-tax-year]')) { selectedYear = t.value; renderTaxes(host); return; }
+        if (t.matches('[data-tax-paid]')) {
+            const year = host.querySelector('[data-tax-year]').value;
+            const all = { ...(store.state.settings.taxPaid || {}) };
+            all[year] = { ...paidFor(year), [t.dataset.taxPaid]: t.value.trim() === '' ? '' : num(t.value.replace(/\s/g, '').replace(',', '.')) };
+            await store.setSetting('taxPaid', all);
+            renderTaxes(host);
+            return;
+        }
         if (t.matches('[data-tax-param]')) {
             const next = { ...params(), [t.dataset.taxParam]: num(t.value) || DEFAULTS[t.dataset.taxParam] };
             await store.setSetting('taxParams', next);
