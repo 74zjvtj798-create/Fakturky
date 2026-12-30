@@ -172,6 +172,23 @@ document.addEventListener('click', async (e) => {
         case 'go':
             await navigate(el.dataset.view);
             return;
+        case 'demo-quick-clean': {
+            // Jediná firma → smažeme ukázková data rovnou; víc firem → výběr v Nastavení.
+            if (store.state.companies.length > 1) { await navigate('settings'); return; }
+            const keep = store.activeCompany();
+            const plan = store.demoCleanupPlan(keep.id);
+            const ok = await confirmDialog({
+                title: 'Smazat ukázková data?',
+                body: 'Smaže se: ukázkových faktur ' + plan.invoices.length + ', plateb ' + plan.payments.length +
+                    ', odběratelů ' + plan.customers.length + ', položek ' + plan.items.length + '. ' +
+                    'Vaše firma „' + (keep.name || '') + '“ a vaše vlastní faktury a platby zůstanou.',
+                okLabel: 'Smazat ukázková data', danger: true,
+            });
+            if (!ok) return;
+            await store.cleanupDemo(keep.id);
+            toast('Ukázková data smazána.', 'ok');
+            return;
+        }
         case 'backup-now':
             await downloadBackup();
             return;

@@ -34,8 +34,8 @@ export function renderSidebar() {
 
         '<div class="topbar-tools">' +
         (store.state.settings.demo && store.hasDemoData()
-            ? '<button class="demo-chip" data-action="go" data-view="settings"' +
-              ' title="Máte načtená ukázková data – klikněte pro správu">' + icon('beaker') + ' Ukázková data</button>'
+            ? '<button class="demo-chip" data-action="demo-quick-clean"' +
+              ' title="Máte načtená ukázková data – klikněte a smažte je">' + icon('beaker') + ' Ukázková data</button>'
             : '') +
         backupNudgeHtml() +
         '<label class="company-picker"><span class="sr-only">Firma</span>' +
