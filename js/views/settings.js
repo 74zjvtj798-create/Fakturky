@@ -55,6 +55,7 @@ export function renderSettings(host) {
         field('Splatnost (dny)', 'dueDays', company.dueDays, { type: 'number', min: 0, max: 365 }) +
         field('Zpráva pro příjemce', 'paymentMessage', company.paymentMessage) +
         '<label class="field"><span>Patička faktury</span><textarea data-co="invoiceFooter" rows="2">' + esc(company.invoiceFooter) + '</textarea></label>' +
+        defaultsHtml(company) +
         '<label class="inline checkbox-field"><input type="checkbox" data-co="platceDPH"' + (company.platceDPH ? ' checked' : '') + '> Plátce DPH</label>' +
         '</div>' +
         '<p class="muted small" style="margin-top:10px">Vzor čísla faktury: <strong>' +
@@ -142,6 +143,21 @@ export function renderSettings(host) {
         '</div>';
 
     updateAppInfo(host);
+}
+
+/** Předvyplněný text nových faktur. */
+function defaultsHtml(company) {
+    const d = store.invoiceDefaults(company);
+    const v = (k, fallback) => esc(company[k] !== undefined && company[k] !== null ? company[k] : fallback);
+    return '<div class="defaults-box"><strong>Předvyplnit u každé nové faktury</strong>' +
+        '<p class="muted small" style="margin:4px 0 8px">Když tu nic nezměníte, bere se text z vaší poslední faktury.' +
+        ' <button type="button" class="link-btn" data-defaults-last>Načíst z poslední faktury</button></p>' +
+        '<div class="grid3">' +
+        '<label class="field"><span>Text položky</span><input data-co="defaultRowName" value="' + v('defaultRowName', d.rowName) + '" placeholder="např. Projekční práce"></label>' +
+        '<label class="field"><span>Jednotka</span><input data-co="defaultRowUnit" value="' + v('defaultRowUnit', d.rowUnit) + '" placeholder="ks, hod…"></label>' +
+        '<label class="field"><span>Cena za jednotku (Kč)</span><input data-co="defaultRowPrice" inputmode="decimal" value="' + v('defaultRowPrice', d.rowPrice) + '" placeholder="nechat prázdné"></label>' +
+        '</div>' +
+        '<label class="field"><span>Poznámka na faktuře</span><textarea data-co="defaultNote" rows="2" placeholder="např. Fakturuji Vám za…">' + v('defaultNote', d.note) + '</textarea></label></div>';
 }
 
 /* ------------------------------ témata ---------------------------------- */
@@ -339,6 +355,18 @@ export function bindSettings(host) {
         const list = store.refundAccounts().slice();
         list[Number(index)] = Object.assign({}, list[Number(index)], { [e.target.dataset.field]: e.target.value });
         saveRefunds(list);
+    });
+
+    host.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-defaults-last]')) return;
+        const company = store.activeCompany();
+        if (!company) return;
+        for (const k of ['defaultNote', 'defaultRowName', 'defaultRowUnit', 'defaultRowPrice']) delete company[k];
+        const d = store.invoiceDefaults(company);
+        Object.assign(company, { defaultNote: d.note, defaultRowName: d.rowName, defaultRowUnit: d.rowUnit, defaultRowPrice: d.rowPrice });
+        save();
+        renderSettings(host);
+        toast(d.fromLast ? 'Načteno z poslední faktury.' : 'Zatím nemáte žádnou fakturu.', d.fromLast ? 'ok' : 'info');
     });
 
     host.addEventListener('input', (e) => {
