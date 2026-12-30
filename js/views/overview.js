@@ -567,8 +567,9 @@ export function bindOverview(host) {
             renderOverviewList(host);
             if (store.state.filters.status !== 'all') {
                 // první faktura do náhledu a seznam do zorného pole
+                const phone = window.matchMedia('(max-width: 700px)').matches;
                 const first = host.querySelector('#overview-list [data-preview]');
-                if (first) first.click();
+                if (first && !phone) first.click();
                 // na telefonu neposouváme (lišta by zmizela z obrazovky), jen dáme vědět
                 if (window.matchMedia('(max-width: 700px)').matches) {
                     toast('Faktury jsou vyfiltrované v seznamu níže (' + host.querySelectorAll('#overview-list .inv-row').length + ').', 'info');
