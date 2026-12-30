@@ -463,6 +463,25 @@ function bindDonut(root, groups, total) {
     }
 }
 
+/**
+ * Posune obsah tak, aby byl prvek vidět – ale jen v oblasti #main, ne celou
+ * stránku (scrollIntoView by odsunul i horní lištu mimo obrazovku).
+ */
+function scrollToEl(el) {
+    if (!el) return;
+    const main = document.getElementById('main');
+    const shell = document.querySelector('.shell');
+    if (shell) shell.scrollTop = 0;
+    if (main && main.scrollHeight > main.clientHeight + 1 && getComputedStyle(main).overflowY !== 'visible') {
+        const top = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 12;
+        main.scrollTo({ top, behavior: 'smooth' });
+    } else {
+        const bar = document.querySelector('.topbar');
+        const top = el.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 12;
+        window.scrollTo({ top, behavior: 'smooth' });
+    }
+}
+
 function stat(label, value, kind, filterTo) {
     if (filterTo) {
         const on = store.state.filters.status === filterTo;
@@ -550,7 +569,10 @@ export function bindOverview(host) {
                 // první faktura do náhledu a seznam do zorného pole
                 const first = host.querySelector('#overview-list [data-preview]');
                 if (first) first.click();
-                host.querySelector('.ov-split')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // na telefonu neposouváme (lišta by zmizela z obrazovky), jen dáme vědět
+                if (window.matchMedia('(max-width: 700px)').matches) {
+                    toast('Faktury jsou vyfiltrované v seznamu níže (' + host.querySelectorAll('#overview-list .inv-row').length + ').', 'info');
+                } else scrollToEl(host.querySelector('.ov-split'));
             }
             return;
         }
@@ -579,7 +601,7 @@ export function bindOverview(host) {
             const invoices = store.companyInvoices().filter((i) => i.id === previewId);
             renderPreview(host, invoices);
             const pane = host.querySelector('#ov-preview');
-            if (pane && window.matchMedia('(max-width: 1000px)').matches) pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (pane && window.matchMedia('(max-width: 1000px)').matches) scrollToEl(pane);
             return;
         }
         const slice = e.target.closest('[data-slice]');

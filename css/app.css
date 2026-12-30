@@ -946,3 +946,6 @@ input, select, textarea { border-radius: 10px; background: var(--panel); }
 .stat-link:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, .07); }
 .stat-link .stat-go { margin-top: auto; padding-top: 8px; font-size: .78rem; font-weight: 600; color: var(--warn); }
 .stat-link.on { outline: 2px solid var(--warn); outline-offset: -2px; }
+
+/* horní lišta vždy viditelná (i na mobilu, kde se posouvá celá stránka) */
+@media (min-width: 701px) { .topbar { position: sticky; top: 0; } }
